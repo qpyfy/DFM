@@ -456,7 +456,20 @@
   cursor: pointer;
   font-family: inherit;
   padding: 2px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
+
+.dfmp-ico {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  display: inline-block;
+  vertical-align: middle;
+}
+.dfmp-ico-sm { width: 12px; height: 12px; }
+.dfmp-ico-xs { width: 10px; height: 10px; }
 
 .dfmp-pop-link:hover {
   text-decoration: underline;
@@ -1020,6 +1033,10 @@
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 .dfmp-btn:hover { background: var(--dfmp-btn-hover); border-color: var(--dfmp-ink-3); }
 .dfmp-btn.primary { background: var(--dfmp-accent-solid); border-color: var(--dfmp-accent-solid); color: #ffffff; }
@@ -1107,7 +1124,7 @@
 .dfmp-mc-tags { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .dfmp-mc-tag { padding: 1px 6px; border-radius: 4px; background: var(--dfmp-surface-subtle); border: 1px solid var(--dfmp-border-light); color: var(--dfmp-ink-2); font-size: 10.5px; }
 .dfmp-mc-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.dfmp-wiki-link { color: #3b82f6; text-decoration: none; font-size: 11.5px; font-weight: 600; }
+.dfmp-wiki-link { color: var(--dfmp-accent); text-decoration: none; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
 .dfmp-wiki-link:hover { text-decoration: underline; }
 .dfmp-empty-state {
   padding: 22px 14px;
@@ -1172,6 +1189,7 @@
 #dfm-platform-root.theme-dark .dfmp-m-snap.snap-v { color: #7dd3fc; }
 #dfm-platform-root.theme-dark .dfmp-m-snap.snap-d { color: #d8b4fe; }
 
+#dfmp-mgr-engine-state { display: inline-flex; align-items: center; gap: 5px; }
 .dfmp-m-btn {
   height: 23px;
   padding: 0 7px;
@@ -1183,6 +1201,10 @@
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
 }
 .dfmp-m-btn:hover { border-color: #60a5fa; color: var(--dfmp-accent); background: var(--dfmp-accent-soft); }
 .dfmp-m-btn.active { background: #10b981; border-color: #10b981; color: #ffffff; font-weight: 600; }

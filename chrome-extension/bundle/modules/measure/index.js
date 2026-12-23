@@ -1,5 +1,5 @@
 /**
- * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.0.2)
+ * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.0.3)
  * - Supports unlimited simultaneous measurements on 2D / Gerber PCB view
  * - Assigns a distinct high-contrast color to each measurement automatically
  * - Smart horizontal / vertical auto-snap, Shift 0°/45°/90° lock, Alt free angle
@@ -10,6 +10,13 @@
   "use strict";
 
   const MM_TO_MIL = 1 / 0.0254;
+
+  // Hand-drawn inline SVG icons (zero Emoji policy!)
+  const M_ICONS = {
+    copy: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+    del: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+    check: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+  };
 
   // 10 distinct high-contrast CAD colors for consecutive measurements
   const MEASURE_PALETTE = [
@@ -121,7 +128,7 @@
     id: "measure",
     name: "2D 多次测量标尺",
     shortName: "测距",
-    version: "1.0.2",
+    version: "1.0.3",
     shortcut: "R",
     defaultEnabled: true,
     description: "支持连续多次 2D 测量并同时保留不同颜色标注、正交自动吸附、mm/mil 切换、画布标尺与一键复制。",
@@ -133,7 +140,8 @@
       // Persistent preferences
       let coordUnit = storage.get("unit", "mm") === "mil" ? "mil" : "mm";
       let autoSnap = storage.get("autoSnap", true) !== false;
-      let engineRulerOn = false;
+      let engineRulerWanted = false;   // User's 2D ruler toggle preference
+      let engineRulerApplied = false;  // Actual WebGL openRuler state (always forced false in 3D!)
 
       // Multi-measurement state
       let pickingActive = false;       // True when click-to-measure crosshair mode is ON
@@ -148,13 +156,39 @@
       let altDown = false;
       let cachedCamBBox = null;
       let lastXInverted = false;
-      let isIn3DView = false;
+      let isIn3DView = Boolean(bridge.is2DHint === false || (typeof bridge.isErpDomIn3D === "function" && bridge.isErpDomIn3D()));
       let renderRaf = 0;
       let bboxRaf = 0;
+      let drawSeq = 0;                 // Cancels stale async drawOverlay() results after 2D->3D switch
+      let modeSettleTimers = [];
       let pointerDownPos = null;
       let rightDownPos = null;
       let boundCanvas = null;
       let resizeObserver = null;
+
+      function isCurrently3D() {
+        return Boolean(
+          isIn3DView ||
+          bridge.is2DHint === false ||
+          (typeof bridge.isErpDomIn3D === "function" && bridge.isErpDomIn3D())
+        );
+      }
+
+      function clearModeSettleTimers() {
+        for (const t of modeSettleTimers) clearTimeout(t);
+        modeSettleTimers = [];
+      }
+
+      async function setEngineRulerState(wantOn) {
+        const target = Boolean(wantOn) && !isCurrently3D();
+        if (target === engineRulerApplied) return;
+        engineRulerApplied = target;
+        if (target) {
+          await bridge.rpc("/engine/scene/setUnit", coordUnit, 500).catch(() => {});
+        }
+        await bridge.rpc("/engine/scene/setOpenRuler", target, 500).catch(() => {});
+        await bridge.requestRender();
+      }
 
       function getNextPalette() {
         return MEASURE_PALETTE[(nextSeq - 1) % MEASURE_PALETTE.length];
@@ -241,6 +275,7 @@
       }
 
       function shouldRenderOverlay() {
+        if (isCurrently3D()) return false;
         if (pickingActive) return true;
         return annotationsVisible && measurements.length > 0;
       }
@@ -252,7 +287,8 @@
 
       function syncListCard() {
         const count = measurements.length;
-        listCardEl.classList.toggle("open", count > 0);
+        // Hide 2D measurement list card while in 3D view (records stay safely preserved & auto-restore in 2D!)
+        listCardEl.classList.toggle("open", count > 0 && !isCurrently3D());
         mlTitleEl.textContent = `已保留测量 (${count})`;
         btnMlVis.textContent = annotationsVisible ? "隐藏" : "显示";
         btnMlVis.classList.toggle("active", !annotationsVisible);
@@ -281,8 +317,8 @@
               </div>
             </div>
             <div class="dfmp-ml-ops">
-              <button class="dfmp-ml-icon-btn copy" title="复制此条测量">📋</button>
-              <button class="dfmp-ml-icon-btn del" title="删除此条测量">✕</button>
+              <button class="dfmp-ml-icon-btn copy" title="复制此条测量">${M_ICONS.copy}</button>
+              <button class="dfmp-ml-icon-btn del" title="删除此条测量">${M_ICONS.del}</button>
             </div>
           `;
           row.addEventListener("mouseenter", () => {
@@ -319,8 +355,8 @@
         swatchEl.style.background = nextPal.stroke;
         btnUnit.textContent = coordUnit;
         btnSnap.classList.toggle("active", autoSnap);
-        btnSnap.textContent = autoSnap ? "正交吸附 ✓" : "正交吸附";
-        btnRuler.classList.toggle("ruler-on", engineRulerOn);
+        btnSnap.innerHTML = autoSnap ? `<span>正交吸附</span>${M_ICONS.check}` : `<span>正交吸附</span>`;
+        btnRuler.classList.toggle("ruler-on", engineRulerWanted && engineRulerApplied);
         btnUndo.disabled = !draftStartMm && measurements.length === 0;
         btnClear.disabled = !draftStartMm && measurements.length === 0;
 
@@ -456,10 +492,16 @@
       }
 
       async function drawOverlay(forceRefreshBBox) {
-        if (!shouldRenderOverlay()) {
+        const mySeq = ++drawSeq;
+        if (isCurrently3D() || !shouldRenderOverlay()) {
           svgEl.classList.remove("open");
           svgEl.innerHTML = "";
-          renderHud(null);
+          if (isCurrently3D()) {
+            hudEl.classList.remove("open");
+            listCardEl.classList.remove("open");
+          } else {
+            renderHud(null);
+          }
           return;
         }
 
@@ -472,14 +514,17 @@
 
         if (forceRefreshBBox || !cachedCamBBox) {
           const bb = await bridge.get2DCameraBBox();
+          // Abort if view switched to 3D or a newer draw superseded this async call!
+          if (mySeq !== drawSeq || isCurrently3D()) {
+            svgEl.classList.remove("open");
+            svgEl.innerHTML = "";
+            return;
+          }
           if (bb) {
             cachedCamBBox = bb;
             isIn3DView = false;
           } else {
-            isIn3DView = true;
-            svgEl.classList.remove("open");
-            svgEl.innerHTML = "";
-            renderHud(rect);
+            enter3DSuspend({ silent: true });
             return;
           }
         }
@@ -569,6 +614,7 @@
       }
 
       function scheduleDraw(refreshBBox) {
+        if (isCurrently3D()) return;
         if (refreshBBox) {
           if (bboxRaf) return;
           bboxRaf = requestAnimationFrame(() => {
@@ -584,48 +630,127 @@
         }
       }
 
+      /* ===== ERP 2D <-> 3D Clean Handoff ===== */
+      function enter3DSuspend(opts) {
+        const { silent = false } = opts || {};
+        const wasPicking = pickingActive;
+        const hadSaved = measurements.length > 0;
+        const wasAlready3D = isIn3DView && !wasPicking && !svgEl.classList.contains("open") && !hudEl.classList.contains("open") && !listCardEl.classList.contains("open");
+
+        clearModeSettleTimers();
+        if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+        if (bboxRaf) { cancelAnimationFrame(bboxRaf); bboxRaf = 0; }
+        drawSeq++;
+
+        isIn3DView = true;
+        cachedCamBBox = null;
+        pickingActive = false;
+        draftStartMm = null;
+        pointerDownPos = null;
+        rightDownPos = null;
+        shiftDown = false;
+        altDown = false;
+
+        const canvas = bridge.getCanvas();
+        if (canvas && canvas.style.cursor === "crosshair") {
+          canvas.style.cursor = "";
+        }
+
+        // Hide all 2D-only overlays so 3D viewport stays 100% clean and zero-overhead
+        svgEl.classList.remove("open");
+        svgEl.innerHTML = "";
+        hudEl.classList.remove("open");
+        listCardEl.classList.remove("open");
+
+        // Force-disable WebGL 2D ruler in 3D mode to prevent WebGL depth/tick corruption!
+        if (engineRulerApplied) {
+          setEngineRulerState(false);
+        }
+
+        updateDockBadge();
+        if (!silent && !wasAlready3D && (wasPicking || hadSaved)) {
+          if (hadSaved) {
+            ui.toast(`已切至 3D 视图，2D 测距已自动暂停（已保留 ${measurements.length} 条标注，切回 2D 自动恢复）`, 3000);
+          } else {
+            ui.toast("已切至 3D 视图，2D 测距已自动退出", 2200);
+          }
+        }
+      }
+
+      function onReturnTo2D() {
+        clearModeSettleTimers();
+        isIn3DView = false;
+        cachedCamBBox = null;
+        if (engineRulerWanted && (pickingActive || measurements.length > 0)) {
+          setEngineRulerState(true);
+        }
+        syncListCard();
+        if (measurements.length > 0 && annotationsVisible) {
+          // Wait briefly for ERP's 2D camera transition to finish before fetching bbox
+          modeSettleTimers.push(setTimeout(() => {
+            if (!isCurrently3D()) scheduleDraw(true);
+          }, 90));
+          modeSettleTimers.push(setTimeout(() => {
+            if (!isCurrently3D()) scheduleDraw(true);
+          }, 260));
+        }
+      }
+
       /* ===== Actions ===== */
       async function activatePicking() {
         if (!bridge.bus || !bridge.getCanvas()) {
           ui.toast("3D 引擎尚未就绪，请等待页面加载完成");
           return;
         }
+        clearModeSettleTimers();
         const res = await bridge.ensure2DMode();
-        if (res.bbox) {
-          cachedCamBBox = res.bbox;
-          isIn3DView = false;
+        if (!res.bbox) {
+          ui.toast("未能切换至 2D 视图，请先手动点击页面顶部的「2D」按钮后再测距", 3200);
+          return;
         }
-        if (res.switched) {
-          ui.toast("已自动切至 2D 视图，左键连续点击可留下多条不同颜色测量");
-        } else {
-          ui.toast("多次测距已开启：点起点→点终点自动留存，继续点画下一条（Esc 结束取点）");
-        }
+        cachedCamBBox = res.bbox;
+        isIn3DView = false;
+        // Wait for ERP's native measure to deactivate BEFORE applying crosshair cursor (fixes async cursor overwrite!)
+        await bridge.rpc("/engine/measure/deactive", { clearContent: true }, 400).catch(() => {});
+
         pickingActive = true;
         annotationsVisible = true;
         draftStartMm = null;
+        pointerDownPos = null;
+        rightDownPos = null;
+
         const canvas = bridge.getCanvas();
         if (canvas) canvas.style.cursor = "crosshair";
-        bridge.rpc("/engine/measure/deactive", { clearContent: true }, 500).catch(() => {});
+        if (engineRulerWanted) {
+          setEngineRulerState(true);
+        }
         updateDockBadge();
         syncListCard();
         scheduleDraw(true);
+
+        if (res.switched) {
+          ui.toast("已同步切至 2D 视图，左键连续点击可留下多条不同颜色测量（切回 3D 自动暂停）");
+        } else {
+          ui.toast("多次测距已开启：点起点→点终点自动留存，继续点画下一条（Esc 结束取点）");
+        }
       }
 
       async function deactivatePicking(opts) {
         const { clearAll = false, silent = false } = opts || {};
         pickingActive = false;
         draftStartMm = null;
+        pointerDownPos = null;
+        rightDownPos = null;
         const canvas = bridge.getCanvas();
-        if (canvas) canvas.style.cursor = "";
+        if (canvas && canvas.style.cursor === "crosshair") canvas.style.cursor = "";
         if (clearAll) {
           measurements = [];
           nextSeq = 1;
           hoverHighlightId = null;
         }
-        if (engineRulerOn && clearAll) {
-          engineRulerOn = false;
-          await bridge.rpc("/engine/scene/setOpenRuler", false).catch(() => {});
-          await bridge.requestRender();
+        if (clearAll && (engineRulerWanted || engineRulerApplied)) {
+          engineRulerWanted = false;
+          await setEngineRulerState(false);
         }
         updateDockBadge();
         syncListCard();
@@ -700,8 +825,8 @@
       btnUnit.addEventListener("click", async () => {
         coordUnit = coordUnit === "mm" ? "mil" : "mm";
         storage.set("unit", coordUnit);
-        if (engineRulerOn) {
-          await bridge.rpc("/engine/scene/setUnit", coordUnit).catch(() => {});
+        if (engineRulerApplied && !isCurrently3D()) {
+          await bridge.rpc("/engine/scene/setUnit", coordUnit, 500).catch(() => {});
           await bridge.requestRender();
         }
         syncListCard();
@@ -716,12 +841,14 @@
       });
 
       btnRuler.addEventListener("click", async () => {
-        engineRulerOn = !engineRulerOn;
-        await bridge.rpc("/engine/scene/setUnit", coordUnit).catch(() => {});
-        await bridge.rpc("/engine/scene/setOpenRuler", engineRulerOn).catch(() => {});
-        await bridge.requestRender();
+        if (isCurrently3D()) {
+          ui.toast("画布边缘标尺仅在 2D 视图下可用");
+          return;
+        }
+        engineRulerWanted = !engineRulerWanted;
+        await setEngineRulerState(engineRulerWanted);
         renderHud(syncSvgRect());
-        ui.toast(engineRulerOn ? `已开启画布边缘刻度标尺 (${coordUnit})` : "已关闭画布边缘刻度标尺");
+        ui.toast(engineRulerWanted ? `已开启画布边缘刻度标尺 (${coordUnit}，切至 3D 自动关闭)` : "已关闭画布边缘刻度标尺");
       });
 
       btnUndo.addEventListener("click", () => undoLast());
@@ -742,9 +869,9 @@
 
       btnMlClearAll.addEventListener("click", () => clearAllMeasurements());
 
-      /* ===== Canvas & Keyboard Listeners ===== */
+      /* ===== Canvas & Keyboard Listeners (Zero-Interference in 3D!) ===== */
       function onCanvasPointerDown(e) {
-        if (!pickingActive) return;
+        if (!pickingActive || isCurrently3D()) return;
         if (e.button === 0) {
           pointerDownPos = { x: e.clientX, y: e.clientY };
         } else if (e.button === 2) {
@@ -753,7 +880,11 @@
       }
 
       function onCanvasPointerUp(e) {
-        if (!pickingActive) return;
+        if (!pickingActive || isCurrently3D()) {
+          pointerDownPos = null;
+          rightDownPos = null;
+          return;
+        }
 
         // Right-click (without drag): cancel current draft point first
         if (e.button === 2 && rightDownPos) {
@@ -770,7 +901,7 @@
         if (e.button !== 0 || !pointerDownPos) return;
         const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
         pointerDownPos = null;
-        if (moved >= 5 || isIn3DView) return; // Panning >=5px never drops a point!
+        if (moved >= 5 || isCurrently3D()) return; // Panning >=5px never drops a point!
 
         const cursor = bridge.lastCursorMm;
         if (!cursor) return;
@@ -809,18 +940,25 @@
         }
       }
 
+      function onCanvasPointerCancel() {
+        pointerDownPos = null;
+        rightDownPos = null;
+      }
+
       function onCanvasPointerMove(e) {
+        if (isCurrently3D()) return;
         if (e.buttons !== 0 && shouldRenderOverlay()) {
           scheduleDraw(true);
         }
       }
 
       function onCanvasWheel() {
+        if (isCurrently3D()) return;
         if (shouldRenderOverlay()) scheduleDraw(true);
       }
 
       function onCanvasContextMenu(e) {
-        if (pickingActive && draftStartMm) {
+        if (pickingActive && !isCurrently3D() && draftStartMm) {
           e.preventDefault();
         }
       }
@@ -832,23 +970,25 @@
         boundCanvas = canvas;
         canvas.addEventListener("pointerdown", onCanvasPointerDown, true);
         canvas.addEventListener("pointerup", onCanvasPointerUp, true);
+        canvas.addEventListener("pointercancel", onCanvasPointerCancel, true);
         canvas.addEventListener("pointermove", onCanvasPointerMove, true);
         canvas.addEventListener("wheel", onCanvasWheel, { passive: true });
         canvas.addEventListener("contextmenu", onCanvasContextMenu, true);
 
         if (typeof ResizeObserver === "function") {
           resizeObserver = new ResizeObserver(() => {
-            if (shouldRenderOverlay()) scheduleDraw(true);
+            if (!isCurrently3D() && shouldRenderOverlay()) scheduleDraw(true);
           });
           resizeObserver.observe(canvas);
         }
-        if (pickingActive) canvas.style.cursor = "crosshair";
+        if (pickingActive && !isCurrently3D()) canvas.style.cursor = "crosshair";
       }
 
       function detachCanvas() {
         if (!boundCanvas) return;
         boundCanvas.removeEventListener("pointerdown", onCanvasPointerDown, true);
         boundCanvas.removeEventListener("pointerup", onCanvasPointerUp, true);
+        boundCanvas.removeEventListener("pointercancel", onCanvasPointerCancel, true);
         boundCanvas.removeEventListener("pointermove", onCanvasPointerMove, true);
         boundCanvas.removeEventListener("wheel", onCanvasWheel);
         boundCanvas.removeEventListener("contextmenu", onCanvasContextMenu, true);
@@ -861,22 +1001,25 @@
       }
 
       function onKeyDown(e) {
+        if (!pickingActive || isCurrently3D()) return;
         if (e.key === "Shift" && !shiftDown) {
           shiftDown = true;
-          if (pickingActive && draftStartMm) scheduleDraw(false);
+          if (draftStartMm) scheduleDraw(false);
         }
         if (e.key === "Alt" && !altDown) {
           altDown = true;
-          if (pickingActive && draftStartMm) scheduleDraw(false);
+          if (draftStartMm) scheduleDraw(false);
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
-          if (pickingActive && (draftStartMm || measurements.length > 0)) {
+          if (draftStartMm || measurements.length > 0) {
             e.preventDefault();
+            e.stopPropagation();
             undoLast();
           }
         }
-        if (e.key === "Escape" && pickingActive) {
+        if (e.key === "Escape") {
           e.preventDefault();
+          e.stopPropagation();
           if (draftStartMm) {
             draftStartMm = null;
             scheduleDraw(false);
@@ -890,36 +1033,51 @@
       function onKeyUp(e) {
         if (e.key === "Shift" && shiftDown) {
           shiftDown = false;
-          if (pickingActive && draftStartMm) scheduleDraw(false);
+          if (pickingActive && !isCurrently3D() && draftStartMm) scheduleDraw(false);
         }
         if (e.key === "Alt" && altDown) {
           altDown = false;
-          if (pickingActive && draftStartMm) scheduleDraw(false);
+          if (pickingActive && !isCurrently3D() && draftStartMm) scheduleDraw(false);
         }
       }
 
-      function onWindowResize() {
-        if (shouldRenderOverlay()) scheduleDraw(true);
+      function onWindowBlur() {
+        pointerDownPos = null;
+        rightDownPos = null;
+        shiftDown = false;
+        altDown = false;
       }
 
-      window.addEventListener("keydown", onKeyDown);
+      function onWindowResize() {
+        if (!isCurrently3D() && shouldRenderOverlay()) scheduleDraw(true);
+      }
+
+      window.addEventListener("keydown", onKeyDown, true);
       window.addEventListener("keyup", onKeyUp);
+      window.addEventListener("blur", onWindowBlur);
       window.addEventListener("resize", onWindowResize);
 
       // Attach to current canvas and react to SPA canvas remounts / engine events
       attachCanvas(bridge.getCanvas());
       const offCanvas = bus.on("engine:canvasChanged", (c) => attachCanvas(c));
       const offMouse = bus.on("engine:mouseMoved", () => {
-        if (pickingActive) scheduleDraw(false);
+        if (pickingActive && !isCurrently3D()) scheduleDraw(false);
       });
       const offCam = bus.on("engine:cameraUpdate", () => {
-        if (shouldRenderOverlay()) scheduleDraw(true);
+        if (!isCurrently3D() && shouldRenderOverlay()) scheduleDraw(true);
       });
-      const offMode = bus.on("camera:mode", () => {
-        if (shouldRenderOverlay()) scheduleDraw(true);
+      const offMode = bus.on("camera:mode", (ev) => {
+        if (ev && ev.is2D === false) {
+          enter3DSuspend({ silent: false });
+        } else if (ev && ev.is2D === true) {
+          onReturnTo2D();
+        }
       });
       const offSide = bus.on("camera:side", () => {
-        if (shouldRenderOverlay()) scheduleDraw(true);
+        if (!isCurrently3D() && shouldRenderOverlay()) {
+          cachedCamBBox = null;
+          scheduleDraw(true);
+        }
       });
 
       return {
@@ -930,6 +1088,9 @@
         clearAll: () => clearAllMeasurements(),
         getMeasurements: () => measurements.slice(),
         destroy() {
+          clearModeSettleTimers();
+          if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+          if (bboxRaf) { cancelAnimationFrame(bboxRaf); bboxRaf = 0; }
           deactivatePicking({ clearAll: true, silent: true });
           detachCanvas();
           offCanvas();
@@ -937,8 +1098,9 @@
           offCam();
           offMode();
           offSide();
-          window.removeEventListener("keydown", onKeyDown);
+          window.removeEventListener("keydown", onKeyDown, true);
           window.removeEventListener("keyup", onKeyUp);
+          window.removeEventListener("blur", onWindowBlur);
           window.removeEventListener("resize", onWindowResize);
           svgEl.remove();
           hudEl.remove();

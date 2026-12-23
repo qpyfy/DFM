@@ -10,8 +10,26 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.2.1";
+  const CORE_VERSION = "1.2.2";
   const MAX_PINNED_SLOTS = 4;
+
+  // Hand-crafted inline SVG icon library (zero Emoji policy!)
+  const ICONS = {
+    sun: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>`,
+    moon: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`,
+    store: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1.5-5h15L21 9"></path><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"></path><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"></path></svg>`,
+    cube: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+    sliders: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>`,
+    update: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"></path><polyline points="5 12 12 5 19 12"></polyline></svg>`,
+    book: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
+    close: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+    ext: `<svg class="dfmp-ico dfmp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"></path><polyline points="9 7 17 7 17 15"></polyline></svg>`,
+    pin: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+    pinFill: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
+    check: `<svg class="dfmp-ico dfmp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+    dotOn: `<svg class="dfmp-ico dfmp-ico-xs" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="currentColor"></circle></svg>`,
+    dotOff: `<svg class="dfmp-ico dfmp-ico-xs" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg>`
+  };
   const DEFAULT_CORE_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const DEFAULT_WIKI_PAGE_URL = "https://github.com/qpyfy/DFM/wiki";
   const DEFAULT_REGISTRY_SOURCES = [
@@ -211,6 +229,7 @@
       this._extractOrderFromUrl();
       this._installBusTrap();
       this._watchCanvas();
+      this._watchErpModeDom();
     }
 
     _extractOrderFromUrl() {
@@ -431,20 +450,91 @@
       }
     }
 
+    isErpDomIn3D() {
+      try {
+        // JLC ERP smt-dfm-view.js applies `canvas-mode-3D` / `canvas-mode-2D` on canvas container
+        if (document.querySelector('[class*="canvas-mode-3D"]')) return true;
+        if (document.querySelector('[class*="canvas-mode-2D"], [class*="canvas-mode-gerber"], [class*="canvas-mode-simple"]')) {
+          return false;
+        }
+        const root = document.getElementById("dfm-platform-root");
+        const btn3d = document.querySelector('[class*="mode-3d"]');
+        if (btn3d && (!root || !root.contains(btn3d))) {
+          const cls = String(btn3d.className || "") + " " + String(btn3d.parentElement?.className || "");
+          if (/active|selected|checked/i.test(cls)) return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    _watchErpModeDom() {
+      const matchModeBtn = (target, pattern) => {
+        if (!target || typeof target.closest !== "function") return false;
+        const root = document.getElementById("dfm-platform-root");
+        if (root && root.contains(target)) return false;
+        return Boolean(target.closest(pattern));
+      };
+      const onDocClick = (e) => {
+        if (matchModeBtn(e.target, '[class*="mode-3d"], [title^="3D("], [title^="3D ("]')) {
+          if (this.is2DHint !== false) {
+            this.is2DHint = false;
+            this.emitter.emit("camera:mode", { is2D: false, isTopView: this.isTopView, source: "dom" });
+          }
+        } else if (matchModeBtn(e.target, '[class*="mode-2d"], [class*="mode-simple"], [class*="mode-gerber"], [title^="2D("], [title^="2D ("]')) {
+          if (this.is2DHint !== true) {
+            this.is2DHint = true;
+            this.emitter.emit("camera:mode", { is2D: true, isTopView: this.isTopView, source: "dom" });
+          }
+        }
+      };
+      const onDocKey = (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) return;
+        // ERP native mode hotkeys: 3 -> 3D, 2/4/5 -> 2D/Simple/Gerber
+        if (e.key === "3") {
+          setTimeout(() => {
+            if (this.isErpDomIn3D() && this.is2DHint !== false) {
+              this.is2DHint = false;
+              this.emitter.emit("camera:mode", { is2D: false, isTopView: this.isTopView, source: "key" });
+            }
+          }, 30);
+        } else if (e.key === "2" || e.key === "4" || e.key === "5") {
+          setTimeout(() => {
+            if (!this.isErpDomIn3D() && this.is2DHint !== true) {
+              this.is2DHint = true;
+              this.emitter.emit("camera:mode", { is2D: true, isTopView: this.isTopView, source: "key" });
+            }
+          }, 50);
+        }
+      };
+      document.addEventListener("click", onDocClick, true);
+      window.addEventListener("keydown", onDocKey, true);
+    }
+
     async resolveCameraId() {
       if (this.cameraId) return this.cameraId;
-      const candidates = ["default", "main_cam", "main", "0", "camera"];
+      // Never spam /engine/camera/getBBox in 3D mode (smt-gl-engine throws uncaught !camera.is2D())
+      if (this.is2DHint === false || this.isErpDomIn3D()) {
+        this.cameraId = /render_preview/i.test(location.href) ? "main_cam" : "default";
+        return this.cameraId;
+      }
+      const candidates = /render_preview/i.test(location.href)
+        ? ["main_cam", "default"]
+        : ["default", "main_cam"];
       for (const id of candidates) {
         try {
-          const bb = await this.rpc("/engine/camera/getBBox", id, 260);
+          const bb = await this.rpc("/engine/camera/getBBox", id, 240);
           if (bb && Number.isFinite(bb.minX)) {
             this.cameraId = id;
+            this.is2DHint = true;
             return id;
           }
         } catch (err) {
           const msg = String(err && err.message ? err.message : err);
           if (msg.includes("is2D")) {
             this.cameraId = id;
+            this.is2DHint = false;
             return id;
           }
         }
@@ -453,10 +543,19 @@
       return this.cameraId;
     }
 
-    async get2DCameraBBox() {
+    async get2DCameraBBox(opts) {
+      const forceProbe = Boolean(opts && opts.forceProbe);
+      // Zero-RPC fast-path when in 3D view: prevents 60fps uncaught !camera.is2D() storms in ERP engine!
+      if (!forceProbe && (this.is2DHint === false || this.isErpDomIn3D())) {
+        this.is2DHint = false;
+        return null;
+      }
       const camId = await this.resolveCameraId();
+      if (!forceProbe && (this.is2DHint === false || this.isErpDomIn3D())) {
+        return null;
+      }
       try {
-        const bb = await this.rpc("/engine/camera/getBBox", camId, 320);
+        const bb = await this.rpc("/engine/camera/getBBox", camId, 280);
         if (bb && Number.isFinite(bb.minX) && bb.maxX !== bb.minX && bb.maxY !== bb.minY) {
           this.is2DHint = true;
           return bb;
@@ -469,11 +568,12 @@
     }
 
     _findNativeErp2DButton() {
-      // Match JLC ERP smt-dfm-view.js native 2D switcher button (className: "mode-2d", title: "2D ( 2 )")
+      // Match JLC ERP smt-dfm-view.js native 2D switcher button (className: "mode-2d", title: "2D ( 2 )" or "2D(2)")
       const root = document.getElementById("dfm-platform-root");
       const selectors = [
         '[class*="mode-2d"]',
         '[title="2D ( 2 )"]',
+        '[title^="2D("]',
         '[title^="2D ("]',
         '#btn-mode-2d'
       ];
@@ -489,36 +589,37 @@
     }
 
     async ensure2DMode() {
-      if (this.is2DHint !== false) {
-        const existing = await this.get2DCameraBBox();
+      if (this.is2DHint !== false && !this.isErpDomIn3D()) {
+        const existing = await this.get2DCameraBBox({ forceProbe: true });
         if (existing) return { switched: false, bbox: existing };
       }
 
-      // 1. First try clicking ERP's native 2D button so ERP's React UI state (2D/3D tabs) stays 100% in sync!
+      // 1. Always prefer clicking ERP's native 2D button so ERP's React cameraType & 2D/3D tabs stay 100% in sync!
       const native2DBtn = this._findNativeErp2DButton();
       if (native2DBtn) {
         try {
           native2DBtn.click();
-          await new Promise((r) => setTimeout(r, 180));
-          const syncedBb = await this.get2DCameraBBox();
-          if (syncedBb) return { switched: true, bbox: syncedBb };
+          for (let attempt = 0; attempt < 6; attempt++) {
+            await new Promise((r) => setTimeout(r, 80));
+            const syncedBb = await this.get2DCameraBBox({ forceProbe: true });
+            if (syncedBb) return { switched: true, bbox: syncedBb };
+          }
         } catch {}
       }
 
-      // 2. Fallback: switch directly via engine RPC if native button wasn't found
+      // 2. Fallback: switch directly via engine RPC only if native ERP button wasn't available
       const camId = await this.resolveCameraId();
       await this.rpc("/engine/camera/set2DType", [camId, this.isTopView], 1000).catch(() => {});
-      await this.rpc("/engine/camera/adapt", camId, 1000).catch(() => {});
       await this.rpc("/engine/camera/setNeedRender", [camId, true], 800).catch(() => {});
-      await new Promise((r) => setTimeout(r, 80));
-      let bb = await this.get2DCameraBBox();
+      await new Promise((r) => setTimeout(r, 90));
+      let bb = await this.get2DCameraBBox({ forceProbe: true });
 
       if (!bb) {
         for (const altId of ["default", "main_cam", "main"]) {
           if (altId === camId) continue;
           await this.rpc("/engine/camera/set2DType", [altId, this.isTopView], 600).catch(() => {});
           await this.rpc("/engine/camera/setNeedRender", [altId, true], 500).catch(() => {});
-          await new Promise((r) => setTimeout(r, 50));
+          await new Promise((r) => setTimeout(r, 60));
           const altBb = await this.rpc("/engine/camera/getBBox", altId, 300).catch(() => null);
           if (altBb && Number.isFinite(altBb.minX) && altBb.maxX !== altBb.minX) {
             this.cameraId = altId;
@@ -723,8 +824,8 @@
         </div>
         <div class="dfmp-pop-body" id="dfmp-pop-body"></div>
         <div class="dfmp-pop-foot">
-          <button class="dfmp-pop-link" id="dfmp-pop-theme">${this._glassTheme === "dark" ? "☀️ 切换浅色玻璃" : "🌙 切换深色玻璃"}</button>
-          <button class="dfmp-pop-link" id="dfmp-pop-market">插件市场 ↗</button>
+          <button class="dfmp-pop-link" id="dfmp-pop-theme">${this._glassTheme === "dark" ? `${ICONS.sun}<span>切换浅色玻璃</span>` : `${ICONS.moon}<span>切换深色玻璃</span>`}</button>
+          <button class="dfmp-pop-link" id="dfmp-pop-market"><span>插件市场</span>${ICONS.ext}</button>
         </div>
       `;
       root.appendChild(popover);
@@ -784,7 +885,7 @@
             <span id="dfmp-side-title-text">工具面板</span>
             <span class="dfmp-tag" id="dfmp-side-badge" style="display:none;"></span>
           </div>
-          <button class="dfmp-close-btn" id="dfmp-side-close" title="关闭面板">✕</button>
+          <button class="dfmp-close-btn" id="dfmp-side-close" title="关闭面板">${ICONS.close}</button>
         </div>
         <div class="dfmp-side-body" id="dfmp-side-body"></div>
       `;
@@ -804,10 +905,11 @@
       updateCard.innerHTML = `
         <div class="dfmp-uc-head">
           <div class="dfmp-uc-title">
-            <span id="dfmp-uc-heading">✨ 发现功能插件新版本</span>
+            ${ICONS.update}
+            <span id="dfmp-uc-heading">发现功能插件新版本</span>
             <span class="dfmp-uc-ver" id="dfmp-uc-ver"></span>
           </div>
-          <button class="dfmp-close-btn" id="dfmp-uc-close" title="稍后再说">✕</button>
+          <button class="dfmp-close-btn" id="dfmp-uc-close" title="稍后再说">${ICONS.close}</button>
         </div>
         <div class="dfmp-uc-changelog" id="dfmp-uc-changelog"></div>
         <div class="dfmp-uc-actions">
@@ -847,22 +949,22 @@
               <span class="dfmp-tag" id="dfmp-mgr-mode">Core v${CORE_VERSION}</span>
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
-              <a class="dfmp-wiki-link" href="${DEFAULT_WIKI_PAGE_URL}" target="_blank" rel="noopener noreferrer" title="在 GitHub Wiki 查看完整插件市场目录与文档">📖 GitHub Wiki 市场 ↗</a>
-              <button class="dfmp-close-btn" id="dfmp-mgr-close" title="关闭">✕</button>
+              <a class="dfmp-wiki-link" href="${DEFAULT_WIKI_PAGE_URL}" target="_blank" rel="noopener noreferrer" title="在 GitHub Wiki 查看完整插件市场目录与文档">${ICONS.book}<span>GitHub Wiki 市场</span>${ICONS.ext}</a>
+              <button class="dfmp-close-btn" id="dfmp-mgr-close" title="关闭">${ICONS.close}</button>
             </div>
           </div>
 
           <div class="dfmp-tabs">
             <button class="dfmp-tab-btn active" data-tab="market">
-              <span>🛒 插件市场</span>
+              ${ICONS.store}<span>插件市场</span>
               <span class="dfmp-tab-count" id="dfmp-tab-cnt-market">0</span>
             </button>
             <button class="dfmp-tab-btn" data-tab="installed">
-              <span>📦 已安装功能</span>
+              ${ICONS.cube}<span>已安装功能</span>
               <span class="dfmp-tab-count" id="dfmp-tab-cnt-installed">0</span>
             </button>
             <button class="dfmp-tab-btn" data-tab="settings">
-              <span>⚙️ 市场与主程序设置</span>
+              ${ICONS.sliders}<span>市场与主程序设置</span>
               <span class="dfmp-tab-count warn" id="dfmp-tab-cnt-core" style="display:none;">NEW</span>
             </button>
           </div>
@@ -1009,7 +1111,7 @@
           coreMsg.textContent = `发现主插件新版本 v${res.remoteVersion}（当前 v${res.localVersion}）`;
           coreMsg.className = "dfmp-update-msg ok";
         } else {
-          coreMsg.textContent = `主插件已是最新版本 v${res.localVersion} ✓`;
+          coreMsg.textContent = `主插件已是最新版本 v${res.localVersion}`;
           coreMsg.className = "dfmp-update-msg ok";
         }
       });
@@ -1095,7 +1197,11 @@
       storageSet("glass_theme", this._glassTheme);
       if (this.rootEl) this.rootEl.classList.toggle("theme-dark", this._glassTheme === "dark");
       const themeBtn = this.popoverEl ? this.popoverEl.querySelector("#dfmp-pop-theme") : null;
-      if (themeBtn) themeBtn.textContent = this._glassTheme === "dark" ? "☀️ 切换浅色玻璃" : "🌙 切换深色玻璃";
+      if (themeBtn) {
+        themeBtn.innerHTML = this._glassTheme === "dark"
+          ? `${ICONS.sun}<span>切换浅色玻璃</span>`
+          : `${ICONS.moon}<span>切换深色玻璃</span>`;
+      }
       if (this.cmdEl && this.cmdEl.classList.contains("open")) this._renderCmdPalette?.();
       this.bus.emit("theme:changed", { theme: this._glassTheme });
       this.toast(this._glassTheme === "dark" ? "已切换为深色磨砂风格" : "已切换为浅色磨砂风格");
@@ -1516,8 +1622,8 @@
       this._syncInstalledAndMarketUI();
       this.toast(
         isUpdate
-          ? `已单独升级「${rec.name}」至 v${rec.version} ✓`
-          : `已安装并启用「${rec.name}」v${rec.version} ✓`
+          ? `已单独升级「${rec.name}」至 v${rec.version}`
+          : `已安装并启用「${rec.name}」v${rec.version}`
       );
       return { ok: true, record: rec };
     }
@@ -1650,13 +1756,13 @@
 
       const lines = [];
       if (hasPluginUpd && hasCoreUpd) {
-        headingEl.textContent = "✨ 发现插件与主程序更新";
+        headingEl.textContent = "发现插件与主程序更新";
         verEl.textContent = `${this.pendingPluginUpdates.length} 功能 + 主程序`;
       } else if (hasPluginUpd) {
-        headingEl.textContent = "✨ 已装功能有新版本";
+        headingEl.textContent = "已装功能有新版本";
         verEl.textContent = `${this.pendingPluginUpdates.length} 个功能可单独升级`;
       } else {
-        headingEl.textContent = "✨ 主插件平台有新版本";
+        headingEl.textContent = "主插件平台有新版本";
         verEl.textContent = `Core v${this.pendingCoreUpdate.localVersion} → v${this.pendingCoreUpdate.remoteVersion}`;
       }
 
@@ -1710,9 +1816,9 @@
         `${host.modeLabel || host.mode || "Platform"} · Core v${CORE_VERSION}`;
 
       const engState = this.modalEl.querySelector("#dfmp-mgr-engine-state");
-      engState.textContent = this.bridge.engineReady
-        ? `● 引擎已连接 (${this.bridge.cameraId || "default"})`
-        : "○ 等待 3D 画布初始化";
+      engState.innerHTML = this.bridge.engineReady
+        ? `${ICONS.dotOn}<span>引擎已连接 (${this._esc(this.bridge.cameraId || "default")})</span>`
+        : `${ICONS.dotOff}<span>等待 3D 画布初始化</span>`;
       engState.style.color = this.bridge.engineReady ? "var(--dfmp-ok)" : "var(--dfmp-warn)";
 
       this.modalEl.querySelector("#dfmp-inp-registry-url").value = this.getConfiguredRegistryUrl();
@@ -1850,7 +1956,7 @@
         const tagsHtml = (p.tags || []).map((t) => `<span class="dfmp-mc-tag">${this._esc(t)}</span>`).join("");
         const scHtml = p.shortcut ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">快捷键 ${this._esc(p.shortcut)}</span>` : "";
         const docHtml = p.wikiDocUrl
-          ? `<a class="dfmp-wiki-link" href="${this._esc(p.wikiDocUrl)}" target="_blank" rel="noopener noreferrer">Wiki 文档 ↗</a>`
+          ? `<a class="dfmp-wiki-link" href="${this._esc(p.wikiDocUrl)}" target="_blank" rel="noopener noreferrer"><span>Wiki 文档</span>${ICONS.ext}</a>`
           : "";
 
         let actionBtns = "";
@@ -1862,7 +1968,7 @@
             `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
         } else {
           actionBtns =
-            `<button class="dfmp-btn installed" disabled style="height:28px;">✓ 已安装</button>` +
+            `<button class="dfmp-btn installed" disabled style="height:28px;">${ICONS.check}<span>已安装</span></button>` +
             `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
         }
 
@@ -1925,7 +2031,7 @@
         listEl.innerHTML = `
           <div class="dfmp-empty-state">
             尚未安装任何功能插件。<br/>
-            请切换到 <b>「🛒 插件市场」</b> 自由勾选你需要的工具！
+            请切换到 <b>「插件市场」</b> 自由勾选你需要的工具！
           </div>
         `;
         return;
@@ -1951,7 +2057,7 @@
             <div class="dfmp-module-desc">${this._esc(rec.description || (modEntry && modEntry.def && modEntry.def.description) || "")}</div>
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
-            <button class="dfmp-pin-btn ${isPinned ? "pinned" : ""}" title="${isPinned ? "取消置顶（移入⋯更多抽屉）" : "置顶到快捷工具条（最多 4 个）"}">★</button>
+            <button class="dfmp-pin-btn ${isPinned ? "pinned" : ""}" title="${isPinned ? "取消置顶（移入⋯更多抽屉）" : "置顶到快捷工具条（最多 4 个）"}">${isPinned ? ICONS.pinFill : ICONS.pin}</button>
             ${updInfo ? `<button class="dfmp-btn warn dfmp-inst-upg" style="height:26px;font-size:11.5px;">单独升级</button>` : ""}
             <button class="dfmp-btn danger-outline dfmp-inst-del" style="height:26px;font-size:11.5px;">卸载</button>
             <label class="dfmp-switch" title="启用或临时停用此功能">
@@ -2047,7 +2153,7 @@
           return;
         }
         pinned.push(id);
-        this.toast("已置顶到快捷工具条 ★");
+        this.toast("已置顶到快捷工具条");
       }
       this._pinnedIds = pinned;
       storageSet("pinned_modules", pinned);

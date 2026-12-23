@@ -4,7 +4,7 @@
 - [📡 注册表 (Registry)](Registry)
 
 ### 📦 可选功能插件
-- [2D 多次测量标尺 (`v1.0.2`)](Plugin-measure)
+- [2D 多次测量标尺 (`v1.0.3`)](Plugin-measure)
 
 ### 🔗 相关链接
 - [主仓库 & 图文安装教程](https://github.com/qpyfy/DFM)
