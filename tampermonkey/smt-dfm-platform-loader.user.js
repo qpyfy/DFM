@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         SMT DFM ERP 增强插件平台（GitHub 热更新轻壳版）
 // @namespace    https://github.com/qpyfy/DFM
-// @version      1.0.0
+// @version      1.0.1
 // @description  嘉立创内网 ERP 3D/2D 视图模块化增强平台：默认从 GitHub (qpyfy/DFM) 检测新版本并提醒用户是否更新（支持 jsDelivr 镜像自动加速）。
 // @author       SMT DFM Team
-// @match        https://nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html*
+// @match        https://nw.jlcerp.com/*
 // @updateURL    https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js
 // @downloadURL  https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js
 // @run-at       document-start

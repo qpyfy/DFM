@@ -1,5 +1,12 @@
 # 更新日志 (Changelog)
 
+## v1.0.1 (2026-12-23)
+
+### 重要修复
+- **修复 3D 默认视图下点击「测距」无响应卡死的问题**：嘉立创 ERP `MessageBus` 的 `rpcService` 未包裹 `try/catch`，3D 模式下调用 `/engine/camera/getBBox` 抛异常会导致 Promise 永久挂起。现已为所有引擎 RPC 增加安全超时保护，并在已知 3D 模式时优先直接切换至 2D。
+- **修复 ERP `iframe` 嵌套页与路由匹配问题**：Chrome/Edge 扩展补全 `"all_frames": true`，并将油猴与扩展匹配范围放宽至 `https://nw.jlcerp.com/*`（仅在检测到 `#smt-engine-canvas` 或 DFM 页面时自动显示悬浮条，其他 ERP 页面保持隐身零干扰）。
+- **修复 `rpcCall` 透传参数**：改为完整透传 `...args`，避免截断引擎内部超时与 transferable 参数。
+
 ## v1.0.0 (2026-12-23)
 
 ### 新增功能

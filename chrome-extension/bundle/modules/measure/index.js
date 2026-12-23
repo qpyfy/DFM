@@ -121,7 +121,7 @@
     id: "measure",
     name: "2D 多次测量标尺",
     shortName: "测距",
-    version: "1.0.0",
+    version: "1.0.1",
     shortcut: "R",
     defaultEnabled: true,
     description: "支持连续多次 2D 测量并同时保留不同颜色标注、正交自动吸附、mm/mil 切换、画布标尺与一键复制。",
@@ -605,7 +605,7 @@
         draftStartMm = null;
         const canvas = bridge.getCanvas();
         if (canvas) canvas.style.cursor = "crosshair";
-        await bridge.rpc("/engine/measure/deactive", { clearContent: true }).catch(() => {});
+        bridge.rpc("/engine/measure/deactive", { clearContent: true }, 500).catch(() => {});
         updateDockBadge();
         syncListCard();
         scheduleDraw(true);

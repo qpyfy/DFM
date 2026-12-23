@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SMT DFM ERP 增强插件平台",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "嘉立创内网 ERP 3D/2D 视图模块化增强插件平台（支持热更新，首批内置 2D 多次彩色测量标尺）。",
   "permissions": [
     "storage"
@@ -31,8 +31,9 @@
   "content_scripts": [
     {
       "matches": [
-        "https://nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html*"
+        "https://nw.jlcerp.com/*"
       ],
+      "all_frames": true,
       "js": [
         "content-bridge.js"
       ],
@@ -44,8 +45,9 @@
     },
     {
       "matches": [
-        "https://nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html*"
+        "https://nw.jlcerp.com/*"
       ],
+      "all_frames": true,
       "js": [
         "content-main.js",
         "bundle/core/platform-core.js",

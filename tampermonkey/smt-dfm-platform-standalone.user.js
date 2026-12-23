@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         SMT DFM ERP 增强插件平台（独立开箱版 + GitHub 自动更新提醒）
 // @namespace    https://github.com/qpyfy/DFM
-// @version      1.0.0
+// @version      1.0.1
 // @description  嘉立创内网 ERP 3D/2D 视图增强插件平台：开箱内置 2D 多次彩色测量标尺，自动从 GitHub (qpyfy/DFM) 检测更新并弹窗提醒用户是否更新。
 // @author       SMT DFM Team
-// @match        https://nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html*
+// @match        https://nw.jlcerp.com/*
 // @updateURL    https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js
 // @downloadURL  https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js
 // @run-at       document-start
@@ -32,7 +32,7 @@
   const CACHE_KEY = "dfmp_tm_standalone_hot_cache_v1";
   const URL_KEY = "dfmp_tm_update_base_url";
   const KV_PREFIX = "dfmp_kv_";
-  const BUILTIN_VERSION = "1.0.0";
+  const BUILTIN_VERSION = "1.0.1";
   const pageWin = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
 
   const BUILTIN_CSS = "/* SMT DFM ERP Plugin Platform — Namespaced Styles (.dfmp-*) */\n#dfm-platform-root {\n  --dfmp-bg: rgba(15, 23, 42, 0.92);\n  --dfmp-bg-solid: #0f172a;\n  --dfmp-surface: #ffffff;\n  --dfmp-surface-2: #f8fafc;\n  --dfmp-border: rgba(148, 163, 184, 0.28);\n  --dfmp-border-light: #e2e8f0;\n  --dfmp-ink: #f8fafc;\n  --dfmp-ink-muted: #94a3b8;\n  --dfmp-ink-dark: #0f172a;\n  --dfmp-ink-dark-2: #475569;\n  --dfmp-accent: #2563eb;\n  --dfmp-accent-hover: #1d4ed8;\n  --dfmp-ok: #10b981;\n  --dfmp-warn: #f59e0b;\n  --dfmp-err: #ef4444;\n  --dfmp-shadow: 0 10px 30px rgba(2, 6, 23, 0.34);\n  --dfmp-font: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --dfmp-mono: Consolas, \"SFMono-Regular\", Menlo, Monaco, monospace;\n  position: fixed;\n  inset: 0;\n  z-index: 99990;\n  pointer-events: none;\n  font-family: var(--dfmp-font);\n  font-size: 12.5px;\n  line-height: 1.4;\n  color: var(--dfmp-ink);\n  -webkit-font-smoothing: antialiased;\n}\n\n#dfm-platform-root *,\n#dfm-platform-root *::before,\n#dfm-platform-root *::after {\n  box-sizing: border-box;\n}\n\n/* ===== Floating Draggable Dock ===== */\n.dfmp-dock {\n  position: fixed;\n  top: 56px;\n  left: 16px;\n  z-index: 99995;\n  pointer-events: auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 5px 7px;\n  border-radius: 11px;\n  background: var(--dfmp-bg);\n  border: 1px solid var(--dfmp-border);\n  box-shadow: var(--dfmp-shadow);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  user-select: none;\n}\n\n.dfmp-dock-handle {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 4px 7px 4px 5px;\n  border-radius: 7px;\n  cursor: grab;\n  color: #e2e8f0;\n  font-weight: 700;\n  font-size: 12px;\n  letter-spacing: 0.2px;\n}\n\n.dfmp-dock-handle:active {\n  cursor: grabbing;\n  background: rgba(255, 255, 255, 0.08);\n}\n\n.dfmp-status-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--dfmp-warn);\n  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24);\n  flex: 0 0 auto;\n  transition: background 0.2s, box-shadow 0.2s;\n}\n\n.dfmp-status-dot.ready {\n  background: var(--dfmp-ok);\n  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);\n}\n\n.dfmp-dock-sep {\n  width: 1px;\n  height: 18px;\n  background: rgba(148, 163, 184, 0.28);\n  margin: 0 2px;\n}\n\n.dfmp-dock-modules {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.dfmp-dock-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid rgba(148, 163, 184, 0.25);\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.06);\n  color: #f1f5f9;\n  font-size: 12px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;\n}\n\n.dfmp-dock-btn:hover {\n  background: rgba(59, 130, 246, 0.25);\n  border-color: rgba(96, 165, 250, 0.7);\n  color: #ffffff;\n}\n\n.dfmp-dock-btn.active {\n  background: var(--dfmp-accent);\n  border-color: #60a5fa;\n  color: #ffffff;\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28);\n}\n\n.dfmp-dock-btn svg {\n  width: 14px;\n  height: 14px;\n  flex: 0 0 auto;\n}\n\n.dfmp-btn-badge {\n  display: none;\n  min-width: 16px;\n  height: 16px;\n  padding: 0 4px;\n  border-radius: 99px;\n  background: #f97316;\n  color: #ffffff;\n  font-size: 10.5px;\n  font-weight: 700;\n  line-height: 16px;\n  text-align: center;\n  font-family: var(--dfmp-mono);\n}\n\n.dfmp-btn-badge.show {\n  display: inline-block;\n}\n\n.dfmp-update-dot {\n  display: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #f97316;\n  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);\n  flex: 0 0 auto;\n}\n\n.dfmp-update-dot.show {\n  display: inline-block;\n  animation: dfmp-pulse 1.6s infinite;\n}\n\n@keyframes dfmp-pulse {\n  0%, 100% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35); }\n  50% { box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.08); }\n}\n\n/* ===== Update Prompt Card (Bottom-Right Non-Blocking Notification) ===== */\n.dfmp-update-card {\n  position: fixed;\n  right: 18px;\n  bottom: 18px;\n  width: 352px;\n  max-width: calc(100vw - 32px);\n  z-index: 99997;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  gap: 9px;\n  padding: 13px 14px;\n  border-radius: 12px;\n  background: #ffffff;\n  color: var(--dfmp-ink-dark);\n  border: 1px solid #bfdbfe;\n  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.28);\n  animation: dfmp-slide-up 0.22s ease;\n}\n\n.dfmp-update-card.open {\n  display: flex;\n}\n\n@keyframes dfmp-slide-up {\n  from { opacity: 0; transform: translateY(14px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.dfmp-uc-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.dfmp-uc-title {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13.5px;\n  font-weight: 700;\n  color: #0f172a;\n}\n\n.dfmp-uc-ver {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 7px;\n  border-radius: 99px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #c2410c;\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  font-weight: 700;\n}\n\n.dfmp-uc-changelog {\n  font-size: 12px;\n  color: #334155;\n  line-height: 1.5;\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  padding: 8px 10px;\n  max-height: 140px;\n  overflow-y: auto;\n}\n\n.dfmp-uc-change-item {\n  margin-top: 4px;\n  font-size: 11.5px;\n  color: #475569;\n  display: flex;\n  align-items: baseline;\n  gap: 5px;\n}\n\n.dfmp-uc-badge-add {\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #ecfdf5;\n  color: #047857;\n  font-size: 10.5px;\n  font-weight: 700;\n  flex: 0 0 auto;\n}\n\n.dfmp-uc-badge-upd {\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 10.5px;\n  font-weight: 700;\n  flex: 0 0 auto;\n}\n\n.dfmp-uc-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n}\n\n.dfmp-uc-link-btn {\n  margin-right: auto;\n  border: none;\n  background: transparent;\n  color: #64748b;\n  font-size: 11.5px;\n  cursor: pointer;\n  padding: 2px 4px;\n  font-family: inherit;\n}\n\n.dfmp-uc-link-btn:hover {\n  color: #0f172a;\n  text-decoration: underline;\n}\n\n.dfmp-mgr-update-banner {\n  display: none;\n  padding: 9px 11px;\n  border-radius: 8px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #9a3412;\n  font-size: 12px;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.dfmp-mgr-update-banner.show {\n  display: flex;\n}\n\n.dfmp-kbd {\n  font-size: 10px;\n  font-family: var(--dfmp-mono);\n  padding: 0 4px;\n  border-radius: 4px;\n  background: rgba(255, 255, 255, 0.12);\n  color: #cbd5e1;\n  line-height: 15px;\n}\n\n/* ===== Platform Toast ===== */\n.dfmp-toast {\n  position: fixed;\n  bottom: 22px;\n  left: 50%;\n  transform: translateX(-50%) translateY(10px);\n  z-index: 99999;\n  pointer-events: none;\n  opacity: 0;\n  padding: 8px 14px;\n  border-radius: 9px;\n  background: rgba(15, 23, 42, 0.94);\n  border: 1px solid rgba(148, 163, 184, 0.35);\n  color: #f8fafc;\n  font-size: 12.5px;\n  font-weight: 500;\n  box-shadow: var(--dfmp-shadow);\n  transition: opacity 0.18s ease, transform 0.18s ease;\n  max-width: 72vw;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.dfmp-toast.show {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n/* ===== Platform Manager Modal ===== */\n.dfmp-modal-backdrop {\n  position: fixed;\n  inset: 0;\n  z-index: 99998;\n  display: none;\n  align-items: center;\n  justify-content: center;\n  background: rgba(2, 6, 23, 0.48);\n  backdrop-filter: blur(3px);\n  pointer-events: auto;\n}\n\n.dfmp-modal-backdrop.open {\n  display: flex;\n}\n\n.dfmp-modal {\n  width: 540px;\n  max-width: 92vw;\n  max-height: 84vh;\n  display: flex;\n  flex-direction: column;\n  border-radius: 13px;\n  background: var(--dfmp-surface);\n  color: var(--dfmp-ink-dark);\n  border: 1px solid var(--dfmp-border-light);\n  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.36);\n  overflow: hidden;\n}\n\n.dfmp-modal-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 13px 16px;\n  background: var(--dfmp-surface-2);\n  border-bottom: 1px solid var(--dfmp-border-light);\n}\n\n.dfmp-modal-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  font-weight: 700;\n  color: var(--dfmp-ink-dark);\n}\n\n.dfmp-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 7px;\n  border-radius: 99px;\n  font-size: 11px;\n  font-weight: 600;\n  background: #eff6ff;\n  color: #1d4ed8;\n  border: 1px solid #bfdbfe;\n}\n\n.dfmp-close-btn {\n  width: 26px;\n  height: 26px;\n  border: none;\n  border-radius: 6px;\n  background: transparent;\n  color: #64748b;\n  font-size: 15px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.dfmp-close-btn:hover {\n  background: #e2e8f0;\n  color: #0f172a;\n}\n\n.dfmp-modal-body {\n  padding: 14px 16px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n.dfmp-section-title {\n  font-size: 12px;\n  font-weight: 700;\n  color: #334155;\n  margin-bottom: 7px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.dfmp-module-list {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dfmp-module-item {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 10px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--dfmp-border-light);\n  background: #ffffff;\n}\n\n.dfmp-module-name {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--dfmp-ink-dark);\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.dfmp-module-ver {\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  color: #64748b;\n  font-weight: 500;\n}\n\n.dfmp-module-desc {\n  margin-top: 3px;\n  font-size: 11.5px;\n  color: var(--dfmp-ink-dark-2);\n}\n\n.dfmp-switch {\n  position: relative;\n  display: inline-block;\n  width: 38px;\n  height: 21px;\n  flex: 0 0 auto;\n  margin-top: 2px;\n}\n\n.dfmp-switch input {\n  opacity: 0;\n  width: 0;\n  height: 0;\n}\n\n.dfmp-switch-slider {\n  position: absolute;\n  inset: 0;\n  cursor: pointer;\n  background: #cbd5e1;\n  border-radius: 99px;\n  transition: background 0.18s;\n}\n\n.dfmp-switch-slider::before {\n  content: \"\";\n  position: absolute;\n  width: 15px;\n  height: 15px;\n  left: 3px;\n  top: 3px;\n  border-radius: 50%;\n  background: #ffffff;\n  transition: transform 0.18s;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);\n}\n\n.dfmp-switch input:checked + .dfmp-switch-slider {\n  background: var(--dfmp-accent);\n}\n\n.dfmp-switch input:checked + .dfmp-switch-slider::before {\n  transform: translateX(17px);\n}\n\n.dfmp-update-box {\n  padding: 11px 12px;\n  border-radius: 9px;\n  background: var(--dfmp-surface-2);\n  border: 1px solid var(--dfmp-border-light);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dfmp-input-row {\n  display: flex;\n  gap: 6px;\n}\n\n.dfmp-input {\n  flex: 1 1 auto;\n  height: 31px;\n  padding: 0 10px;\n  border: 1px solid #cbd5e1;\n  border-radius: 7px;\n  background: #ffffff;\n  color: var(--dfmp-ink-dark);\n  font-size: 12px;\n  font-family: var(--dfmp-mono);\n  outline: none;\n}\n\n.dfmp-input:focus {\n  border-color: var(--dfmp-accent);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);\n}\n\n.dfmp-btn {\n  height: 31px;\n  padding: 0 12px;\n  border-radius: 7px;\n  border: 1px solid #cbd5e1;\n  background: #ffffff;\n  color: #1e293b;\n  font-size: 12px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.dfmp-btn:hover {\n  background: #f1f5f9;\n  border-color: #94a3b8;\n}\n\n.dfmp-btn.primary {\n  background: var(--dfmp-accent);\n  border-color: var(--dfmp-accent);\n  color: #ffffff;\n}\n\n.dfmp-btn.primary:hover {\n  background: var(--dfmp-accent-hover);\n}\n\n.dfmp-update-msg {\n  font-size: 11.5px;\n  color: #475569;\n  min-height: 16px;\n}\n\n.dfmp-update-msg.ok { color: #059669; }\n.dfmp-update-msg.err { color: #dc2626; }\n\n.dfmp-modal-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 16px;\n  background: var(--dfmp-surface-2);\n  border-top: 1px solid var(--dfmp-border-light);\n  font-size: 11.5px;\n  color: #64748b;\n}\n\n/* ===== Measure Module Overlay & Controls ===== */\n.dfmp-measure-svg {\n  position: fixed;\n  z-index: 99991;\n  pointer-events: none;\n  display: none;\n  overflow: hidden;\n  transform: translateZ(0);\n}\n\n.dfmp-measure-svg.open {\n  display: block;\n}\n\n.dfmp-measure-hud {\n  position: fixed;\n  top: 100px;\n  left: 16px;\n  z-index: 99994;\n  pointer-events: auto;\n  display: none;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  max-width: calc(100vw - 32px);\n  padding: 6px 10px;\n  border-radius: 10px;\n  background: rgba(15, 23, 42, 0.93);\n  border: 1px solid rgba(148, 163, 184, 0.3);\n  box-shadow: var(--dfmp-shadow);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  color: #f8fafc;\n  font-size: 12px;\n  user-select: none;\n}\n\n.dfmp-measure-hud.open {\n  display: flex;\n}\n\n.dfmp-m-title {\n  font-weight: 700;\n  color: #fb923c;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.dfmp-m-swatch {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  display: inline-block;\n  border: 1.5px solid #ffffff;\n}\n\n.dfmp-m-readout {\n  font-family: var(--dfmp-mono);\n  font-size: 12px;\n  color: #e2e8f0;\n  white-space: nowrap;\n}\n\n.dfmp-m-val {\n  color: #ffffff;\n  font-weight: 700;\n}\n\n.dfmp-m-snap {\n  display: none;\n  padding: 1px 6px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-weight: 700;\n}\n\n.dfmp-m-snap.show { display: inline-block; }\n.dfmp-m-snap.snap-h { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }\n.dfmp-m-snap.snap-v { background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.55); }\n.dfmp-m-snap.snap-d { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.55); }\n\n.dfmp-m-btn {\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 5px;\n  border: 1px solid rgba(148, 163, 184, 0.34);\n  background: rgba(255, 255, 255, 0.07);\n  color: #e2e8f0;\n  font-size: 11.5px;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.dfmp-m-btn:hover {\n  border-color: #60a5fa;\n  color: #ffffff;\n  background: rgba(37, 99, 235, 0.34);\n}\n\n.dfmp-m-btn.active {\n  background: #10b981;\n  border-color: #10b981;\n  color: #ffffff;\n  font-weight: 600;\n}\n\n.dfmp-m-btn.ruler-on {\n  background: #2563eb;\n  border-color: #3b82f6;\n  color: #ffffff;\n  font-weight: 600;\n}\n\n.dfmp-m-btn.danger:hover {\n  background: rgba(239, 68, 68, 0.35);\n  border-color: #f87171;\n}\n\n/* Multi-Measurement Records Floating Panel */\n.dfmp-measure-list-card {\n  position: fixed;\n  top: 148px;\n  left: 16px;\n  width: 318px;\n  max-height: 46vh;\n  z-index: 99993;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  border-radius: 10px;\n  background: rgba(15, 23, 42, 0.91);\n  border: 1px solid rgba(148, 163, 184, 0.28);\n  box-shadow: var(--dfmp-shadow);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  overflow: hidden;\n  user-select: none;\n}\n\n.dfmp-measure-list-card.open {\n  display: flex;\n}\n\n.dfmp-ml-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 7px 10px;\n  background: rgba(255, 255, 255, 0.05);\n  border-bottom: 1px solid rgba(148, 163, 184, 0.18);\n  font-size: 11.5px;\n  font-weight: 700;\n  color: #e2e8f0;\n}\n\n.dfmp-ml-head-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n\n.dfmp-ml-body {\n  overflow-y: auto;\n  padding: 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.dfmp-ml-body.collapsed {\n  display: none;\n}\n\n.dfmp-ml-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 6px 8px;\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.05);\n  border: 1px solid rgba(148, 163, 184, 0.18);\n  transition: background 0.14s, border-color 0.14s;\n}\n\n.dfmp-ml-row:hover {\n  background: rgba(255, 255, 255, 0.11);\n  border-color: rgba(255, 255, 255, 0.35);\n}\n\n.dfmp-ml-left {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.dfmp-ml-idx {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 24px;\n  height: 20px;\n  padding: 0 5px;\n  border-radius: 5px;\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  font-weight: 700;\n  color: #ffffff;\n  flex: 0 0 auto;\n}\n\n.dfmp-ml-info {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n\n.dfmp-ml-dist {\n  font-family: var(--dfmp-mono);\n  font-size: 12.5px;\n  font-weight: 700;\n  color: #ffffff;\n  white-space: nowrap;\n}\n\n.dfmp-ml-sub {\n  font-family: var(--dfmp-mono);\n  font-size: 10.5px;\n  color: #94a3b8;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.dfmp-ml-ops {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  flex: 0 0 auto;\n}\n\n.dfmp-ml-icon-btn {\n  width: 22px;\n  height: 22px;\n  border-radius: 5px;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.06);\n  color: #cbd5e1;\n  font-size: 11px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.dfmp-ml-icon-btn:hover {\n  background: rgba(59, 130, 246, 0.32);\n  color: #ffffff;\n}\n\n.dfmp-ml-icon-btn.del:hover {\n  background: rgba(239, 68, 68, 0.38);\n  color: #ffffff;\n}\n";
@@ -197,7 +197,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.0.0";
+  const CORE_VERSION = "1.0.1";
   const DEFAULT_GITHUB_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const STORAGE_PREFIX = "dfmp_v1_";
   const MM_TO_MIL = 1 / 0.0254;
@@ -403,7 +403,9 @@
       if (!bus.__dfmpWrapped && typeof bus.rpcCall === "function") {
         const origRpc = bus.rpcCall.bind(bus);
         const self = this;
-        bus.rpcCall = function dfmpWrappedRpcCall(topic, payload) {
+        bus.rpcCall = function dfmpWrappedRpcCall(...args) {
+          const topic = args[0];
+          const payload = args[1];
           try {
             if (topic === "/engine/camera/add" && Array.isArray(payload) && payload[0]) {
               self.cameraId = String(payload[0]);
@@ -429,7 +431,7 @@
               self.captured.blobText = payload;
             }
           } catch {}
-          return origRpc(topic, payload);
+          return origRpc(...args);
         };
         bus.__dfmpWrapped = true;
       }
@@ -548,10 +550,22 @@
       return this.canvasEl;
     }
 
-    async rpc(topic, payload) {
+    async rpc(topic, payload, timeoutMs = 2500) {
       if (!this.bus) throw new Error("3D 引擎消息总线尚未就绪");
-      const res = await this.bus.rpcCall(topic, payload);
-      return res && typeof res === "object" && "message" in res ? res.message : res;
+      // Guard against ERP MessageBus rpcService lacking try/catch (throwing hangs Promise forever!)
+      let timer = 0;
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`RPC timeout (${timeoutMs}ms): ${topic}`)), timeoutMs);
+      });
+      try {
+        const res = await Promise.race([
+          Promise.resolve(this.bus.rpcCall(topic, payload)),
+          timeoutPromise
+        ]);
+        return res && typeof res === "object" && "message" in res ? res.message : res;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     subscribe(topic, fn) {
@@ -564,24 +578,24 @@
 
     async resolveCameraId() {
       if (this.cameraId) return this.cameraId;
-      // Probe common camera IDs used by JLC ERP ("default") and offline viewer ("main")
-      const candidates = ["default", "main", "0", "camera"];
+      // Probe common camera IDs used by JLC ERP ("default") and offline viewer ("main_cam" / "main")
+      const candidates = ["default", "main_cam", "main", "0", "camera"];
       for (const id of candidates) {
         try {
-          const bb = await this.rpc("/engine/camera/getBBox", id);
+          const bb = await this.rpc("/engine/camera/getBBox", id, 260);
           if (bb && Number.isFinite(bb.minX)) {
             this.cameraId = id;
             return id;
           }
         } catch (err) {
           const msg = String(err && err.message ? err.message : err);
-          // "!camera.is2D()" proves this camera ID exists (just currently in 3D mode)!
           if (msg.includes("is2D")) {
             this.cameraId = id;
             return id;
           }
         }
       }
+      // On JLC ERP, default camera ID is "default" (may currently be in 3D mode where getBBox throws silently)
       this.cameraId = "default";
       return this.cameraId;
     }
@@ -589,7 +603,7 @@
     async get2DCameraBBox() {
       const camId = await this.resolveCameraId();
       try {
-        const bb = await this.rpc("/engine/camera/getBBox", camId);
+        const bb = await this.rpc("/engine/camera/getBBox", camId, 320);
         if (bb && Number.isFinite(bb.minX) && bb.maxX !== bb.minX && bb.maxY !== bb.minY) {
           this.is2DHint = true;
           return bb;
@@ -602,21 +616,41 @@
     }
 
     async ensure2DMode() {
-      const existing = await this.get2DCameraBBox();
-      if (existing) return { switched: false, bbox: existing };
+      // If we already know camera is in 3D mode, switch directly to 2D without waiting for getBBox timeout!
+      if (this.is2DHint !== false) {
+        const existing = await this.get2DCameraBBox();
+        if (existing) return { switched: false, bbox: existing };
+      }
 
       const camId = await this.resolveCameraId();
-      await this.rpc("/engine/camera/set2DType", [camId, this.isTopView]).catch(() => {});
-      await this.rpc("/engine/camera/setNeedRender", [camId, true]).catch(() => {});
-      // Give engine one frame to settle
-      await new Promise((r) => setTimeout(r, 60));
-      const bb = await this.get2DCameraBBox();
+      await this.rpc("/engine/camera/set2DType", [camId, this.isTopView], 1000).catch(() => {});
+      await this.rpc("/engine/camera/adapt", camId, 1000).catch(() => {});
+      await this.rpc("/engine/camera/setNeedRender", [camId, true], 800).catch(() => {});
+      await new Promise((r) => setTimeout(r, 80));
+      let bb = await this.get2DCameraBBox();
+
+      // If cameraId was guessed wrong (e.g., offline viewer uses "main_cam"), retry fallback IDs
+      if (!bb) {
+        for (const altId of ["default", "main_cam", "main"]) {
+          if (altId === camId) continue;
+          await this.rpc("/engine/camera/set2DType", [altId, this.isTopView], 600).catch(() => {});
+          await this.rpc("/engine/camera/setNeedRender", [altId, true], 500).catch(() => {});
+          await new Promise((r) => setTimeout(r, 50));
+          const altBb = await this.rpc("/engine/camera/getBBox", altId, 300).catch(() => null);
+          if (altBb && Number.isFinite(altBb.minX) && altBb.maxX !== altBb.minX) {
+            this.cameraId = altId;
+            this.is2DHint = true;
+            bb = altBb;
+            break;
+          }
+        }
+      }
       return { switched: true, bbox: bb };
     }
 
     async requestRender() {
       const camId = await this.resolveCameraId();
-      await this.rpc("/engine/camera/setNeedRender", [camId, true]).catch(() => {});
+      await this.rpc("/engine/camera/setNeedRender", [camId, true], 800).catch(() => {});
     }
   }
 
@@ -651,9 +685,14 @@
     }
 
     _initUIWhenDomReady() {
+      const isDfmUrl = /dfm|render_preview/i.test(location.href);
       const mount = () => {
         if (this._uiReady) return;
         if (!document.body) return;
+        // On non-DFM pages (e.g. main ERP portal outside the 3D iframe), stay invisible until engine appears!
+        if (!isDfmUrl && !this.bridge.engineReady && !document.getElementById("smt-engine-canvas") && !global._MSG_BUS_) {
+          return;
+        }
         this._uiReady = true;
         this._ensureStyles();
         this._createShellDom();
@@ -664,7 +703,13 @@
       if (document.body) mount();
       else document.addEventListener("DOMContentLoaded", mount, { once: true });
 
-      this.bus.on("engine:ready", () => this._updateEngineDot());
+      this.bus.on("engine:ready", () => {
+        if (!this._uiReady) mount();
+        this._updateEngineDot();
+      });
+      this.bus.on("engine:canvasChanged", () => {
+        if (!this._uiReady) mount();
+      });
     }
 
     _ensureStyles() {
@@ -1382,7 +1427,7 @@
 })(window);
 
 
-// ===== Built-in Module: measure (v1.0.0) =====
+// ===== Built-in Module: measure (v1.0.1) =====
 /**
  * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.0.0)
  * - Supports unlimited simultaneous measurements on 2D / Gerber PCB view
@@ -1506,7 +1551,7 @@
     id: "measure",
     name: "2D 多次测量标尺",
     shortName: "测距",
-    version: "1.0.0",
+    version: "1.0.1",
     shortcut: "R",
     defaultEnabled: true,
     description: "支持连续多次 2D 测量并同时保留不同颜色标注、正交自动吸附、mm/mil 切换、画布标尺与一键复制。",
@@ -1990,7 +2035,7 @@
         draftStartMm = null;
         const canvas = bridge.getCanvas();
         if (canvas) canvas.style.cursor = "crosshair";
-        await bridge.rpc("/engine/measure/deactive", { clearContent: true }).catch(() => {});
+        bridge.rpc("/engine/measure/deactive", { clearContent: true }, 500).catch(() => {});
         updateDockBadge();
         syncListCard();
         scheduleDraw(true);

@@ -6,7 +6,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.0.0";
+  const CORE_VERSION = "1.0.1";
   const DEFAULT_GITHUB_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const STORAGE_PREFIX = "dfmp_v1_";
   const MM_TO_MIL = 1 / 0.0254;
@@ -212,7 +212,9 @@
       if (!bus.__dfmpWrapped && typeof bus.rpcCall === "function") {
         const origRpc = bus.rpcCall.bind(bus);
         const self = this;
-        bus.rpcCall = function dfmpWrappedRpcCall(topic, payload) {
+        bus.rpcCall = function dfmpWrappedRpcCall(...args) {
+          const topic = args[0];
+          const payload = args[1];
           try {
             if (topic === "/engine/camera/add" && Array.isArray(payload) && payload[0]) {
               self.cameraId = String(payload[0]);
@@ -238,7 +240,7 @@
               self.captured.blobText = payload;
             }
           } catch {}
-          return origRpc(topic, payload);
+          return origRpc(...args);
         };
         bus.__dfmpWrapped = true;
       }
@@ -357,10 +359,22 @@
       return this.canvasEl;
     }
 
-    async rpc(topic, payload) {
+    async rpc(topic, payload, timeoutMs = 2500) {
       if (!this.bus) throw new Error("3D 引擎消息总线尚未就绪");
-      const res = await this.bus.rpcCall(topic, payload);
-      return res && typeof res === "object" && "message" in res ? res.message : res;
+      // Guard against ERP MessageBus rpcService lacking try/catch (throwing hangs Promise forever!)
+      let timer = 0;
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`RPC timeout (${timeoutMs}ms): ${topic}`)), timeoutMs);
+      });
+      try {
+        const res = await Promise.race([
+          Promise.resolve(this.bus.rpcCall(topic, payload)),
+          timeoutPromise
+        ]);
+        return res && typeof res === "object" && "message" in res ? res.message : res;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     subscribe(topic, fn) {
@@ -373,24 +387,24 @@
 
     async resolveCameraId() {
       if (this.cameraId) return this.cameraId;
-      // Probe common camera IDs used by JLC ERP ("default") and offline viewer ("main")
-      const candidates = ["default", "main", "0", "camera"];
+      // Probe common camera IDs used by JLC ERP ("default") and offline viewer ("main_cam" / "main")
+      const candidates = ["default", "main_cam", "main", "0", "camera"];
       for (const id of candidates) {
         try {
-          const bb = await this.rpc("/engine/camera/getBBox", id);
+          const bb = await this.rpc("/engine/camera/getBBox", id, 260);
           if (bb && Number.isFinite(bb.minX)) {
             this.cameraId = id;
             return id;
           }
         } catch (err) {
           const msg = String(err && err.message ? err.message : err);
-          // "!camera.is2D()" proves this camera ID exists (just currently in 3D mode)!
           if (msg.includes("is2D")) {
             this.cameraId = id;
             return id;
           }
         }
       }
+      // On JLC ERP, default camera ID is "default" (may currently be in 3D mode where getBBox throws silently)
       this.cameraId = "default";
       return this.cameraId;
     }
@@ -398,7 +412,7 @@
     async get2DCameraBBox() {
       const camId = await this.resolveCameraId();
       try {
-        const bb = await this.rpc("/engine/camera/getBBox", camId);
+        const bb = await this.rpc("/engine/camera/getBBox", camId, 320);
         if (bb && Number.isFinite(bb.minX) && bb.maxX !== bb.minX && bb.maxY !== bb.minY) {
           this.is2DHint = true;
           return bb;
@@ -411,21 +425,41 @@
     }
 
     async ensure2DMode() {
-      const existing = await this.get2DCameraBBox();
-      if (existing) return { switched: false, bbox: existing };
+      // If we already know camera is in 3D mode, switch directly to 2D without waiting for getBBox timeout!
+      if (this.is2DHint !== false) {
+        const existing = await this.get2DCameraBBox();
+        if (existing) return { switched: false, bbox: existing };
+      }
 
       const camId = await this.resolveCameraId();
-      await this.rpc("/engine/camera/set2DType", [camId, this.isTopView]).catch(() => {});
-      await this.rpc("/engine/camera/setNeedRender", [camId, true]).catch(() => {});
-      // Give engine one frame to settle
-      await new Promise((r) => setTimeout(r, 60));
-      const bb = await this.get2DCameraBBox();
+      await this.rpc("/engine/camera/set2DType", [camId, this.isTopView], 1000).catch(() => {});
+      await this.rpc("/engine/camera/adapt", camId, 1000).catch(() => {});
+      await this.rpc("/engine/camera/setNeedRender", [camId, true], 800).catch(() => {});
+      await new Promise((r) => setTimeout(r, 80));
+      let bb = await this.get2DCameraBBox();
+
+      // If cameraId was guessed wrong (e.g., offline viewer uses "main_cam"), retry fallback IDs
+      if (!bb) {
+        for (const altId of ["default", "main_cam", "main"]) {
+          if (altId === camId) continue;
+          await this.rpc("/engine/camera/set2DType", [altId, this.isTopView], 600).catch(() => {});
+          await this.rpc("/engine/camera/setNeedRender", [altId, true], 500).catch(() => {});
+          await new Promise((r) => setTimeout(r, 50));
+          const altBb = await this.rpc("/engine/camera/getBBox", altId, 300).catch(() => null);
+          if (altBb && Number.isFinite(altBb.minX) && altBb.maxX !== altBb.minX) {
+            this.cameraId = altId;
+            this.is2DHint = true;
+            bb = altBb;
+            break;
+          }
+        }
+      }
       return { switched: true, bbox: bb };
     }
 
     async requestRender() {
       const camId = await this.resolveCameraId();
-      await this.rpc("/engine/camera/setNeedRender", [camId, true]).catch(() => {});
+      await this.rpc("/engine/camera/setNeedRender", [camId, true], 800).catch(() => {});
     }
   }
 
@@ -460,9 +494,14 @@
     }
 
     _initUIWhenDomReady() {
+      const isDfmUrl = /dfm|render_preview/i.test(location.href);
       const mount = () => {
         if (this._uiReady) return;
         if (!document.body) return;
+        // On non-DFM pages (e.g. main ERP portal outside the 3D iframe), stay invisible until engine appears!
+        if (!isDfmUrl && !this.bridge.engineReady && !document.getElementById("smt-engine-canvas") && !global._MSG_BUS_) {
+          return;
+        }
         this._uiReady = true;
         this._ensureStyles();
         this._createShellDom();
@@ -473,7 +512,13 @@
       if (document.body) mount();
       else document.addEventListener("DOMContentLoaded", mount, { once: true });
 
-      this.bus.on("engine:ready", () => this._updateEngineDot());
+      this.bus.on("engine:ready", () => {
+        if (!this._uiReady) mount();
+        this._updateEngineDot();
+      });
+      this.bus.on("engine:canvasChanged", () => {
+        if (!this._uiReady) mount();
+      });
     }
 
     _ensureStyles() {
