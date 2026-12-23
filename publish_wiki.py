@@ -184,7 +184,14 @@ def push_to_github_wiki():
         return False
 
     if WIKI_REPO_CACHE.exists():
-        shutil.rmtree(WIKI_REPO_CACHE)
+        import stat
+        def _on_rm_err(func, path, _exc):
+            try:
+                os.chmod(path, stat.S_IWRITE)
+                func(path)
+            except Exception:
+                pass
+        shutil.rmtree(WIKI_REPO_CACHE, onerror=_on_rm_err)
 
     res = subprocess.run(
         ["git", "-c", "credential.helper=manager", "clone", WIKI_REMOTE, str(WIKI_REPO_CACHE)],
