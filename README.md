@@ -1,66 +1,161 @@
 # SMT DFM ERP 模块化增强插件平台
 
-面向嘉立创内网 ERP 3D/2D 视图页面（`https://nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html*`）的原页面无感叠加插件平台，直接复用官方页面已加载的 `smt-gl-engine.js` 画布与 `window._MSG_BUS_`，无需 Python 客户端、无需额外抓包或登录态。
+面向嘉立创内网 ERP 3D / 2D 预览页面（`https://nw.jlcerp.com/*`）的**原页面无感叠加插件平台**。  
+直接复用官方页面已加载的 WebGL 画布与引擎总线（`window._MSG_BUS_`），**无需安装 Python、无需本地抓包、无需重新登录**，打开 ERP 3D 预览页即可直接使用，并支持从 GitHub 自动检测新版本并提醒更新。
 
-## 当前内置模块
-
-### 1. 2D 多次彩色测量标尺 (`measure`, 快捷键 `R`)
-- **连续多次测量、每条自动不同颜色**：内置 10 色高对比度 CAD 调色板（橙/青/紫/绿/粉/金/蓝/红/柠/靛），点完终点自动留存并编号 `#1`、`#2`、`#3`…，直接继续点击即可画下一条，互不覆盖。
-- **正交自动吸附**：水平/垂直自动吸附（按住 `Shift` 锁 `0°/45°/90°`，按住 `Alt` 临时自由角度）；对角测量自动绘制 `ΔX / ΔY` 直角投影辅助线。
-- **缩放平移实时跟随**：相机缩放、平移、顶底层翻转、窗口缩放时，所有已保留的彩色测量线自动重算屏幕坐标精准贴合。
-- **独立管理浮卡**：支持单条悬停高亮、单条复制/删除、一键撤销 (`Ctrl+Z`)、复制全部测量结果、隐藏/显示标注、结束取点后仍保留画布标注。
-- **单位与标尺联动**：支持 `mm` / `mil` 实时切换（联动更新全部已保存测量和画布边缘原生刻度标尺）。
+![功能效果预览：2D 多次彩色测量标尺与自动更新提醒](docs/images/04-measure-usage-and-update.png)
 
 ---
 
-## 目录结构
+## 目录
+- [一、推荐安装方式对比](#一推荐安装方式对比)
+- [二、方式 A：油猴脚本安装教程（详细图文）](#二方式-a油猴脚本安装教程详细图文)
+- [三、方式 B：Chrome / Edge 浏览器扩展安装（免油猴）](#三方式-bchrome--edge-浏览器扩展安装免油猴)
+- [四、功能使用指南（2D 多次彩色测量）](#四功能使用指南2d-多次彩色测量)
+- [五、自动更新提醒机制](#五自动更新提醒机制)
+- [六、常见问题排查（FAQ）](#六常见问题排查faq)
+- [七、开发者：新增模块与发版流程](#七开发者新增模块与发版流程)
+
+---
+
+## 一、推荐安装方式对比
+
+| 安装方式 | 适合人群 | 优点 | 入口 |
+|---|---|---|---|
+| **方式 A：油猴脚本（独立开箱版）** ⭐ 推荐 | 绝大多数同事 | 点一下链接直接安装、内置完整功能离线可用、自动检测 GitHub 更新 | [点此一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js) |
+| **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、希望随更随用 | 仅 9 KB，核心与模块全量自动缓存与热更新 | [点此一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js) |
+| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压即用、自带浏览器右上角扩展弹窗与 `NEW` 更新角标 | [下载 v1.0.1 扩展包 (.zip)](https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v1.0.1.zip) |
+
+---
+
+## 二、方式 A：油猴脚本安装教程（详细图文）
+
+### 第 1 步：安装 Tampermonkey（篡改猴）扩展
+如果你浏览器里还没有安装油猴，请先在对应扩展商店安装 **Tampermonkey**：
+- **Microsoft Edge**：打开 [Edge 加载项商店 - Tampermonkey](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) 点击「获取」。
+- **Google Chrome**：打开 [Chrome 应用商店 - Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) 点击「添加至 Chrome」。
+
+---
+
+### 第 2 步（必看！否则脚本不生效）：开启「开发人员模式」与「允许用户脚本」
+
+> **⚠️ 新版 Microsoft Edge / Chrome 最容易踩的坑！**  
+> 浏览器默认禁止油猴向网页注入脚本。如果不开启下面两个开关，**脚本装完后打开 ERP 页面不会有任何反应、也不会报错！**
+
+1. 在浏览器地址栏输入 `edge://extensions/`（Chrome 输入 `chrome://extensions/`）并回车。
+2. 打开 **「开发人员模式」**（Edge 在页面左侧栏，Chrome 在页面右上角）。
+3. 找到 **Tampermonkey** 扩展卡片，点击 **「详细信息」**。
+4. 往下找到 **「允许用户脚本」(Allow User Scripts)**，把开关打开为蓝色。
+
+![必看步骤：开启开发人员模式与允许用户脚本](docs/images/01-edge-allow-userscripts.png)
+
+---
+
+### 第 3 步：一键安装本插件脚本
+
+1. 在已开启「允许用户脚本」的浏览器中，直接点击下方链接：
+   - **独立开箱版（推荐）**：https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js
+   - **离线备选**：如果公司网络打不开 GitHub 链接，直接把本地文件 `tampermonkey/smt-dfm-platform-standalone.user.js` 拖进浏览器标签页即可。
+2. 浏览器会自动弹出油猴安装页，点击绿色 **「安装」** 按钮（如果是升级覆盖，点「重新安装」）。
+3. 回到嘉立创 ERP 的 3D 预览页面，按 **`F5` 刷新**（已打开的标签页必须刷新才会注入！）。
+4. 看到浏览器右上角油猴图标出现红色数字 **`1`**，且页面左上角出现深色 **「DFM 工具 | 测距 R | 插件」** 悬浮条，即代表安装成功！
+
+> 💡 首次自动检测 GitHub 更新时，油猴可能会弹出一个跨域请求授权页，点击 **「总是允许该域名」** 即可（后续检测更新不会再弹窗打扰）。
+
+![油猴脚本一键安装步骤](docs/images/02-tampermonkey-install.png)
+
+---
+
+## 三、方式 B：Chrome / Edge 浏览器扩展安装（免油猴）
+
+如果你不想装油猴，可以直接安装原生浏览器扩展：
+
+1. 下载并解压扩展包：[smt-dfm-chrome-extension-v1.0.1.zip](https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v1.0.1.zip)（解压后会得到包含 `manifest.json` 的文件夹；如果你已克隆仓库，直接选用 `chrome-extension` 目录即可）。
+2. 在浏览器地址栏输入 `edge://extensions/`（或 `chrome://extensions/`）回车。
+3. 开启 **「开发者模式 / 开发人员模式」** 开关。
+4. 点击 **「加载已解压的扩展程序 / 加载解压缩的扩展」**，选中刚刚解压出的文件夹。
+5. 确认列表中出现 **「SMT DFM ERP 增强插件平台」** 且右下角开关为蓝色开启状态，回到 ERP 3D 页面按 **`F5` 刷新** 即可使用。
+
+![Chrome 与 Edge 浏览器扩展安装图示](docs/images/03-chrome-extension-install.png)
+
+---
+
+## 四、功能使用指南（2D 多次彩色测量）
+
+当前平台内置首个核心模块 **「2D 多次测量标尺」**（快捷键 `R`）：
+
+| 操作 | 说明 |
+|---|---|
+| **开启 / 结束取点** | 点击悬浮条 **「测距」** 或按键盘 **`R`**（若当前在 3D 视图会自动切换至 2D） |
+| **连续多次测量（不同颜色）** | 左键点起点 → 移动鼠标实时预览 → 再点终点自动留存为 `#1`（橙色）；直接继续点第 3、4 点画出 `#2`（青色）、`#3`（紫色）……内置 10 色高对比度调色板循环区分 |
+| **水平 / 垂直自动吸附** | 默认开启；按住 **`Shift`** 强制锁定 `0° / 45° / 90°`，按住 **`Alt`** 临时自由角度 |
+| **平移 / 缩放防误触** | 按住鼠标拖动平移（位移 `≥ 5px`）或滚轮缩放绝不会误落点，且所有已留存的彩色标注自动实时跟随坐标 |
+| **取消当前未画完的起点** | 右键单击或按一次 **`Esc`**（不会删掉之前已保存的测量线） |
+| **保留标注并恢复正常点击** | 按 **`Esc`**（无草稿时）或点「结束取点」：退出取点光标，但**画布上所有彩色测距线继续保留**，你可以正常点选器件查看；随时点「隐藏」或「清空」 |
+| **撤销上一条** | 点击工具条 **「撤销」** 或按 **`Ctrl + Z`** |
+| **单条管理 & 批量复制** | 左侧「已保留测量」列表支持悬停高亮对应测距线、单条复制 / 删除，顶部栏支持一键 **「复制全部」** 与 **`mm / mil`** 实时切换 |
+| **画布刻度标尺** | 点击 **「画布标尺」** 一键开关 2D 视口四周原生刻度尺 |
+| **拖动工具条位置** | 按住悬浮条左侧 **「● DFM 工具」** 可拖到屏幕任意位置，刷新后自动记住位置 |
+
+---
+
+## 五、自动更新提醒机制
+
+- **默认更新源**：`https://raw.githubusercontent.com/qpyfy/DFM/main/src`（若访问波动自动降级 `cdn.jsdelivr.net` / `fastly.jsdelivr.net` 镜像）。
+- **用户自主控制**：每次打开 ERP 3D 页面，插件会在后台轻量化比对远端 `manifest.json` 版本号；**不会静默强制更新**。发现新版本时：
+  1. 工具条 **「插件」** 按钮亮起橙色呼吸点（Chrome / Edge 扩展图标同步显示 **`NEW`**）。
+  2. 右下角弹出 **「发现插件新版本」** 卡片，展示版本差异与更新日志。
+  3. 你可以自主点击 **「立即更新」**（几秒内热同步生效）、**「稍后再说」** 或 **「忽略此版本」**。
+- **自定义内网源**：点击悬浮条 **「插件」** 按钮，可随时修改更新源地址（也可用内置 `python server.py` 搭建局域网更新源）或一键恢复默认 GitHub 源。
+
+---
+
+## 六、常见问题排查（FAQ）
+
+1. **Q：装完油猴脚本，打开 ERP 3D 页面左上角什么都没出现？**
+   - **A1（90% 原因）**：未在 `edge://extensions/` 或 `chrome://extensions/` 的 Tampermonkey **「详细信息」** 中开启 **「允许用户脚本」**（请严格对照上方 [第 2 步图示](#第-2-步必看否则脚本不生效开启开发人员模式与允许用户脚本) 操作）。
+   - **A2**：装完脚本/扩展后**没有按 `F5` 刷新**已经打开的 ERP 页面。
+   - **A3**：点开油猴管理面板确认脚本开关已启用，且版本 ≥ `1.0.1`。
+
+2. **Q：按 `R` 或点「测距」后，画布自动切到 2D 了，但我想看回 3D 怎么办？**
+   - **A**：直接点 ERP 页面自带的「3D」按钮即可。切回 3D 时 2D 测距线会自动隐藏但**数据不会丢失**，再切回 2D / Gerber 时自动恢复显示。
+
+3. **Q：点击「检测更新」提示无法连接 GitHub 怎么办？**
+   - **A**：插件已内置自动镜像降级；如果公司内网完全禁用了外网 GitHub 与 jsDelivr，可以在局域网某台机器运行 `python server.py`（默认端口 `18900`），然后在悬浮条 **「插件」** 弹窗中将更新源改为 `http://<该机器IP>:18900` 即可局域网热更新。
+
+---
+
+## 七、开发者：新增模块与发版流程
 
 ```text
 dfm-plugin-platform/
 ├── src/
-│   ├── manifest.json                   # 模块注册清单与版本信息
+│   ├── manifest.json                   # 平台与模块注册清单（版本号、更新日志）
 │   ├── core/
-│   │   ├── platform-core.js            # 平台核心：ERP 引擎桥接、悬浮工具条、插件管理器、热更新框架
-│   │   └── platform-ui.css             # .dfmp-* 独立命名空间样式
+│   │   ├── platform-core.js            # 平台核心：ERPBridge、悬浮条、插件管理与更新提醒
+│   │   └── platform-ui.css             # .dfmp-* 隔离样式
 │   └── modules/
-│       └── measure/
-│           └── index.js                # 2D 多次彩色测量模块
-├── tampermonkey/
-│   ├── smt-dfm-platform-standalone.user.js  # 开箱即用单文件油猴脚本（内置核心+模块，同时支持热更新）
-│   └── smt-dfm-platform-loader.user.js      # 轻壳热更新油猴脚本（从热更新服务器自动拉取最新模块）
-├── chrome-extension/                   # Chrome / Edge 扩展 (Manifest V3)
-├── build.py                            # 一键同步扩展 bundle + 生成独立油猴脚本 + 生成图标 + 语法校验
-└── server.py                           # 局域网热更新与油猴一键安装分发服务器
+│       └── measure/index.js            # 2D 多次彩色测量模块
+├── tampermonkey/                       # 油猴独立版 & 轻壳热更新版
+├── chrome-extension/                   # Chrome / Edge Manifest V3 扩展
+├── dist/                               # 构建产出的扩展发布 ZIP 包
+├── docs/images/                        # README 图文教程配图
+├── build.py                            # 一键构建 + 同步扩展 + 生成 ZIP + 语法校验
+└── server.py                           # 可选局域网热更新与一键分发服务器
 ```
 
----
-
-## 安装与使用
-
-### 更新源与自动更新提醒机制
-- 默认更新源已配置为 GitHub 仓库：`https://github.com/qpyfy/DFM`（主源 `https://raw.githubusercontent.com/qpyfy/DFM/main/src`，网络波动时自动降级 `cdn.jsdelivr.net` / `fastly.jsdelivr.net` 镜像）。
-- 打开 ERP 3D 页面后，插件会在后台轻量化比对远端 `manifest.json` 版本号；**不会偷偷强制覆盖**，而是：
-  1. 在悬浮条「插件」按钮亮起橙色呼吸红点（Chrome 扩展图标同步显示 `NEW` 角标）。
-  2. 右下角弹出非阻塞的 **「发现插件新版本」** 卡片，展示版本号变化与更新日志，由用户自主点击 **「立即更新」**、**「稍后再说」** 或 **「忽略此版本」**。
-
-### 方式 A：油猴脚本（Tampermonkey / ScriptCat）
-- **在线一键安装（推荐）**：直接让同事在浏览器点击以下任一链接（需已装油猴插件）：
-  - 开箱独立版：`https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js`
-  - 轻壳热更新版：`https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js`
-- **本地文件导入**：把 `tampermonkey/smt-dfm-platform-standalone.user.js` 拖进浏览器或油猴面板安装即可。
-
-### 方式 B：Chrome / Edge 浏览器扩展（无需装油猴）
-1. 打开 Chrome `chrome://extensions/` 或 Edge `edge://extensions/`。
-2. 右上角开启 **开发者模式**。
-3. 点击 **加载已解压的扩展程序**，选择 `dfm-plugin-platform/chrome-extension` 目录即可。
-4. 打开 ERP 页面后会自动检测 GitHub 更新并弹窗提示，也可随时点击浏览器右上角扩展图标检测或一键更新。
-
----
-
-## 后续发布新版本（给所有用户推送更新提醒）
-
-1. 修改或新增 `src/modules/<模块id>/index.js`。
-2. 在 `src/manifest.json` 中递增 `platformVersion`、对应模块的 `version` 并填写 `changelog`。
-3. 运行 `python build.py` 同步 Chrome 扩展 `bundle/` 与独立油猴脚本。
-4. `git add . && git commit -m "release v1.x.x" && git push origin main` 推送到 GitHub。
-5. 所有已安装用户下次打开 ERP 页面或点「检测更新」时，即会收到新版本提醒卡片并自主选择是否更新。
+### 发布新版本（推送更新提醒给全部用户）
+1. 修改现有模块或在 `src/modules/<模块id>/index.js` 新增模块并调用 `window.DFMPlatform.registerModule(...)`。
+2. 在 `src/manifest.json` 递增 `platformVersion` / 模块 `version` 并填写 `changelog`。
+3. 运行构建脚本自动同步所有产物并校验语法：
+   ```powershell
+   python build.py
+   ```
+4. 提交并推送到 GitHub（建议同时打版本 Tag）：
+   ```powershell
+   git add -A
+   git commit -m "release: v1.x.x"
+   git tag -a v1.x.x -m "v1.x.x 更新说明"
+   git push origin main --tags
+   ```
+5. 所有已安装用户下次打开 ERP 3D 页面时，会自动收到新版本更新提醒卡片并可一键热更新。
