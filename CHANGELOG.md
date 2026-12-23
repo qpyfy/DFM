@@ -1,0 +1,20 @@
+# 更新日志 (Changelog)
+
+## v1.0.0 (2026-12-23)
+
+### 新增功能
+- **SMT DFM ERP 模块化插件平台（首个正式版）**
+  - 原页面无感叠加于嘉立创内网 ERP 3D 预览页（`https://nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html*`），直接复用官方 `#smt-engine-canvas` 与 `window._MSG_BUS_`，无需 Python 或本地服务。
+  - 提供可拖拽悬浮工具条、插件启用/停用管理面板、模块化扩展接口。
+- **2D 多次彩色测量标尺 (`measure` v1.0.0，快捷键 `R`)**
+  - 支持连续多次测量并同时在画布上保留所有标注，自动循环分配 10 种高对比度 CAD 颜色（`#1`、`#2`、`#3`… 互不混淆）。
+  - 支持水平/垂直正交自动吸附（`Shift` 强锁 `0°/45°/90°`、`Alt` 临时自由角度）、`mm / mil` 实时联动切换、画布原生刻度标尺、3D 自动切 2D。
+  - 支持缩放/平移/顶底层翻转实时坐标跟踪、独立测量记录浮卡（悬停高亮、单条复制/删除、一键复制全部、`Ctrl+Z` 撤销、结束取点后保留标注）。
+- **GitHub 自动检测更新 + 用户确认提醒**
+  - 默认连接 `https://github.com/qpyfy/DFM`（主源 `raw.githubusercontent.com`，自动降级 `cdn.jsdelivr.net` / `fastly.jsdelivr.net` 镜像）。
+  - 后台静默检测新版本并在右下角弹窗展示更新日志，由用户自主点击「立即更新 / 稍后再说 / 忽略此版本」。
+
+### 交付物
+- 油猴开箱独立版：`tampermonkey/smt-dfm-platform-standalone.user.js`
+- 油猴轻壳热更新版：`tampermonkey/smt-dfm-platform-loader.user.js`
+- Chrome / Edge 扩展解压包：`dist/smt-dfm-chrome-extension-v1.0.0.zip`（源码目录 `chrome-extension/`）

@@ -13,6 +13,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import zipfile
 import zlib
 from pathlib import Path
 
@@ -21,6 +22,7 @@ SRC = ROOT / "src"
 EXT_DIR = ROOT / "chrome-extension"
 EXT_BUNDLE = EXT_DIR / "bundle"
 TM_DIR = ROOT / "tampermonkey"
+DIST_DIR = ROOT / "dist"
 
 
 def write_png_rgba(path: Path, width: int, height: int, pixels: bytearray):
@@ -377,11 +379,25 @@ def verify_js_syntax():
     print(f"[build] Syntax check passed for {len(js_files)} JS files")
 
 
+def build_extension_zip(manifest: dict):
+    ver = manifest.get("platformVersion", "1.0.0")
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    zip_path = DIST_DIR / f"smt-dfm-chrome-extension-v{ver}.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for p in sorted(EXT_DIR.rglob("*")):
+            if p.is_dir() or "__pycache__" in p.parts:
+                continue
+            rel = p.relative_to(EXT_DIR)
+            zf.write(p, arcname=str(rel).replace("\\", "/"))
+    print(f"[build] Packaged {zip_path.name} ({zip_path.stat().st_size // 1024} KB)")
+
+
 def main():
     manifest = json.loads((SRC / "manifest.json").read_text(encoding="utf-8"))
     generate_icons()
     sync_extension_bundle(manifest)
     build_standalone_userscript(manifest)
+    build_extension_zip(manifest)
     verify_js_syntax()
     print("[build] Done!")
 
