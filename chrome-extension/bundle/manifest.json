@@ -1,13 +1,13 @@
 {
-  "platformVersion": "1.1.0",
+  "platformVersion": "1.2.0",
   "updatedAt": "2026-12-23",
-  "changelog": "架构升级 v1.1.0：新增独立「GitHub Wiki 插件市场」，主插件与功能插件彻底解耦，用户可按需自由安装/卸载/单独升级各功能，互不影响。",
+  "changelog": "UI 低存在感重塑 v1.2.0：改为右侧浅色半透明毛玻璃微图标条（静默自动降噪、点击折叠为 34px 隐形胶囊、拖到边缘自动磁吸、支持 4 个常用图标置顶 + ⋯ 更多抽屉 + Alt+K 快捷命令面板 + 统一右侧互斥面板槽）。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

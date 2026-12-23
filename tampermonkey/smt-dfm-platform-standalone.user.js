@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SMT DFM ERP 增强插件平台（GitHub Wiki 插件市场 · 独立版）
 // @namespace    https://github.com/qpyfy/DFM
-// @version      1.1.0
+// @version      1.2.0
 // @description  嘉立创内网 ERP 增强插件平台：主程序与功能彻底解耦，内置 GitHub Wiki 插件市场（qpyfy/DFM/wiki），用户自主挑选安装与单独升级各功能插件。
 // @author       SMT DFM Team
 // @match        https://nw.jlcerp.com/*
@@ -36,10 +36,10 @@
   const CORE_URL_KEY = "dfmp_tm_core_url_v2";
   const REG_URL_KEY = "dfmp_tm_registry_url_v2";
   const KV_PREFIX = "dfmp_kv_";
-  const BUILTIN_CORE_VERSION = "1.1.0";
+  const BUILTIN_CORE_VERSION = "1.2.0";
   const pageWin = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
 
-  const BUILTIN_CSS = "/* SMT DFM ERP Plugin Platform — Namespaced Styles (.dfmp-*) */\n#dfm-platform-root {\n  --dfmp-bg: rgba(15, 23, 42, 0.92);\n  --dfmp-bg-solid: #0f172a;\n  --dfmp-surface: #ffffff;\n  --dfmp-surface-2: #f8fafc;\n  --dfmp-border: rgba(148, 163, 184, 0.28);\n  --dfmp-border-light: #e2e8f0;\n  --dfmp-ink: #f8fafc;\n  --dfmp-ink-muted: #94a3b8;\n  --dfmp-ink-dark: #0f172a;\n  --dfmp-ink-dark-2: #475569;\n  --dfmp-accent: #2563eb;\n  --dfmp-accent-hover: #1d4ed8;\n  --dfmp-ok: #10b981;\n  --dfmp-warn: #f59e0b;\n  --dfmp-err: #ef4444;\n  --dfmp-shadow: 0 10px 30px rgba(2, 6, 23, 0.34);\n  --dfmp-font: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --dfmp-mono: Consolas, \"SFMono-Regular\", Menlo, Monaco, monospace;\n  position: fixed;\n  inset: 0;\n  z-index: 99990;\n  pointer-events: none;\n  font-family: var(--dfmp-font);\n  font-size: 12.5px;\n  line-height: 1.4;\n  color: var(--dfmp-ink);\n  -webkit-font-smoothing: antialiased;\n}\n\n#dfm-platform-root *,\n#dfm-platform-root *::before,\n#dfm-platform-root *::after {\n  box-sizing: border-box;\n}\n\n/* ===== Floating Draggable Dock ===== */\n.dfmp-dock {\n  position: fixed;\n  top: 56px;\n  left: 16px;\n  z-index: 99995;\n  pointer-events: auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  padding: 5px 7px;\n  border-radius: 11px;\n  background: var(--dfmp-bg);\n  border: 1px solid var(--dfmp-border);\n  box-shadow: var(--dfmp-shadow);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  user-select: none;\n}\n\n.dfmp-dock-handle {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  padding: 4px 7px 4px 5px;\n  border-radius: 7px;\n  cursor: grab;\n  color: #e2e8f0;\n  font-weight: 700;\n  font-size: 12px;\n  letter-spacing: 0.2px;\n}\n\n.dfmp-dock-handle:active {\n  cursor: grabbing;\n  background: rgba(255, 255, 255, 0.08);\n}\n\n.dfmp-status-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  background: var(--dfmp-warn);\n  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.24);\n  flex: 0 0 auto;\n  transition: background 0.2s, box-shadow 0.2s;\n}\n\n.dfmp-status-dot.ready {\n  background: var(--dfmp-ok);\n  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);\n}\n\n.dfmp-dock-sep {\n  width: 1px;\n  height: 18px;\n  background: rgba(148, 163, 184, 0.28);\n  margin: 0 2px;\n}\n\n.dfmp-dock-modules {\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.dfmp-dock-btn {\n  position: relative;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n  height: 28px;\n  padding: 0 10px;\n  border: 1px solid rgba(148, 163, 184, 0.25);\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.06);\n  color: #f1f5f9;\n  font-size: 12px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;\n}\n\n.dfmp-dock-btn:hover {\n  background: rgba(59, 130, 246, 0.25);\n  border-color: rgba(96, 165, 250, 0.7);\n  color: #ffffff;\n}\n\n.dfmp-dock-btn.active {\n  background: var(--dfmp-accent);\n  border-color: #60a5fa;\n  color: #ffffff;\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.28);\n}\n\n.dfmp-dock-btn svg {\n  width: 14px;\n  height: 14px;\n  flex: 0 0 auto;\n}\n\n.dfmp-btn-badge {\n  display: none;\n  min-width: 16px;\n  height: 16px;\n  padding: 0 4px;\n  border-radius: 99px;\n  background: #f97316;\n  color: #ffffff;\n  font-size: 10.5px;\n  font-weight: 700;\n  line-height: 16px;\n  text-align: center;\n  font-family: var(--dfmp-mono);\n}\n\n.dfmp-btn-badge.show {\n  display: inline-block;\n}\n\n.dfmp-update-dot {\n  display: none;\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #f97316;\n  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35);\n  flex: 0 0 auto;\n}\n\n.dfmp-update-dot.show {\n  display: inline-block;\n  animation: dfmp-pulse 1.6s infinite;\n}\n\n@keyframes dfmp-pulse {\n  0%, 100% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.35); }\n  50% { box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.08); }\n}\n\n/* ===== Update Prompt Card (Bottom-Right Non-Blocking Notification) ===== */\n.dfmp-update-card {\n  position: fixed;\n  right: 18px;\n  bottom: 18px;\n  width: 352px;\n  max-width: calc(100vw - 32px);\n  z-index: 99997;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  gap: 9px;\n  padding: 13px 14px;\n  border-radius: 12px;\n  background: #ffffff;\n  color: var(--dfmp-ink-dark);\n  border: 1px solid #bfdbfe;\n  box-shadow: 0 18px 42px rgba(2, 6, 23, 0.28);\n  animation: dfmp-slide-up 0.22s ease;\n}\n\n.dfmp-update-card.open {\n  display: flex;\n}\n\n@keyframes dfmp-slide-up {\n  from { opacity: 0; transform: translateY(14px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.dfmp-uc-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.dfmp-uc-title {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13.5px;\n  font-weight: 700;\n  color: #0f172a;\n}\n\n.dfmp-uc-ver {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 7px;\n  border-radius: 99px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #c2410c;\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  font-weight: 700;\n}\n\n.dfmp-uc-changelog {\n  font-size: 12px;\n  color: #334155;\n  line-height: 1.5;\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  padding: 8px 10px;\n  max-height: 140px;\n  overflow-y: auto;\n}\n\n.dfmp-uc-change-item {\n  margin-top: 4px;\n  font-size: 11.5px;\n  color: #475569;\n  display: flex;\n  align-items: baseline;\n  gap: 5px;\n}\n\n.dfmp-uc-badge-add {\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #ecfdf5;\n  color: #047857;\n  font-size: 10.5px;\n  font-weight: 700;\n  flex: 0 0 auto;\n}\n\n.dfmp-uc-badge-upd {\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 10.5px;\n  font-weight: 700;\n  flex: 0 0 auto;\n}\n\n.dfmp-uc-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n}\n\n.dfmp-uc-link-btn {\n  margin-right: auto;\n  border: none;\n  background: transparent;\n  color: #64748b;\n  font-size: 11.5px;\n  cursor: pointer;\n  padding: 2px 4px;\n  font-family: inherit;\n}\n\n.dfmp-uc-link-btn:hover {\n  color: #0f172a;\n  text-decoration: underline;\n}\n\n.dfmp-mgr-update-banner {\n  display: none;\n  padding: 9px 11px;\n  border-radius: 8px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #9a3412;\n  font-size: 12px;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.dfmp-mgr-update-banner.show {\n  display: flex;\n}\n\n/* ===== Plugin Marketplace Modal & Cards ===== */\n.dfmp-modal.dfmp-market-modal {\n  width: 680px;\n  max-width: 94vw;\n  max-height: 86vh;\n}\n\n.dfmp-tabs {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 0 16px;\n  background: var(--dfmp-surface-2);\n  border-bottom: 1px solid var(--dfmp-border-light);\n}\n\n.dfmp-tab-btn {\n  position: relative;\n  height: 38px;\n  padding: 0 12px;\n  border: none;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: #64748b;\n  font-size: 12.5px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.dfmp-tab-btn:hover {\n  color: #0f172a;\n}\n\n.dfmp-tab-btn.active {\n  color: var(--dfmp-accent);\n  border-bottom-color: var(--dfmp-accent);\n}\n\n.dfmp-tab-count {\n  padding: 0 6px;\n  height: 17px;\n  line-height: 17px;\n  border-radius: 99px;\n  background: #e2e8f0;\n  color: #334155;\n  font-size: 10.5px;\n  font-family: var(--dfmp-mono);\n  font-weight: 700;\n}\n\n.dfmp-tab-btn.active .dfmp-tab-count {\n  background: #dbeafe;\n  color: #1d4ed8;\n}\n\n.dfmp-tab-count.warn {\n  background: #ffedd5;\n  color: #c2410c;\n}\n\n.dfmp-tab-pane {\n  display: none;\n  flex-direction: column;\n  gap: 12px;\n}\n\n.dfmp-tab-pane.active {\n  display: flex;\n}\n\n.dfmp-market-toolbar {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n\n.dfmp-cat-pills {\n  display: flex;\n  align-items: center;\n  gap: 5px;\n  flex-wrap: wrap;\n}\n\n.dfmp-cat-pill {\n  height: 25px;\n  padding: 0 9px;\n  border-radius: 99px;\n  border: 1px solid #cbd5e1;\n  background: #ffffff;\n  color: #475569;\n  font-size: 11.5px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n}\n\n.dfmp-cat-pill:hover {\n  border-color: #93c5fd;\n  color: #1d4ed8;\n}\n\n.dfmp-cat-pill.active {\n  background: var(--dfmp-accent);\n  border-color: var(--dfmp-accent);\n  color: #ffffff;\n}\n\n.dfmp-market-card {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 12px 13px;\n  border-radius: 10px;\n  border: 1px solid var(--dfmp-border-light);\n  background: #ffffff;\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n\n.dfmp-market-card:hover {\n  border-color: #93c5fd;\n  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);\n}\n\n.dfmp-mc-top {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n}\n\n.dfmp-mc-title-row {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n\n.dfmp-mc-title {\n  font-size: 13.5px;\n  font-weight: 700;\n  color: #0f172a;\n}\n\n.dfmp-mc-cat {\n  padding: 1px 6px;\n  border-radius: 4px;\n  background: #f1f5f9;\n  color: #475569;\n  font-size: 10.5px;\n  font-weight: 600;\n}\n\n.dfmp-mc-desc {\n  font-size: 12px;\n  color: #475569;\n  line-height: 1.5;\n}\n\n.dfmp-mc-changelog {\n  padding: 6px 9px;\n  border-radius: 6px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #9a3412;\n  font-size: 11.5px;\n}\n\n.dfmp-mc-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n  padding-top: 6px;\n  border-top: 1px dashed #e2e8f0;\n  font-size: 11px;\n  color: #64748b;\n}\n\n.dfmp-mc-tags {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  flex-wrap: wrap;\n}\n\n.dfmp-mc-tag {\n  padding: 1px 6px;\n  border-radius: 4px;\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  color: #64748b;\n  font-size: 10.5px;\n}\n\n.dfmp-mc-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: 0 0 auto;\n}\n\n.dfmp-btn.warn {\n  background: #ea580c;\n  border-color: #ea580c;\n  color: #ffffff;\n}\n\n.dfmp-btn.warn:hover {\n  background: #c2410c;\n}\n\n.dfmp-btn.danger-outline {\n  color: #dc2626;\n  border-color: #fecaca;\n  background: #fef2f2;\n}\n\n.dfmp-btn.danger-outline:hover {\n  background: #fee2e2;\n  border-color: #f87171;\n}\n\n.dfmp-wiki-link {\n  color: #2563eb;\n  text-decoration: none;\n  font-size: 11.5px;\n  font-weight: 600;\n}\n\n.dfmp-wiki-link:hover {\n  text-decoration: underline;\n}\n\n.dfmp-empty-state {\n  padding: 24px 16px;\n  text-align: center;\n  color: #64748b;\n  font-size: 12.5px;\n  background: #f8fafc;\n  border: 1px dashed #cbd5e1;\n  border-radius: 10px;\n}\n\n.dfmp-kbd {\n  font-size: 10px;\n  font-family: var(--dfmp-mono);\n  padding: 0 4px;\n  border-radius: 4px;\n  background: rgba(255, 255, 255, 0.12);\n  color: #cbd5e1;\n  line-height: 15px;\n}\n\n/* ===== Platform Toast ===== */\n.dfmp-toast {\n  position: fixed;\n  bottom: 22px;\n  left: 50%;\n  transform: translateX(-50%) translateY(10px);\n  z-index: 99999;\n  pointer-events: none;\n  opacity: 0;\n  padding: 8px 14px;\n  border-radius: 9px;\n  background: rgba(15, 23, 42, 0.94);\n  border: 1px solid rgba(148, 163, 184, 0.35);\n  color: #f8fafc;\n  font-size: 12.5px;\n  font-weight: 500;\n  box-shadow: var(--dfmp-shadow);\n  transition: opacity 0.18s ease, transform 0.18s ease;\n  max-width: 72vw;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.dfmp-toast.show {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n/* ===== Platform Manager Modal ===== */\n.dfmp-modal-backdrop {\n  position: fixed;\n  inset: 0;\n  z-index: 99998;\n  display: none;\n  align-items: center;\n  justify-content: center;\n  background: rgba(2, 6, 23, 0.48);\n  backdrop-filter: blur(3px);\n  pointer-events: auto;\n}\n\n.dfmp-modal-backdrop.open {\n  display: flex;\n}\n\n.dfmp-modal {\n  width: 540px;\n  max-width: 92vw;\n  max-height: 84vh;\n  display: flex;\n  flex-direction: column;\n  border-radius: 13px;\n  background: var(--dfmp-surface);\n  color: var(--dfmp-ink-dark);\n  border: 1px solid var(--dfmp-border-light);\n  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.36);\n  overflow: hidden;\n}\n\n.dfmp-modal-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 13px 16px;\n  background: var(--dfmp-surface-2);\n  border-bottom: 1px solid var(--dfmp-border-light);\n}\n\n.dfmp-modal-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  font-weight: 700;\n  color: var(--dfmp-ink-dark);\n}\n\n.dfmp-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 7px;\n  border-radius: 99px;\n  font-size: 11px;\n  font-weight: 600;\n  background: #eff6ff;\n  color: #1d4ed8;\n  border: 1px solid #bfdbfe;\n}\n\n.dfmp-close-btn {\n  width: 26px;\n  height: 26px;\n  border: none;\n  border-radius: 6px;\n  background: transparent;\n  color: #64748b;\n  font-size: 15px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.dfmp-close-btn:hover {\n  background: #e2e8f0;\n  color: #0f172a;\n}\n\n.dfmp-modal-body {\n  padding: 14px 16px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n}\n\n.dfmp-section-title {\n  font-size: 12px;\n  font-weight: 700;\n  color: #334155;\n  margin-bottom: 7px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.dfmp-module-list {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dfmp-module-item {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 10px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--dfmp-border-light);\n  background: #ffffff;\n}\n\n.dfmp-module-name {\n  font-size: 13px;\n  font-weight: 700;\n  color: var(--dfmp-ink-dark);\n  display: flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.dfmp-module-ver {\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  color: #64748b;\n  font-weight: 500;\n}\n\n.dfmp-module-desc {\n  margin-top: 3px;\n  font-size: 11.5px;\n  color: var(--dfmp-ink-dark-2);\n}\n\n.dfmp-switch {\n  position: relative;\n  display: inline-block;\n  width: 38px;\n  height: 21px;\n  flex: 0 0 auto;\n  margin-top: 2px;\n}\n\n.dfmp-switch input {\n  opacity: 0;\n  width: 0;\n  height: 0;\n}\n\n.dfmp-switch-slider {\n  position: absolute;\n  inset: 0;\n  cursor: pointer;\n  background: #cbd5e1;\n  border-radius: 99px;\n  transition: background 0.18s;\n}\n\n.dfmp-switch-slider::before {\n  content: \"\";\n  position: absolute;\n  width: 15px;\n  height: 15px;\n  left: 3px;\n  top: 3px;\n  border-radius: 50%;\n  background: #ffffff;\n  transition: transform 0.18s;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);\n}\n\n.dfmp-switch input:checked + .dfmp-switch-slider {\n  background: var(--dfmp-accent);\n}\n\n.dfmp-switch input:checked + .dfmp-switch-slider::before {\n  transform: translateX(17px);\n}\n\n.dfmp-update-box {\n  padding: 11px 12px;\n  border-radius: 9px;\n  background: var(--dfmp-surface-2);\n  border: 1px solid var(--dfmp-border-light);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dfmp-input-row {\n  display: flex;\n  gap: 6px;\n}\n\n.dfmp-input {\n  flex: 1 1 auto;\n  height: 31px;\n  padding: 0 10px;\n  border: 1px solid #cbd5e1;\n  border-radius: 7px;\n  background: #ffffff;\n  color: var(--dfmp-ink-dark);\n  font-size: 12px;\n  font-family: var(--dfmp-mono);\n  outline: none;\n}\n\n.dfmp-input:focus {\n  border-color: var(--dfmp-accent);\n  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);\n}\n\n.dfmp-btn {\n  height: 31px;\n  padding: 0 12px;\n  border-radius: 7px;\n  border: 1px solid #cbd5e1;\n  background: #ffffff;\n  color: #1e293b;\n  font-size: 12px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.dfmp-btn:hover {\n  background: #f1f5f9;\n  border-color: #94a3b8;\n}\n\n.dfmp-btn.primary {\n  background: var(--dfmp-accent);\n  border-color: var(--dfmp-accent);\n  color: #ffffff;\n}\n\n.dfmp-btn.primary:hover {\n  background: var(--dfmp-accent-hover);\n}\n\n.dfmp-update-msg {\n  font-size: 11.5px;\n  color: #475569;\n  min-height: 16px;\n}\n\n.dfmp-update-msg.ok { color: #059669; }\n.dfmp-update-msg.err { color: #dc2626; }\n\n.dfmp-modal-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 16px;\n  background: var(--dfmp-surface-2);\n  border-top: 1px solid var(--dfmp-border-light);\n  font-size: 11.5px;\n  color: #64748b;\n}\n\n/* ===== Measure Module Overlay & Controls ===== */\n.dfmp-measure-svg {\n  position: fixed;\n  z-index: 99991;\n  pointer-events: none;\n  display: none;\n  overflow: hidden;\n  transform: translateZ(0);\n}\n\n.dfmp-measure-svg.open {\n  display: block;\n}\n\n.dfmp-measure-hud {\n  position: fixed;\n  top: 100px;\n  left: 16px;\n  z-index: 99994;\n  pointer-events: auto;\n  display: none;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 6px;\n  max-width: calc(100vw - 32px);\n  padding: 6px 10px;\n  border-radius: 10px;\n  background: rgba(15, 23, 42, 0.93);\n  border: 1px solid rgba(148, 163, 184, 0.3);\n  box-shadow: var(--dfmp-shadow);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  color: #f8fafc;\n  font-size: 12px;\n  user-select: none;\n}\n\n.dfmp-measure-hud.open {\n  display: flex;\n}\n\n.dfmp-m-title {\n  font-weight: 700;\n  color: #fb923c;\n  display: inline-flex;\n  align-items: center;\n  gap: 5px;\n}\n\n.dfmp-m-swatch {\n  width: 9px;\n  height: 9px;\n  border-radius: 50%;\n  display: inline-block;\n  border: 1.5px solid #ffffff;\n}\n\n.dfmp-m-readout {\n  font-family: var(--dfmp-mono);\n  font-size: 12px;\n  color: #e2e8f0;\n  white-space: nowrap;\n}\n\n.dfmp-m-val {\n  color: #ffffff;\n  font-weight: 700;\n}\n\n.dfmp-m-snap {\n  display: none;\n  padding: 1px 6px;\n  border-radius: 4px;\n  font-size: 11px;\n  font-weight: 700;\n}\n\n.dfmp-m-snap.show { display: inline-block; }\n.dfmp-m-snap.snap-h { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.55); }\n.dfmp-m-snap.snap-v { background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.55); }\n.dfmp-m-snap.snap-d { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.55); }\n\n.dfmp-m-btn {\n  height: 24px;\n  padding: 0 8px;\n  border-radius: 5px;\n  border: 1px solid rgba(148, 163, 184, 0.34);\n  background: rgba(255, 255, 255, 0.07);\n  color: #e2e8f0;\n  font-size: 11.5px;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n}\n\n.dfmp-m-btn:hover {\n  border-color: #60a5fa;\n  color: #ffffff;\n  background: rgba(37, 99, 235, 0.34);\n}\n\n.dfmp-m-btn.active {\n  background: #10b981;\n  border-color: #10b981;\n  color: #ffffff;\n  font-weight: 600;\n}\n\n.dfmp-m-btn.ruler-on {\n  background: #2563eb;\n  border-color: #3b82f6;\n  color: #ffffff;\n  font-weight: 600;\n}\n\n.dfmp-m-btn.danger:hover {\n  background: rgba(239, 68, 68, 0.35);\n  border-color: #f87171;\n}\n\n/* Multi-Measurement Records Floating Panel */\n.dfmp-measure-list-card {\n  position: fixed;\n  top: 148px;\n  left: 16px;\n  width: 318px;\n  max-height: 46vh;\n  z-index: 99993;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  border-radius: 10px;\n  background: rgba(15, 23, 42, 0.91);\n  border: 1px solid rgba(148, 163, 184, 0.28);\n  box-shadow: var(--dfmp-shadow);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  overflow: hidden;\n  user-select: none;\n}\n\n.dfmp-measure-list-card.open {\n  display: flex;\n}\n\n.dfmp-ml-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 7px 10px;\n  background: rgba(255, 255, 255, 0.05);\n  border-bottom: 1px solid rgba(148, 163, 184, 0.18);\n  font-size: 11.5px;\n  font-weight: 700;\n  color: #e2e8f0;\n}\n\n.dfmp-ml-head-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n\n.dfmp-ml-body {\n  overflow-y: auto;\n  padding: 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.dfmp-ml-body.collapsed {\n  display: none;\n}\n\n.dfmp-ml-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 6px 8px;\n  border-radius: 7px;\n  background: rgba(255, 255, 255, 0.05);\n  border: 1px solid rgba(148, 163, 184, 0.18);\n  transition: background 0.14s, border-color 0.14s;\n}\n\n.dfmp-ml-row:hover {\n  background: rgba(255, 255, 255, 0.11);\n  border-color: rgba(255, 255, 255, 0.35);\n}\n\n.dfmp-ml-left {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  min-width: 0;\n}\n\n.dfmp-ml-idx {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 24px;\n  height: 20px;\n  padding: 0 5px;\n  border-radius: 5px;\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  font-weight: 700;\n  color: #ffffff;\n  flex: 0 0 auto;\n}\n\n.dfmp-ml-info {\n  display: flex;\n  flex-direction: column;\n  min-width: 0;\n}\n\n.dfmp-ml-dist {\n  font-family: var(--dfmp-mono);\n  font-size: 12.5px;\n  font-weight: 700;\n  color: #ffffff;\n  white-space: nowrap;\n}\n\n.dfmp-ml-sub {\n  font-family: var(--dfmp-mono);\n  font-size: 10.5px;\n  color: #94a3b8;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.dfmp-ml-ops {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  flex: 0 0 auto;\n}\n\n.dfmp-ml-icon-btn {\n  width: 22px;\n  height: 22px;\n  border-radius: 5px;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.06);\n  color: #cbd5e1;\n  font-size: 11px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.dfmp-ml-icon-btn:hover {\n  background: rgba(59, 130, 246, 0.32);\n  color: #ffffff;\n}\n\n.dfmp-ml-icon-btn.del:hover {\n  background: rgba(239, 68, 68, 0.38);\n  color: #ffffff;\n}\n";
+  const BUILTIN_CSS = "/* SMT DFM ERP Plugin Platform — Low-Profile Adaptive Glass UI (v1.2.0)\n * Design principles:\n * - Subtle & unobtrusive when idle (translucent light glass, low opacity until hovered)\n * - Compact icon-first dock + edge-snap collapse (34px pill) + overflow popover for 10+ plugins\n * - Quick Command Palette (Alt+K) + Unified Side Panel Slot for future heavy modules\n * - 100% namespaced (.dfmp-*) to guarantee zero collision with JLC ERP styles\n */\n\n#dfm-platform-root {\n  --dfmp-glass: rgba(255, 255, 255, 0.78);\n  --dfmp-glass-strong: rgba(255, 255, 255, 0.95);\n  --dfmp-glass-border: rgba(15, 23, 42, 0.10);\n  --dfmp-glass-shadow: 0 4px 16px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.06);\n  --dfmp-glass-shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08);\n  --dfmp-ink: #1e293b;\n  --dfmp-ink-2: #64748b;\n  --dfmp-ink-3: #94a3b8;\n  --dfmp-hover: rgba(15, 23, 42, 0.06);\n  --dfmp-accent: #2563eb;\n  --dfmp-accent-soft: rgba(37, 99, 235, 0.11);\n  --dfmp-accent-hover: #1d4ed8;\n  --dfmp-ok: #10b981;\n  --dfmp-warn: #f59e0b;\n  --dfmp-err: #ef4444;\n  --dfmp-surface: #ffffff;\n  --dfmp-surface-2: #f8fafc;\n  --dfmp-border-light: #e2e8f0;\n  --dfmp-font: -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", sans-serif;\n  --dfmp-mono: Consolas, \"SFMono-Regular\", Menlo, Monaco, monospace;\n  position: fixed;\n  inset: 0;\n  z-index: 99990;\n  pointer-events: none;\n  font-family: var(--dfmp-font);\n  font-size: 12.5px;\n  line-height: 1.4;\n  color: var(--dfmp-ink);\n  -webkit-font-smoothing: antialiased;\n}\n\n#dfm-platform-root.theme-dark {\n  --dfmp-glass: rgba(15, 23, 42, 0.72);\n  --dfmp-glass-strong: rgba(15, 23, 42, 0.92);\n  --dfmp-glass-border: rgba(148, 163, 184, 0.22);\n  --dfmp-glass-shadow: 0 6px 20px rgba(2, 6, 23, 0.34);\n  --dfmp-ink: #f1f5f9;\n  --dfmp-ink-2: #94a3b8;\n  --dfmp-ink-3: #64748b;\n  --dfmp-hover: rgba(255, 255, 255, 0.09);\n  --dfmp-accent-soft: rgba(59, 130, 246, 0.24);\n}\n\n#dfm-platform-root *,\n#dfm-platform-root *::before,\n#dfm-platform-root *::after {\n  box-sizing: border-box;\n}\n\n/* ===== Low-Profile Adaptive Floating Dock ===== */\n.dfmp-dock {\n  position: fixed;\n  top: 64px;\n  right: 14px;\n  z-index: 99995;\n  pointer-events: auto;\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n  padding: 4px 5px;\n  border-radius: 12px;\n  background: var(--dfmp-glass);\n  border: 1px solid var(--dfmp-glass-border);\n  box-shadow: var(--dfmp-glass-shadow);\n  backdrop-filter: blur(12px) saturate(140%);\n  -webkit-backdrop-filter: blur(12px) saturate(140%);\n  user-select: none;\n  /* Ghost idle state: very low visual presence until hovered or a tool is active */\n  opacity: 0.50;\n  transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;\n}\n\n.dfmp-dock:hover,\n.dfmp-dock:focus-within,\n.dfmp-dock.engaged {\n  opacity: 1;\n  background: var(--dfmp-glass-strong);\n  box-shadow: var(--dfmp-glass-shadow-lg);\n}\n\n/* Vertical rail mode when snapped to left/right edge */\n.dfmp-dock.vertical {\n  flex-direction: column;\n  padding: 5px 4px;\n}\n\n.dfmp-dock.vertical .dfmp-dock-modules {\n  flex-direction: column;\n}\n\n.dfmp-dock.vertical .dfmp-dock-sep {\n  width: 18px;\n  height: 1px;\n  margin: 2px 0;\n}\n\n/* Collapsed mini pill mode (34x34px unobtrusive anchor!) */\n.dfmp-dock.collapsed {\n  padding: 3px;\n  border-radius: 99px;\n  opacity: 0.42;\n}\n\n.dfmp-dock.collapsed:hover,\n.dfmp-dock.collapsed.engaged {\n  opacity: 0.96;\n}\n\n.dfmp-dock.collapsed .dfmp-dock-modules,\n.dfmp-dock.collapsed .dfmp-dock-sep,\n.dfmp-dock.collapsed .dfmp-dock-extra {\n  display: none !important;\n}\n\n.dfmp-dock-handle {\n  position: relative;\n  width: 28px;\n  height: 28px;\n  border-radius: 8px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  cursor: grab;\n  color: var(--dfmp-ink-2);\n  transition: background 0.15s, color 0.15s;\n}\n\n.dfmp-dock-handle:hover {\n  background: var(--dfmp-hover);\n  color: var(--dfmp-ink);\n}\n\n.dfmp-dock-handle:active {\n  cursor: grabbing;\n}\n\n.dfmp-dock.collapsed .dfmp-dock-handle {\n  border-radius: 99px;\n}\n\n.dfmp-status-dot {\n  position: absolute;\n  right: 4px;\n  bottom: 4px;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: var(--dfmp-warn);\n  border: 1.2px solid var(--dfmp-glass-strong);\n  transition: background 0.2s;\n}\n\n.dfmp-status-dot.ready {\n  background: var(--dfmp-ok);\n}\n\n.dfmp-dock-sep {\n  width: 1px;\n  height: 16px;\n  background: var(--dfmp-glass-border);\n  margin: 0 2px;\n  flex: 0 0 auto;\n}\n\n.dfmp-dock-modules {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n}\n\n.dfmp-dock-extra {\n  display: inline-flex;\n  align-items: center;\n  gap: 3px;\n}\n\n.dfmp-dock.vertical .dfmp-dock-extra {\n  flex-direction: column;\n}\n\n/* Compact Icon-First Tool Button (30x30px — scales cleanly to many plugins!) */\n.dfmp-icon-btn {\n  position: relative;\n  width: 30px;\n  height: 30px;\n  padding: 0;\n  border: 1px solid transparent;\n  border-radius: 8px;\n  background: transparent;\n  color: var(--dfmp-ink);\n  font-family: inherit;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  transition: background 0.14s, color 0.14s, border-color 0.14s, transform 0.1s;\n}\n\n.dfmp-icon-btn:hover {\n  background: var(--dfmp-hover);\n  color: var(--dfmp-accent);\n}\n\n.dfmp-icon-btn.active {\n  background: var(--dfmp-accent-soft);\n  border-color: rgba(37, 99, 235, 0.35);\n  color: var(--dfmp-accent);\n}\n\n.dfmp-icon-btn svg {\n  width: 15px;\n  height: 15px;\n  flex: 0 0 auto;\n}\n\n/* Subtle Hover Tooltip (never takes up layout width!) */\n.dfmp-icon-btn[data-tip]::after {\n  content: attr(data-tip);\n  position: absolute;\n  bottom: calc(100% + 7px);\n  left: 50%;\n  transform: translateX(-50%) translateY(3px);\n  padding: 4px 8px;\n  border-radius: 6px;\n  background: rgba(15, 23, 42, 0.92);\n  color: #f8fafc;\n  font-size: 11px;\n  font-weight: 500;\n  white-space: nowrap;\n  pointer-events: none;\n  opacity: 0;\n  transition: opacity 0.14s ease, transform 0.14s ease;\n  box-shadow: 0 4px 12px rgba(2, 6, 23, 0.25);\n  z-index: 99999;\n}\n\n.dfmp-dock.vertical .dfmp-icon-btn[data-tip]::after {\n  bottom: auto;\n  top: 50%;\n  left: auto;\n  right: calc(100% + 8px);\n  transform: translateY(-50%) translateX(3px);\n}\n\n.dfmp-dock.snap-left.vertical .dfmp-icon-btn[data-tip]::after {\n  right: auto;\n  left: calc(100% + 8px);\n  transform: translateY(-50%) translateX(-3px);\n}\n\n.dfmp-icon-btn[data-tip]:hover::after {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n.dfmp-dock.vertical .dfmp-icon-btn[data-tip]:hover::after {\n  transform: translateY(-50%) translateX(0);\n}\n\n.dfmp-btn-badge {\n  display: none;\n  position: absolute;\n  top: -3px;\n  right: -3px;\n  min-width: 15px;\n  height: 15px;\n  padding: 0 4px;\n  border-radius: 99px;\n  background: #f97316;\n  color: #ffffff;\n  font-size: 9.5px;\n  font-weight: 700;\n  line-height: 15px;\n  text-align: center;\n  font-family: var(--dfmp-mono);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);\n}\n\n.dfmp-btn-badge.show {\n  display: inline-block;\n}\n\n.dfmp-update-dot {\n  display: none;\n  position: absolute;\n  top: 4px;\n  right: 4px;\n  width: 6px;\n  height: 6px;\n  border-radius: 50%;\n  background: #f97316;\n  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.28);\n}\n\n.dfmp-update-dot.show {\n  display: block;\n  animation: dfmp-pulse 1.8s infinite;\n}\n\n@keyframes dfmp-pulse {\n  0%, 100% { box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.32); }\n  50% { box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.06); }\n}\n\n/* ===== Overflow Tool Grid Popover (scales cleanly to 10+ plugins!) ===== */\n.dfmp-popover {\n  position: fixed;\n  z-index: 99996;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  width: 268px;\n  max-height: 62vh;\n  border-radius: 12px;\n  background: var(--dfmp-glass-strong);\n  border: 1px solid var(--dfmp-glass-border);\n  box-shadow: var(--dfmp-glass-shadow-lg);\n  backdrop-filter: blur(14px);\n  -webkit-backdrop-filter: blur(14px);\n  overflow: hidden;\n  user-select: none;\n}\n\n.dfmp-popover.open {\n  display: flex;\n}\n\n.dfmp-pop-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 8px 11px;\n  border-bottom: 1px solid var(--dfmp-glass-border);\n  font-size: 11.5px;\n  font-weight: 700;\n  color: var(--dfmp-ink);\n}\n\n.dfmp-pop-body {\n  padding: 8px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n\n.dfmp-pop-item {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 7px 9px;\n  border-radius: 8px;\n  border: 1px solid transparent;\n  background: transparent;\n  color: var(--dfmp-ink);\n  font-size: 12px;\n  font-family: inherit;\n  cursor: pointer;\n  text-align: left;\n  width: 100%;\n  transition: background 0.14s, border-color 0.14s;\n}\n\n.dfmp-pop-item:hover {\n  background: var(--dfmp-hover);\n}\n\n.dfmp-pop-item.active {\n  background: var(--dfmp-accent-soft);\n  border-color: rgba(37, 99, 235, 0.28);\n  color: var(--dfmp-accent);\n  font-weight: 600;\n}\n\n.dfmp-pop-item-left {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  min-width: 0;\n}\n\n.dfmp-pop-item-left svg {\n  width: 14px;\n  height: 14px;\n  flex: 0 0 auto;\n}\n\n.dfmp-pop-kbd {\n  font-family: var(--dfmp-mono);\n  font-size: 10px;\n  padding: 1px 5px;\n  border-radius: 4px;\n  background: var(--dfmp-hover);\n  color: var(--dfmp-ink-2);\n}\n\n.dfmp-pop-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 7px 10px;\n  border-top: 1px solid var(--dfmp-glass-border);\n  font-size: 11px;\n  color: var(--dfmp-ink-2);\n}\n\n.dfmp-pop-link {\n  border: none;\n  background: transparent;\n  color: var(--dfmp-accent);\n  font-size: 11.5px;\n  font-weight: 600;\n  cursor: pointer;\n  font-family: inherit;\n  padding: 2px 4px;\n}\n\n.dfmp-pop-link:hover {\n  text-decoration: underline;\n}\n\n/* ===== Quick Command Palette (Alt + K — zero permanent footprint!) ===== */\n.dfmp-cmd-backdrop {\n  position: fixed;\n  inset: 0;\n  z-index: 99998;\n  display: none;\n  align-items: flex-start;\n  justify-content: center;\n  padding-top: 14vh;\n  background: rgba(15, 23, 42, 0.26);\n  backdrop-filter: blur(2px);\n  pointer-events: auto;\n}\n\n.dfmp-cmd-backdrop.open {\n  display: flex;\n}\n\n.dfmp-cmd-box {\n  width: 440px;\n  max-width: 92vw;\n  border-radius: 12px;\n  background: #ffffff;\n  color: #0f172a;\n  border: 1px solid #cbd5e1;\n  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.28);\n  overflow: hidden;\n  display: flex;\n  flex-direction: column;\n}\n\n.dfmp-cmd-input-wrap {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 10px 12px;\n  border-bottom: 1px solid #e2e8f0;\n}\n\n.dfmp-cmd-input {\n  flex: 1;\n  border: none;\n  outline: none;\n  font-size: 13px;\n  color: #0f172a;\n  background: transparent;\n  font-family: inherit;\n}\n\n.dfmp-cmd-list {\n  max-height: 300px;\n  overflow-y: auto;\n  padding: 6px;\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.dfmp-cmd-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 8px 10px;\n  border-radius: 7px;\n  cursor: pointer;\n  font-size: 12.5px;\n  color: #1e293b;\n}\n\n.dfmp-cmd-row:hover,\n.dfmp-cmd-row.selected {\n  background: #eff6ff;\n  color: #1d4ed8;\n}\n\n.dfmp-cmd-foot {\n  padding: 6px 12px;\n  background: #f8fafc;\n  border-top: 1px solid #e2e8f0;\n  font-size: 11px;\n  color: #64748b;\n  display: flex;\n  justify-content: space-between;\n}\n\n/* ===== Unified Right Side Panel Slot (for future heavy modules: DFM / Probe / Stencil) ===== */\n.dfmp-side-slot {\n  position: fixed;\n  top: 56px;\n  right: 54px;\n  width: 368px;\n  max-width: calc(100vw - 72px);\n  max-height: calc(100vh - 80px);\n  z-index: 99993;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.96);\n  color: #0f172a;\n  border: 1px solid rgba(15, 23, 42, 0.12);\n  box-shadow: var(--dfmp-glass-shadow-lg);\n  backdrop-filter: blur(12px);\n  -webkit-backdrop-filter: blur(12px);\n  overflow: hidden;\n}\n\n.dfmp-side-slot.open {\n  display: flex;\n}\n\n.dfmp-side-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 10px 12px;\n  background: #f8fafc;\n  border-bottom: 1px solid #e2e8f0;\n}\n\n.dfmp-side-title {\n  font-size: 13px;\n  font-weight: 700;\n  color: #0f172a;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.dfmp-side-body {\n  flex: 1 1 auto;\n  overflow-y: auto;\n  padding: 10px 12px;\n}\n\n/* ===== Subtle Toast (Top-Center so it never overlaps bottom HUD or right dock) ===== */\n.dfmp-toast {\n  position: fixed;\n  top: 54px;\n  left: 50%;\n  transform: translateX(-50%) translateY(-6px);\n  z-index: 99999;\n  pointer-events: none;\n  opacity: 0;\n  padding: 6px 13px;\n  border-radius: 99px;\n  background: rgba(15, 23, 42, 0.88);\n  border: 1px solid rgba(148, 163, 184, 0.28);\n  color: #f8fafc;\n  font-size: 12px;\n  font-weight: 500;\n  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.22);\n  transition: opacity 0.18s ease, transform 0.18s ease;\n  max-width: 72vw;\n  white-space: nowrap;\n  overflow: hidden;\n  text-overflow: ellipsis;\n}\n\n.dfmp-toast.show {\n  opacity: 1;\n  transform: translateX(-50%) translateY(0);\n}\n\n/* ===== Update Prompt Card (Bottom-Right Subtle Confirmation) ===== */\n.dfmp-update-card {\n  position: fixed;\n  right: 18px;\n  bottom: 18px;\n  width: 342px;\n  max-width: calc(100vw - 32px);\n  z-index: 99997;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  gap: 8px;\n  padding: 12px 14px;\n  border-radius: 12px;\n  background: rgba(255, 255, 255, 0.97);\n  color: #0f172a;\n  border: 1px solid #bfdbfe;\n  box-shadow: 0 16px 38px rgba(2, 6, 23, 0.22);\n  backdrop-filter: blur(10px);\n  animation: dfmp-slide-up 0.2s ease;\n}\n\n.dfmp-update-card.open {\n  display: flex;\n}\n\n@keyframes dfmp-slide-up {\n  from { opacity: 0; transform: translateY(12px); }\n  to { opacity: 1; transform: translateY(0); }\n}\n\n.dfmp-uc-head {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 8px;\n}\n\n.dfmp-uc-title {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 13px;\n  font-weight: 700;\n  color: #0f172a;\n}\n\n.dfmp-uc-ver {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 7px;\n  border-radius: 99px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #c2410c;\n  font-family: var(--dfmp-mono);\n  font-size: 10.5px;\n  font-weight: 700;\n}\n\n.dfmp-uc-changelog {\n  font-size: 12px;\n  color: #334155;\n  line-height: 1.5;\n  background: #f8fafc;\n  border: 1px solid #e2e8f0;\n  border-radius: 8px;\n  padding: 8px 10px;\n  max-height: 136px;\n  overflow-y: auto;\n}\n\n.dfmp-uc-change-item {\n  margin-top: 4px;\n  font-size: 11.5px;\n  color: #475569;\n  display: flex;\n  align-items: baseline;\n  gap: 5px;\n}\n\n.dfmp-uc-badge-add {\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #ecfdf5;\n  color: #047857;\n  font-size: 10.5px;\n  font-weight: 700;\n  flex: 0 0 auto;\n}\n\n.dfmp-uc-badge-upd {\n  padding: 0 5px;\n  border-radius: 4px;\n  background: #eff6ff;\n  color: #1d4ed8;\n  font-size: 10.5px;\n  font-weight: 700;\n  flex: 0 0 auto;\n}\n\n.dfmp-uc-actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 6px;\n}\n\n.dfmp-uc-link-btn {\n  margin-right: auto;\n  border: none;\n  background: transparent;\n  color: #64748b;\n  font-size: 11.5px;\n  cursor: pointer;\n  padding: 2px 4px;\n  font-family: inherit;\n}\n\n.dfmp-uc-link-btn:hover {\n  color: #0f172a;\n  text-decoration: underline;\n}\n\n/* ===== Platform Manager & Marketplace Modal ===== */\n.dfmp-modal-backdrop {\n  position: fixed;\n  inset: 0;\n  z-index: 99998;\n  display: none;\n  align-items: center;\n  justify-content: center;\n  background: rgba(15, 23, 42, 0.38);\n  backdrop-filter: blur(3px);\n  pointer-events: auto;\n}\n\n.dfmp-modal-backdrop.open {\n  display: flex;\n}\n\n.dfmp-modal {\n  width: 680px;\n  max-width: 94vw;\n  max-height: 86vh;\n  display: flex;\n  flex-direction: column;\n  border-radius: 13px;\n  background: var(--dfmp-surface);\n  color: #0f172a;\n  border: 1px solid var(--dfmp-border-light);\n  box-shadow: 0 24px 60px rgba(2, 6, 23, 0.30);\n  overflow: hidden;\n}\n\n.dfmp-modal-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 12px 16px;\n  background: var(--dfmp-surface-2);\n  border-bottom: 1px solid var(--dfmp-border-light);\n}\n\n.dfmp-modal-title {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 14px;\n  font-weight: 700;\n  color: #0f172a;\n}\n\n.dfmp-tag {\n  display: inline-flex;\n  align-items: center;\n  padding: 1px 7px;\n  border-radius: 99px;\n  font-size: 11px;\n  font-weight: 600;\n  background: #eff6ff;\n  color: #1d4ed8;\n  border: 1px solid #bfdbfe;\n}\n\n.dfmp-close-btn {\n  width: 26px;\n  height: 26px;\n  border: none;\n  border-radius: 6px;\n  background: transparent;\n  color: #64748b;\n  font-size: 14px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.dfmp-close-btn:hover {\n  background: #e2e8f0;\n  color: #0f172a;\n}\n\n.dfmp-tabs {\n  display: flex;\n  align-items: center;\n  gap: 4px;\n  padding: 0 16px;\n  background: var(--dfmp-surface-2);\n  border-bottom: 1px solid var(--dfmp-border-light);\n}\n\n.dfmp-tab-btn {\n  height: 36px;\n  padding: 0 12px;\n  border: none;\n  border-bottom: 2px solid transparent;\n  background: transparent;\n  color: #64748b;\n  font-size: 12.5px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n}\n\n.dfmp-tab-btn:hover { color: #0f172a; }\n.dfmp-tab-btn.active { color: var(--dfmp-accent); border-bottom-color: var(--dfmp-accent); }\n\n.dfmp-tab-count {\n  padding: 0 6px;\n  height: 17px;\n  line-height: 17px;\n  border-radius: 99px;\n  background: #e2e8f0;\n  color: #334155;\n  font-size: 10.5px;\n  font-family: var(--dfmp-mono);\n  font-weight: 700;\n}\n\n.dfmp-tab-btn.active .dfmp-tab-count { background: #dbeafe; color: #1d4ed8; }\n.dfmp-tab-count.warn { background: #ffedd5; color: #c2410c; }\n\n.dfmp-modal-body {\n  padding: 14px 16px;\n  overflow-y: auto;\n  display: flex;\n  flex-direction: column;\n  gap: 12px;\n}\n\n.dfmp-tab-pane { display: none; flex-direction: column; gap: 12px; }\n.dfmp-tab-pane.active { display: flex; }\n\n.dfmp-section-title {\n  font-size: 12px;\n  font-weight: 700;\n  color: #334155;\n  margin-bottom: 6px;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.dfmp-module-list { display: flex; flex-direction: column; gap: 8px; }\n\n.dfmp-module-item {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 10px 12px;\n  border-radius: 9px;\n  border: 1px solid var(--dfmp-border-light);\n  background: #ffffff;\n}\n\n.dfmp-module-name {\n  font-size: 13px;\n  font-weight: 700;\n  color: #0f172a;\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n\n.dfmp-module-ver {\n  font-family: var(--dfmp-mono);\n  font-size: 11px;\n  color: #64748b;\n  font-weight: 500;\n}\n\n.dfmp-module-desc {\n  margin-top: 3px;\n  font-size: 11.5px;\n  color: #475569;\n}\n\n.dfmp-pin-btn {\n  width: 26px;\n  height: 26px;\n  border-radius: 6px;\n  border: 1px solid #e2e8f0;\n  background: #f8fafc;\n  color: #94a3b8;\n  cursor: pointer;\n  font-size: 12px;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n\n.dfmp-pin-btn:hover { border-color: #fbbf24; color: #d97706; }\n.dfmp-pin-btn.pinned { background: #fffbeb; border-color: #fcd34d; color: #d97706; }\n\n.dfmp-switch {\n  position: relative;\n  display: inline-block;\n  width: 36px;\n  height: 20px;\n  flex: 0 0 auto;\n}\n\n.dfmp-switch input { opacity: 0; width: 0; height: 0; }\n.dfmp-switch-slider {\n  position: absolute;\n  inset: 0;\n  cursor: pointer;\n  background: #cbd5e1;\n  border-radius: 99px;\n  transition: background 0.18s;\n}\n.dfmp-switch-slider::before {\n  content: \"\";\n  position: absolute;\n  width: 14px;\n  height: 14px;\n  left: 3px;\n  top: 3px;\n  border-radius: 50%;\n  background: #ffffff;\n  transition: transform 0.18s;\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);\n}\n.dfmp-switch input:checked + .dfmp-switch-slider { background: var(--dfmp-accent); }\n.dfmp-switch input:checked + .dfmp-switch-slider::before { transform: translateX(16px); }\n\n.dfmp-update-box {\n  padding: 11px 12px;\n  border-radius: 9px;\n  background: var(--dfmp-surface-2);\n  border: 1px solid var(--dfmp-border-light);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.dfmp-input-row { display: flex; gap: 6px; }\n.dfmp-input {\n  flex: 1 1 auto;\n  height: 30px;\n  padding: 0 10px;\n  border: 1px solid #cbd5e1;\n  border-radius: 7px;\n  background: #ffffff;\n  color: #0f172a;\n  font-size: 12px;\n  font-family: var(--dfmp-mono);\n  outline: none;\n}\n.dfmp-input:focus { border-color: var(--dfmp-accent); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }\n\n.dfmp-btn {\n  height: 30px;\n  padding: 0 11px;\n  border-radius: 7px;\n  border: 1px solid #cbd5e1;\n  background: #ffffff;\n  color: #1e293b;\n  font-size: 12px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dfmp-btn:hover { background: #f1f5f9; border-color: #94a3b8; }\n.dfmp-btn.primary { background: var(--dfmp-accent); border-color: var(--dfmp-accent); color: #ffffff; }\n.dfmp-btn.primary:hover { background: var(--dfmp-accent-hover); }\n.dfmp-btn.warn { background: #ea580c; border-color: #ea580c; color: #ffffff; }\n.dfmp-btn.warn:hover { background: #c2410c; }\n.dfmp-btn.danger-outline { color: #dc2626; border-color: #fecaca; background: #fef2f2; }\n.dfmp-btn.danger-outline:hover { background: #fee2e2; border-color: #f87171; }\n\n.dfmp-update-msg { font-size: 11.5px; color: #475569; min-height: 16px; }\n.dfmp-update-msg.ok { color: #059669; }\n.dfmp-update-msg.err { color: #dc2626; }\n\n.dfmp-mgr-update-banner {\n  display: none;\n  padding: 9px 11px;\n  border-radius: 8px;\n  background: #fff7ed;\n  border: 1px solid #fed7aa;\n  color: #9a3412;\n  font-size: 12px;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n}\n.dfmp-mgr-update-banner.show { display: flex; }\n\n.dfmp-modal-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 9px 16px;\n  background: var(--dfmp-surface-2);\n  border-top: 1px solid var(--dfmp-border-light);\n  font-size: 11.5px;\n  color: #64748b;\n}\n\n.dfmp-market-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }\n.dfmp-cat-pills { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }\n.dfmp-cat-pill {\n  height: 24px;\n  padding: 0 9px;\n  border-radius: 99px;\n  border: 1px solid #cbd5e1;\n  background: #ffffff;\n  color: #475569;\n  font-size: 11.5px;\n  font-weight: 600;\n  font-family: inherit;\n  cursor: pointer;\n}\n.dfmp-cat-pill:hover { border-color: #93c5fd; color: #1d4ed8; }\n.dfmp-cat-pill.active { background: var(--dfmp-accent); border-color: var(--dfmp-accent); color: #ffffff; }\n\n.dfmp-market-card {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 11px 13px;\n  border-radius: 10px;\n  border: 1px solid var(--dfmp-border-light);\n  background: #ffffff;\n  transition: border-color 0.15s, box-shadow 0.15s;\n}\n.dfmp-market-card:hover { border-color: #93c5fd; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08); }\n.dfmp-mc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }\n.dfmp-mc-title-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }\n.dfmp-mc-title { font-size: 13.5px; font-weight: 700; color: #0f172a; }\n.dfmp-mc-cat { padding: 1px 6px; border-radius: 4px; background: #f1f5f9; color: #475569; font-size: 10.5px; font-weight: 600; }\n.dfmp-mc-desc { font-size: 12px; color: #475569; line-height: 1.5; }\n.dfmp-mc-changelog { padding: 6px 9px; border-radius: 6px; background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; font-size: 11.5px; }\n.dfmp-mc-foot {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  flex-wrap: wrap;\n  padding-top: 6px;\n  border-top: 1px dashed #e2e8f0;\n  font-size: 11px;\n  color: #64748b;\n}\n.dfmp-mc-tags { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }\n.dfmp-mc-tag { padding: 1px 6px; border-radius: 4px; background: #f8fafc; border: 1px solid #e2e8f0; color: #64748b; font-size: 10.5px; }\n.dfmp-mc-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }\n.dfmp-wiki-link { color: #2563eb; text-decoration: none; font-size: 11.5px; font-weight: 600; }\n.dfmp-wiki-link:hover { text-decoration: underline; }\n.dfmp-empty-state {\n  padding: 22px 14px;\n  text-align: center;\n  color: #64748b;\n  font-size: 12.5px;\n  background: #f8fafc;\n  border: 1px dashed #cbd5e1;\n  border-radius: 10px;\n}\n\n/* ===== Low-Profile Measure HUD & Records Card ===== */\n.dfmp-measure-svg {\n  position: fixed;\n  z-index: 99991;\n  pointer-events: none;\n  display: none;\n  overflow: hidden;\n  transform: translateZ(0);\n}\n.dfmp-measure-svg.open { display: block; }\n\n/* Slim single-row bottom-floating HUD pill (stays out of ERP top headers and board center!) */\n.dfmp-measure-hud {\n  position: fixed;\n  bottom: 14px;\n  left: 50%;\n  transform: translateX(-50%);\n  z-index: 99994;\n  pointer-events: auto;\n  display: none;\n  flex-wrap: nowrap;\n  align-items: center;\n  gap: 5px;\n  max-width: calc(100vw - 24px);\n  overflow-x: auto;\n  padding: 5px 9px;\n  border-radius: 10px;\n  background: rgba(15, 23, 42, 0.84);\n  border: 1px solid rgba(148, 163, 184, 0.24);\n  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.26);\n  backdrop-filter: blur(12px);\n  -webkit-backdrop-filter: blur(12px);\n  color: #f8fafc;\n  font-size: 11.5px;\n  white-space: nowrap;\n  user-select: none;\n}\n.dfmp-measure-hud.open { display: flex; }\n\n.dfmp-m-title { font-weight: 700; color: #fb923c; display: inline-flex; align-items: center; gap: 5px; }\n.dfmp-m-swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1.4px solid #ffffff; }\n.dfmp-m-readout { font-family: var(--dfmp-mono); font-size: 11.5px; color: #e2e8f0; white-space: nowrap; }\n.dfmp-m-val { color: #ffffff; font-weight: 700; }\n\n.dfmp-m-snap { display: none; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }\n.dfmp-m-snap.show { display: inline-block; }\n.dfmp-m-snap.snap-h { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }\n.dfmp-m-snap.snap-v { background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(14, 165, 233, 0.5); }\n.dfmp-m-snap.snap-d { background: rgba(168, 85, 247, 0.25); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.5); }\n\n.dfmp-m-btn {\n  height: 23px;\n  padding: 0 7px;\n  border-radius: 5px;\n  border: 1px solid rgba(148, 163, 184, 0.28);\n  background: rgba(255, 255, 255, 0.06);\n  color: #e2e8f0;\n  font-size: 11px;\n  font-family: inherit;\n  cursor: pointer;\n  white-space: nowrap;\n}\n.dfmp-m-btn:hover { border-color: #60a5fa; color: #ffffff; background: rgba(37, 99, 235, 0.34); }\n.dfmp-m-btn.active { background: #10b981; border-color: #10b981; color: #ffffff; font-weight: 600; }\n.dfmp-m-btn.ruler-on { background: #2563eb; border-color: #3b82f6; color: #ffffff; font-weight: 600; }\n.dfmp-m-btn.danger:hover { background: rgba(239, 68, 68, 0.35); border-color: #f87171; }\n\n/* Subtle semi-transparent measurement records card (auto-dims when not hovered) */\n.dfmp-measure-list-card {\n  position: fixed;\n  bottom: 62px;\n  left: 14px;\n  width: 286px;\n  max-height: 40vh;\n  z-index: 99993;\n  pointer-events: auto;\n  display: none;\n  flex-direction: column;\n  border-radius: 10px;\n  background: rgba(15, 23, 42, 0.80);\n  border: 1px solid rgba(148, 163, 184, 0.22);\n  box-shadow: 0 8px 24px rgba(2, 6, 23, 0.24);\n  backdrop-filter: blur(10px);\n  -webkit-backdrop-filter: blur(10px);\n  overflow: hidden;\n  user-select: none;\n  opacity: 0.78;\n  transition: opacity 0.18s ease;\n}\n.dfmp-measure-list-card:hover { opacity: 1; }\n.dfmp-measure-list-card.open { display: flex; }\n\n.dfmp-ml-head {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 6px 9px;\n  background: rgba(255, 255, 255, 0.04);\n  border-bottom: 1px solid rgba(148, 163, 184, 0.16);\n  font-size: 11px;\n  font-weight: 700;\n  color: #e2e8f0;\n}\n.dfmp-ml-head-actions { display: inline-flex; align-items: center; gap: 4px; }\n.dfmp-ml-body { overflow-y: auto; padding: 5px; display: flex; flex-direction: column; gap: 4px; }\n.dfmp-ml-body.collapsed { display: none; }\n.dfmp-ml-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 6px;\n  padding: 5px 7px;\n  border-radius: 6px;\n  background: rgba(255, 255, 255, 0.05);\n  border: 1px solid rgba(148, 163, 184, 0.14);\n  transition: background 0.14s, border-color 0.14s;\n}\n.dfmp-ml-row:hover { background: rgba(255, 255, 255, 0.11); border-color: rgba(255, 255, 255, 0.30); }\n.dfmp-ml-left { display: flex; align-items: center; gap: 6px; min-width: 0; }\n.dfmp-ml-idx {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  min-width: 22px;\n  height: 19px;\n  padding: 0 4px;\n  border-radius: 4px;\n  font-family: var(--dfmp-mono);\n  font-size: 10.5px;\n  font-weight: 700;\n  color: #ffffff;\n  flex: 0 0 auto;\n}\n.dfmp-ml-info { display: flex; flex-direction: column; min-width: 0; }\n.dfmp-ml-dist { font-family: var(--dfmp-mono); font-size: 12px; font-weight: 700; color: #ffffff; white-space: nowrap; }\n.dfmp-ml-sub { font-family: var(--dfmp-mono); font-size: 10px; color: #94a3b8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }\n.dfmp-ml-ops { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }\n.dfmp-ml-icon-btn {\n  width: 21px;\n  height: 21px;\n  border-radius: 4px;\n  border: 1px solid transparent;\n  background: rgba(255, 255, 255, 0.06);\n  color: #cbd5e1;\n  font-size: 10.5px;\n  cursor: pointer;\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n}\n.dfmp-ml-icon-btn:hover { background: rgba(59, 130, 246, 0.32); color: #ffffff; }\n.dfmp-ml-icon-btn.del:hover { background: rgba(239, 68, 68, 0.38); color: #ffffff; }\n";
 
   // Passive offline fallback catalog & code bank (only used if user clicks "+ 安装" while offline; NEVER force-installed!)
   pageWin.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "1.0.0", "updatedAt": "2026-12-23", "name": "SMT DFM ERP 官方插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "plugins": [{"id": "measure", "name": "2D 多次测量标尺", "shortName": "测距", "version": "1.0.1", "category": "测量工具", "tags": ["2D", "多次测量", "多色区分", "正交吸附", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-23", "minCoreVersion": "1.1.0", "defaultInstalled": false, "description": "在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。", "changelog": "v1.0.1：修复 3D 默认视图下点测距无响应问题，优化 3D 自动切 2D 与多色标注渲染。", "entryUrl": "https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js", "mirrorUrls": ["https://cdn.jsdelivr.net/gh/qpyfy/DFM@main/src/modules/measure/index.js", "https://fastly.jsdelivr.net/gh/qpyfy/DFM@main/src/modules/measure/index.js"], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}]};
@@ -196,7 +196,8 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.1.0";
+  const CORE_VERSION = "1.2.0";
+  const MAX_PINNED_SLOTS = 4;
   const DEFAULT_CORE_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const DEFAULT_WIKI_PAGE_URL = "https://github.com/qpyfy/DFM/wiki";
   const DEFAULT_REGISTRY_SOURCES = [
@@ -721,10 +722,18 @@
       this.dockModulesEl = null;
       this.statusDotEl = null;
       this.updateDotEl = null;
+      this.popoverEl = null;
+      this.cmdEl = null;
+      this.sideSlotEl = null;
+      this.activeSidePanelId = null;
+      this.activeSideOnClose = null;
       this.updateCardEl = null;
       this.toastEl = null;
       this.modalEl = null;
       this.toastTimer = 0;
+      this._dockCollapsed = Boolean(storageGet("dock_collapsed", false));
+      this._glassTheme = storageGet("glass_theme", "light") === "dark" ? "dark" : "light";
+      this._pinnedIds = storageGet("pinned_modules", null); // null => auto-pin first 4
       this._autoCheckScheduled = false;
       this._uiReady = false;
       this.__initialized = true;
@@ -813,28 +822,40 @@
         document.body.appendChild(root);
       }
       this.rootEl = root;
+      root.classList.toggle("theme-dark", this._glassTheme === "dark");
 
-      // Floating draggable dock
+      // Low-profile adaptive icon-first floating dock (default: vertical right-edge translucent rail)
       const dock = document.createElement("div");
-      dock.className = "dfmp-dock";
+      dock.className = "dfmp-dock vertical";
       dock.innerHTML = `
-        <div class="dfmp-dock-handle" title="按住拖动工具条位置">
+        <div class="dfmp-dock-handle" id="dfmp-dock-handle" title="单击折叠/展开 · 按住拖动位置（靠左右边自动贴边竖排）">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+          </svg>
           <span class="dfmp-status-dot" id="dfmp-status-dot"></span>
-          <span>DFM 工具</span>
         </div>
-        <span class="dfmp-dock-sep"></span>
+        <span class="dfmp-dock-sep" id="dfmp-dock-sep-left"></span>
         <div class="dfmp-dock-modules" id="dfmp-dock-modules"></div>
         <span class="dfmp-dock-sep" id="dfmp-dock-sep-right"></span>
-        <button class="dfmp-dock-btn" id="dfmp-btn-manager" title="打开 GitHub Wiki 插件市场：自由选择安装/卸载/单独升级功能">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-          </svg>
-          <span>插件市场</span>
-          <span class="dfmp-update-dot" id="dfmp-update-dot" title="发现可更新插件或主程序"></span>
-        </button>
+        <div class="dfmp-dock-extra">
+          <button class="dfmp-icon-btn" id="dfmp-btn-more" data-tip="全部工具 & 快捷命令 (Alt+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="1.5"></circle>
+              <circle cx="12" cy="5" r="1.5"></circle>
+              <circle cx="12" cy="19" r="1.5"></circle>
+            </svg>
+          </button>
+          <button class="dfmp-icon-btn" id="dfmp-btn-manager" data-tip="插件市场 (按需安装/升级)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span class="dfmp-update-dot" id="dfmp-update-dot"></span>
+          </button>
+        </div>
       `;
       root.appendChild(dock);
       this.dockEl = dock;
@@ -842,14 +863,87 @@
       this.statusDotEl = dock.querySelector("#dfmp-status-dot");
       this.updateDotEl = dock.querySelector("#dfmp-update-dot");
 
-      const savedPos = storageGet("dock_pos", null);
-      if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
-        const maxLeft = Math.max(8, window.innerWidth - 180);
-        const maxTop = Math.max(8, window.innerHeight - 60);
-        dock.style.left = Math.min(maxLeft, Math.max(8, savedPos.left)) + "px";
-        dock.style.top = Math.min(maxTop, Math.max(8, savedPos.top)) + "px";
-      }
-      this._makeDraggable(dock, dock.querySelector(".dfmp-dock-handle"));
+      this._restoreDockLayout();
+      this._makeDraggable(dock, dock.querySelector("#dfmp-dock-handle"));
+
+      // Overflow Tool Popover (cleanly houses 5~20+ plugins without widening dock)
+      const popover = document.createElement("div");
+      popover.className = "dfmp-popover";
+      popover.innerHTML = `
+        <div class="dfmp-pop-head">
+          <span>已安装工具</span>
+          <button class="dfmp-pop-link" id="dfmp-pop-cmd" title="打开命令面板">Alt+K 搜功能</button>
+        </div>
+        <div class="dfmp-pop-body" id="dfmp-pop-body"></div>
+        <div class="dfmp-pop-foot">
+          <button class="dfmp-pop-link" id="dfmp-pop-theme">切换深/浅玻璃</button>
+          <button class="dfmp-pop-link" id="dfmp-pop-market">插件市场 ↗</button>
+        </div>
+      `;
+      root.appendChild(popover);
+      this.popoverEl = popover;
+
+      dock.querySelector("#dfmp-btn-more").addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._togglePopover();
+      });
+      popover.querySelector("#dfmp-pop-cmd").addEventListener("click", () => {
+        this._closePopover();
+        this.openCommandPalette();
+      });
+      popover.querySelector("#dfmp-pop-theme").addEventListener("click", () => {
+        this.toggleGlassTheme();
+      });
+      popover.querySelector("#dfmp-pop-market").addEventListener("click", () => {
+        this._closePopover();
+        this.openManager("market");
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (this.popoverEl && this.popoverEl.classList.contains("open")) {
+          if (!this.popoverEl.contains(e.target) && !this.dockEl.contains(e.target)) {
+            this._closePopover();
+          }
+        }
+      });
+
+      // Quick Command Palette (Alt + K)
+      const cmdBackdrop = document.createElement("div");
+      cmdBackdrop.className = "dfmp-cmd-backdrop";
+      cmdBackdrop.innerHTML = `
+        <div class="dfmp-cmd-box">
+          <div class="dfmp-cmd-input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" class="dfmp-cmd-input" id="dfmp-cmd-input" placeholder="输入功能名称或命令（如 测距 / 市场 / 主题）..." />
+          </div>
+          <div class="dfmp-cmd-list" id="dfmp-cmd-list"></div>
+          <div class="dfmp-cmd-foot">
+            <span>↑↓ 选择 · Enter 执行 · Esc 关闭</span>
+            <span>快捷键 Alt+K</span>
+          </div>
+        </div>
+      `;
+      root.appendChild(cmdBackdrop);
+      this.cmdEl = cmdBackdrop;
+      this._bindCommandPalette(cmdBackdrop);
+
+      // Unified Exclusive Side Panel Slot (ready for future DFM / Probe / Stencil / CAM modules!)
+      const sideSlot = document.createElement("aside");
+      sideSlot.className = "dfmp-side-slot";
+      sideSlot.innerHTML = `
+        <div class="dfmp-side-head">
+          <div class="dfmp-side-title">
+            <span id="dfmp-side-title-text">工具面板</span>
+            <span class="dfmp-tag" id="dfmp-side-badge" style="display:none;"></span>
+          </div>
+          <button class="dfmp-close-btn" id="dfmp-side-close" title="关闭面板">✕</button>
+        </div>
+        <div class="dfmp-side-body" id="dfmp-side-body"></div>
+      `;
+      root.appendChild(sideSlot);
+      this.sideSlotEl = sideSlot;
+      sideSlot.querySelector("#dfmp-side-close").addEventListener("click", () => this.closeSidePanel());
 
       // Toast
       const toast = document.createElement("div");
@@ -1105,11 +1199,200 @@
       });
 
       backdrop.querySelector("#dfmp-btn-reset-pos").addEventListener("click", () => {
-        this.dockEl.style.left = "16px";
-        this.dockEl.style.top = "56px";
-        storageSet("dock_pos", { left: 16, top: 56 });
-        this.toast("已重置悬浮工具条位置");
+        this._dockCollapsed = false;
+        storageSet("dock_collapsed", false);
+        storageSet("dock_pos_v2", null);
+        this._applyDefaultDockPosition();
+        this.toast("已重置悬浮工具条至右侧默认位置");
       });
+    }
+
+    _applyDefaultDockPosition() {
+      if (!this.dockEl) return;
+      this.dockEl.style.left = "auto";
+      this.dockEl.style.right = "14px";
+      this.dockEl.style.top = "64px";
+      this.dockEl.classList.add("vertical");
+      this.dockEl.classList.remove("snap-left");
+      this.dockEl.classList.toggle("collapsed", this._dockCollapsed);
+    }
+
+    _restoreDockLayout() {
+      const saved = storageGet("dock_pos_v2", null);
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        const maxLeft = Math.max(8, window.innerWidth - 46);
+        const maxTop = Math.max(8, window.innerHeight - 46);
+        const l = Math.min(maxLeft, Math.max(8, saved.left));
+        const t = Math.min(maxTop, Math.max(8, saved.top));
+        this.dockEl.style.right = "auto";
+        this.dockEl.style.left = l + "px";
+        this.dockEl.style.top = t + "px";
+        const isVert = saved.vertical !== undefined ? Boolean(saved.vertical) : (l <= 34 || l >= window.innerWidth - 78);
+        this.dockEl.classList.toggle("vertical", isVert);
+        this.dockEl.classList.toggle("snap-left", l <= 34);
+        this.dockEl.classList.toggle("collapsed", this._dockCollapsed);
+      } else {
+        this._applyDefaultDockPosition();
+      }
+    }
+
+    toggleDockCollapsed(forceState) {
+      this._dockCollapsed = forceState === undefined ? !this._dockCollapsed : Boolean(forceState);
+      storageSet("dock_collapsed", this._dockCollapsed);
+      if (this.dockEl) this.dockEl.classList.toggle("collapsed", this._dockCollapsed);
+      if (this._dockCollapsed) this._closePopover();
+    }
+
+    toggleGlassTheme() {
+      this._glassTheme = this._glassTheme === "dark" ? "light" : "dark";
+      storageSet("glass_theme", this._glassTheme);
+      if (this.rootEl) this.rootEl.classList.toggle("theme-dark", this._glassTheme === "dark");
+      this.toast(this._glassTheme === "dark" ? "已切换为深色磨砂风格" : "已切换为浅色磨砂风格");
+    }
+
+    openSidePanel(opts) {
+      if (!this.sideSlotEl || !opts) return;
+      const { id, title = "工具面板", badge = "", contentEl, width = 368, onClose = null } = opts;
+      if (this.activeSidePanelId && this.activeSidePanelId !== id && typeof this.activeSideOnClose === "function") {
+        try { this.activeSideOnClose(); } catch {}
+      }
+      this.activeSidePanelId = id || "custom";
+      this.activeSideOnClose = onClose;
+      this.sideSlotEl.style.width = `${Math.max(280, Math.min(540, Number(width) || 368))}px`;
+      this.sideSlotEl.querySelector("#dfmp-side-title-text").textContent = title;
+      const bEl = this.sideSlotEl.querySelector("#dfmp-side-badge");
+      bEl.textContent = badge;
+      bEl.style.display = badge ? "inline-flex" : "none";
+      const bodyEl = this.sideSlotEl.querySelector("#dfmp-side-body");
+      bodyEl.innerHTML = "";
+      if (contentEl) bodyEl.appendChild(contentEl);
+      this.sideSlotEl.classList.add("open");
+    }
+
+    closeSidePanel(onlyId) {
+      if (!this.sideSlotEl) return;
+      if (onlyId && this.activeSidePanelId !== onlyId) return;
+      this.sideSlotEl.classList.remove("open");
+      const cb = this.activeSideOnClose;
+      this.activeSidePanelId = null;
+      this.activeSideOnClose = null;
+      if (typeof cb === "function") {
+        try { cb(); } catch {}
+      }
+    }
+
+    _togglePopover() {
+      if (!this.popoverEl) return;
+      if (this.popoverEl.classList.contains("open")) {
+        this._closePopover();
+        return;
+      }
+      this._renderPopoverTools();
+      const dr = this.dockEl.getBoundingClientRect();
+      const popW = 268;
+      let left = dr.left - popW - 8;
+      if (left < 10) left = Math.min(window.innerWidth - popW - 10, dr.right + 8);
+      let top = Math.max(10, Math.min(window.innerHeight - 280, dr.top));
+      this.popoverEl.style.left = left + "px";
+      this.popoverEl.style.top = top + "px";
+      this.popoverEl.classList.add("open");
+    }
+
+    _closePopover() {
+      if (this.popoverEl) this.popoverEl.classList.remove("open");
+    }
+
+    _renderPopoverTools() {
+      if (!this.popoverEl) return;
+      const body = this.popoverEl.querySelector("#dfmp-pop-body");
+      body.innerHTML = "";
+      const enabledMods = Array.from(this.modules.entries()).filter(([, r]) => r.enabled);
+      if (enabledMods.length === 0) {
+        body.innerHTML = `<div style="padding:14px 8px;text-align:center;color:var(--dfmp-ink-2);font-size:11.5px;">暂未安装功能，点右下角进入插件市场挑选</div>`;
+        return;
+      }
+      for (const [id, rec] of enabledMods) {
+        const isAct = Boolean(rec.instance && typeof rec.instance.isActive === "function" && rec.instance.isActive());
+        const btn = document.createElement("button");
+        btn.className = "dfmp-pop-item" + (isAct ? " active" : "");
+        btn.innerHTML = `
+          <span class="dfmp-pop-item-left">
+            ${rec.def.icon || ""}
+            <span>${this._esc(rec.def.name || id)}</span>
+          </span>
+          ${rec.def.shortcut ? `<span class="dfmp-pop-kbd">${this._esc(rec.def.shortcut)}</span>` : ""}
+        `;
+        btn.addEventListener("click", () => {
+          this._closePopover();
+          if (rec.instance && typeof rec.instance.toggle === "function") rec.instance.toggle();
+        });
+        body.appendChild(btn);
+      }
+    }
+
+    _bindCommandPalette(backdrop) {
+      const inp = backdrop.querySelector("#dfmp-cmd-input");
+      const list = backdrop.querySelector("#dfmp-cmd-list");
+      let selectedIdx = 0;
+      let currentItems = [];
+
+      const render = () => {
+        const q = inp.value.trim().toLowerCase();
+        const items = [];
+        for (const [id, rec] of this.modules.entries()) {
+          if (!rec.enabled) continue;
+          items.push({
+            label: rec.def.name || id,
+            sub: rec.def.shortcut ? `快捷键 ${rec.def.shortcut}` : "已安装功能",
+            keywords: `${id} ${rec.def.name || ""} ${rec.def.shortName || ""} ${rec.def.description || ""}`.toLowerCase(),
+            run: () => rec.instance && typeof rec.instance.toggle === "function" && rec.instance.toggle()
+          });
+        }
+        items.push(
+          { label: "打开 GitHub Wiki 插件市场", sub: "安装 / 卸载 / 升级功能", keywords: "插件市场 market store install", run: () => this.openManager("market") },
+          { label: "切换深色 / 浅色磨砂主题", sub: this._glassTheme === "dark" ? "当前：深色" : "当前：浅色", keywords: "主题 深色 浅色 theme dark light", run: () => this.toggleGlassTheme() },
+          { label: this._dockCollapsed ? "展开悬浮工具条" : "折叠工具条为隐形小圆钮", sub: "低存在感模式", keywords: "折叠 展开 隐藏 collapse dock", run: () => this.toggleDockCollapsed() },
+          { label: "检测功能与主程序更新", sub: "GitHub Wiki", keywords: "更新 update check", run: () => { this.refreshMarketplace({ silent: false, forcePrompt: true }); this.probeCoreUpdate({ silent: false, forceShowPrompt: true }); } }
+        );
+
+        currentItems = q ? items.filter((it) => it.label.toLowerCase().includes(q) || it.keywords.includes(q)) : items;
+        if (selectedIdx >= currentItems.length) selectedIdx = 0;
+        list.innerHTML = "";
+        if (currentItems.length === 0) {
+          list.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">未找到匹配的命令</div>`;
+          return;
+        }
+        currentItems.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "dfmp-cmd-row" + (idx === selectedIdx ? " selected" : "");
+          row.innerHTML = `<span>${this._esc(it.label)}</span><span style="font-size:11px;color:#94a3b8;">${this._esc(it.sub)}</span>`;
+          row.addEventListener("mouseenter", () => { selectedIdx = idx; render(); });
+          row.addEventListener("click", () => { this.closeCommandPalette(); it.run(); });
+          list.appendChild(row);
+        });
+      };
+
+      this._renderCmdPalette = () => { selectedIdx = 0; inp.value = ""; render(); };
+      inp.addEventListener("input", () => { selectedIdx = 0; render(); });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); selectedIdx = (selectedIdx + 1) % Math.max(1, currentItems.length); render(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); selectedIdx = (selectedIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); render(); }
+        else if (e.key === "Enter" && currentItems[selectedIdx]) { e.preventDefault(); const fn = currentItems[selectedIdx].run; this.closeCommandPalette(); fn(); }
+        else if (e.key === "Escape") { e.preventDefault(); this.closeCommandPalette(); }
+      });
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) this.closeCommandPalette(); });
+    }
+
+    openCommandPalette() {
+      if (!this.cmdEl) return;
+      this._closePopover();
+      this._renderCmdPalette?.();
+      this.cmdEl.classList.add("open");
+      setTimeout(() => this.cmdEl.querySelector("#dfmp-cmd-input")?.focus(), 20);
+    }
+
+    closeCommandPalette() {
+      if (this.cmdEl) this.cmdEl.classList.remove("open");
     }
 
     _switchTab(tab) {
@@ -1125,11 +1408,13 @@
 
     _makeDraggable(box, handle) {
       let dragging = false;
+      let movedDist = 0;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
       handle.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
         dragging = true;
+        movedDist = 0;
         const r = box.getBoundingClientRect();
         startX = e.clientX;
         startY = e.clientY;
@@ -1141,8 +1426,13 @@
 
       window.addEventListener("pointermove", (e) => {
         if (!dragging) return;
-        const nx = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, origLeft + (e.clientX - startX)));
-        const ny = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, origTop + (e.clientY - startY)));
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        movedDist = Math.hypot(dx, dy);
+        if (movedDist < 4) return;
+        const nx = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, origLeft + dx));
+        const ny = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, origTop + dy));
+        box.style.right = "auto";
         box.style.left = nx + "px";
         box.style.top = ny + "px";
       });
@@ -1150,8 +1440,23 @@
       window.addEventListener("pointerup", () => {
         if (!dragging) return;
         dragging = false;
+        // Click without dragging toggles collapsed ghost pill!
+        if (movedDist < 4) {
+          this.toggleDockCollapsed();
+          return;
+        }
         const r = box.getBoundingClientRect();
-        storageSet("dock_pos", { left: Math.round(r.left), top: Math.round(r.top) });
+        const nearLeft = r.left <= 34;
+        const nearRight = window.innerWidth - r.right <= 34;
+        const vertical = nearLeft || nearRight;
+        let finalLeft = Math.round(r.left);
+        if (nearLeft) finalLeft = 10;
+        else if (nearRight) finalLeft = Math.max(10, window.innerWidth - (vertical ? 40 : box.offsetWidth) - 10);
+        box.classList.toggle("vertical", vertical);
+        box.classList.toggle("snap-left", nearLeft);
+        box.style.right = "auto";
+        box.style.left = finalLeft + "px";
+        storageSet("dock_pos_v2", { left: finalLeft, top: Math.round(r.top), vertical });
       });
     }
 
@@ -1581,10 +1886,8 @@
       if (this.updateDotEl) {
         this.updateDotEl.classList.toggle("show", hasAnyUpdate);
       }
-      const sepRight = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-right") : null;
-      if (sepRight && this.dockModulesEl) {
-        sepRight.style.display = this.dockModulesEl.children.length > 0 ? "" : "none";
-      }
+      this._refreshDockModuleVisibility();
+      this._updateDockEngagedState();
       if (!this.modalEl) return;
 
       const marketCount = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins))
@@ -1785,6 +2088,7 @@
         const sc = modEntry && modEntry.def && modEntry.def.shortcut
           ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">${this._esc(modEntry.def.shortcut)}</span>`
           : "";
+        const isPinned = this._isModulePinned(rec.id);
         row.innerHTML = `
           <div style="min-width:0;flex:1;">
             <div class="dfmp-module-name">
@@ -1795,7 +2099,8 @@
             </div>
             <div class="dfmp-module-desc">${this._esc(rec.description || (modEntry && modEntry.def && modEntry.def.description) || "")}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
+          <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
+            <button class="dfmp-pin-btn ${isPinned ? "pinned" : ""}" title="${isPinned ? "取消置顶（移入⋯更多抽屉）" : "置顶到快捷工具条（最多 4 个）"}">★</button>
             ${updInfo ? `<button class="dfmp-btn warn dfmp-inst-upg" style="height:26px;font-size:11.5px;">单独升级</button>` : ""}
             <button class="dfmp-btn danger-outline dfmp-inst-del" style="height:26px;font-size:11.5px;">卸载</button>
             <label class="dfmp-switch" title="启用或临时停用此功能">
@@ -1804,6 +2109,9 @@
             </label>
           </div>
         `;
+        row.querySelector(".dfmp-pin-btn").addEventListener("click", () => {
+          this.togglePinModule(rec.id);
+        });
         const btnUpg = row.querySelector(".dfmp-inst-upg");
         if (btnUpg && updInfo) {
           btnUpg.addEventListener("click", async () => {
@@ -1864,19 +2172,76 @@
       }
     }
 
+    _isModulePinned(id) {
+      if (Array.isArray(this._pinnedIds)) {
+        return this._pinnedIds.includes(id);
+      }
+      // Default: auto-pin up to first MAX_PINNED_SLOTS enabled modules
+      const enabledIds = Array.from(this.modules.entries()).filter(([, r]) => r.enabled).map(([k]) => k);
+      const idx = enabledIds.indexOf(id);
+      return idx >= 0 && idx < MAX_PINNED_SLOTS;
+    }
+
+    togglePinModule(id) {
+      const enabledIds = Array.from(this.modules.entries()).filter(([, r]) => r.enabled).map(([k]) => k);
+      let pinned = Array.isArray(this._pinnedIds)
+        ? this._pinnedIds.filter((x) => this.modules.has(x))
+        : enabledIds.slice(0, MAX_PINNED_SLOTS);
+      if (pinned.includes(id)) {
+        pinned = pinned.filter((x) => x !== id);
+        this.toast("已取消置顶（仍可在 ⋯ 抽屉或 Alt+K 中快速打开）");
+      } else {
+        if (pinned.length >= MAX_PINNED_SLOTS) {
+          this.toast(`快捷条最多置顶 ${MAX_PINNED_SLOTS} 个常用图标以保持精简，请先取消一个`);
+          return;
+        }
+        pinned.push(id);
+        this.toast("已置顶到快捷工具条 ★");
+      }
+      this._pinnedIds = pinned;
+      storageSet("pinned_modules", pinned);
+      this._refreshDockModuleVisibility();
+      this._renderInstalledList();
+    }
+
+    _refreshDockModuleVisibility() {
+      if (!this.dockModulesEl) return;
+      let visibleCount = 0;
+      for (const [id, rec] of this.modules.entries()) {
+        if (!rec.btnEl) continue;
+        const showOnDock = rec.enabled && this._isModulePinned(id);
+        rec.btnEl.style.display = showOnDock ? "" : "none";
+        if (showOnDock) visibleCount += 1;
+      }
+      const sepLeft = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-left") : null;
+      const sepRight = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-right") : null;
+      if (sepLeft) sepLeft.style.display = visibleCount > 0 ? "" : "none";
+      if (sepRight) sepRight.style.display = visibleCount > 0 ? "" : "none";
+    }
+
+    _updateDockEngagedState() {
+      if (!this.dockEl) return;
+      let anyActive = false;
+      for (const rec of this.modules.values()) {
+        if (rec.btnEl && rec.btnEl.classList.contains("active")) {
+          anyActive = true;
+          break;
+        }
+      }
+      this.dockEl.classList.toggle("engaged", anyActive);
+    }
+
     _mountModuleIfEnabled(id) {
       const rec = this.modules.get(id);
       if (!rec || !rec.enabled || rec.instance || !this.dockModulesEl) return;
 
       const btn = document.createElement("button");
-      btn.className = "dfmp-dock-btn";
+      btn.className = "dfmp-icon-btn";
       btn.dataset.moduleId = id;
-      btn.title = `${rec.def.name || id}${rec.def.shortcut ? ` (快捷键 ${rec.def.shortcut})` : ""}`;
-      btn.innerHTML =
-        `${rec.def.icon || ""}` +
-        `<span>${this._esc(rec.def.shortName || rec.def.name || id)}</span>` +
-        `<span class="dfmp-btn-badge"></span>` +
-        (rec.def.shortcut ? `<span class="dfmp-kbd">${this._esc(rec.def.shortcut)}</span>` : "");
+      const tipLabel = `${rec.def.shortName || rec.def.name || id}${rec.def.shortcut ? ` · ${rec.def.shortcut}` : ""}`;
+      btn.setAttribute("data-tip", tipLabel);
+      const fallbackIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"></circle></svg>`;
+      btn.innerHTML = `${rec.def.icon || fallbackIcon}<span class="dfmp-btn-badge"></span>`;
 
       const badge = btn.querySelector(".dfmp-btn-badge");
       this.dockModulesEl.appendChild(btn);
@@ -1894,7 +2259,12 @@
         ui: {
           root: this.rootEl,
           toast: (m, d) => this.toast(m, d),
-          setButtonActive: (active) => btn.classList.toggle("active", Boolean(active)),
+          openSidePanel: (opts) => this.openSidePanel({ ...opts, id: (opts && opts.id) || id }),
+          closeSidePanel: () => this.closeSidePanel(id),
+          setButtonActive: (active) => {
+            btn.classList.toggle("active", Boolean(active));
+            this._updateDockEngagedState();
+          },
           setButtonBadge: (val) => {
             const has = val !== null && val !== undefined && val !== "" && val !== 0;
             badge.textContent = has ? String(val) : "";
@@ -1915,6 +2285,8 @@
           rec.instance.toggle();
         }
       });
+
+      this._refreshDockModuleVisibility();
     }
 
     _unmountModule(id) {
@@ -1933,6 +2305,9 @@
       }
       rec.btnEl = null;
       rec.badgeEl = null;
+      this.closeSidePanel(id);
+      this._refreshDockModuleVisibility();
+      this._updateDockEngagedState();
     }
 
     async setModuleEnabled(id, enabled) {
@@ -1962,6 +2337,13 @@
 
     _bindGlobalShortcuts() {
       window.addEventListener("keydown", (e) => {
+        // Global Quick Command Palette: Alt + K (works even when dock is collapsed!)
+        if (e.altKey && !e.ctrlKey && !e.metaKey && String(e.key || "").toLowerCase() === "k") {
+          e.preventDefault();
+          if (this.cmdEl && this.cmdEl.classList.contains("open")) this.closeCommandPalette();
+          else this.openCommandPalette();
+          return;
+        }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) {

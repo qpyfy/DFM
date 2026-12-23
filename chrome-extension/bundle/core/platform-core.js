@@ -10,7 +10,8 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.1.0";
+  const CORE_VERSION = "1.2.0";
+  const MAX_PINNED_SLOTS = 4;
   const DEFAULT_CORE_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const DEFAULT_WIKI_PAGE_URL = "https://github.com/qpyfy/DFM/wiki";
   const DEFAULT_REGISTRY_SOURCES = [
@@ -535,10 +536,18 @@
       this.dockModulesEl = null;
       this.statusDotEl = null;
       this.updateDotEl = null;
+      this.popoverEl = null;
+      this.cmdEl = null;
+      this.sideSlotEl = null;
+      this.activeSidePanelId = null;
+      this.activeSideOnClose = null;
       this.updateCardEl = null;
       this.toastEl = null;
       this.modalEl = null;
       this.toastTimer = 0;
+      this._dockCollapsed = Boolean(storageGet("dock_collapsed", false));
+      this._glassTheme = storageGet("glass_theme", "light") === "dark" ? "dark" : "light";
+      this._pinnedIds = storageGet("pinned_modules", null); // null => auto-pin first 4
       this._autoCheckScheduled = false;
       this._uiReady = false;
       this.__initialized = true;
@@ -627,28 +636,40 @@
         document.body.appendChild(root);
       }
       this.rootEl = root;
+      root.classList.toggle("theme-dark", this._glassTheme === "dark");
 
-      // Floating draggable dock
+      // Low-profile adaptive icon-first floating dock (default: vertical right-edge translucent rail)
       const dock = document.createElement("div");
-      dock.className = "dfmp-dock";
+      dock.className = "dfmp-dock vertical";
       dock.innerHTML = `
-        <div class="dfmp-dock-handle" title="按住拖动工具条位置">
+        <div class="dfmp-dock-handle" id="dfmp-dock-handle" title="单击折叠/展开 · 按住拖动位置（靠左右边自动贴边竖排）">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+          </svg>
           <span class="dfmp-status-dot" id="dfmp-status-dot"></span>
-          <span>DFM 工具</span>
         </div>
-        <span class="dfmp-dock-sep"></span>
+        <span class="dfmp-dock-sep" id="dfmp-dock-sep-left"></span>
         <div class="dfmp-dock-modules" id="dfmp-dock-modules"></div>
         <span class="dfmp-dock-sep" id="dfmp-dock-sep-right"></span>
-        <button class="dfmp-dock-btn" id="dfmp-btn-manager" title="打开 GitHub Wiki 插件市场：自由选择安装/卸载/单独升级功能">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="3" width="7" height="7" rx="1"></rect>
-            <rect x="14" y="14" width="7" height="7" rx="1"></rect>
-            <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-          </svg>
-          <span>插件市场</span>
-          <span class="dfmp-update-dot" id="dfmp-update-dot" title="发现可更新插件或主程序"></span>
-        </button>
+        <div class="dfmp-dock-extra">
+          <button class="dfmp-icon-btn" id="dfmp-btn-more" data-tip="全部工具 & 快捷命令 (Alt+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="1.5"></circle>
+              <circle cx="12" cy="5" r="1.5"></circle>
+              <circle cx="12" cy="19" r="1.5"></circle>
+            </svg>
+          </button>
+          <button class="dfmp-icon-btn" id="dfmp-btn-manager" data-tip="插件市场 (按需安装/升级)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span class="dfmp-update-dot" id="dfmp-update-dot"></span>
+          </button>
+        </div>
       `;
       root.appendChild(dock);
       this.dockEl = dock;
@@ -656,14 +677,87 @@
       this.statusDotEl = dock.querySelector("#dfmp-status-dot");
       this.updateDotEl = dock.querySelector("#dfmp-update-dot");
 
-      const savedPos = storageGet("dock_pos", null);
-      if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
-        const maxLeft = Math.max(8, window.innerWidth - 180);
-        const maxTop = Math.max(8, window.innerHeight - 60);
-        dock.style.left = Math.min(maxLeft, Math.max(8, savedPos.left)) + "px";
-        dock.style.top = Math.min(maxTop, Math.max(8, savedPos.top)) + "px";
-      }
-      this._makeDraggable(dock, dock.querySelector(".dfmp-dock-handle"));
+      this._restoreDockLayout();
+      this._makeDraggable(dock, dock.querySelector("#dfmp-dock-handle"));
+
+      // Overflow Tool Popover (cleanly houses 5~20+ plugins without widening dock)
+      const popover = document.createElement("div");
+      popover.className = "dfmp-popover";
+      popover.innerHTML = `
+        <div class="dfmp-pop-head">
+          <span>已安装工具</span>
+          <button class="dfmp-pop-link" id="dfmp-pop-cmd" title="打开命令面板">Alt+K 搜功能</button>
+        </div>
+        <div class="dfmp-pop-body" id="dfmp-pop-body"></div>
+        <div class="dfmp-pop-foot">
+          <button class="dfmp-pop-link" id="dfmp-pop-theme">切换深/浅玻璃</button>
+          <button class="dfmp-pop-link" id="dfmp-pop-market">插件市场 ↗</button>
+        </div>
+      `;
+      root.appendChild(popover);
+      this.popoverEl = popover;
+
+      dock.querySelector("#dfmp-btn-more").addEventListener("click", (e) => {
+        e.stopPropagation();
+        this._togglePopover();
+      });
+      popover.querySelector("#dfmp-pop-cmd").addEventListener("click", () => {
+        this._closePopover();
+        this.openCommandPalette();
+      });
+      popover.querySelector("#dfmp-pop-theme").addEventListener("click", () => {
+        this.toggleGlassTheme();
+      });
+      popover.querySelector("#dfmp-pop-market").addEventListener("click", () => {
+        this._closePopover();
+        this.openManager("market");
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (this.popoverEl && this.popoverEl.classList.contains("open")) {
+          if (!this.popoverEl.contains(e.target) && !this.dockEl.contains(e.target)) {
+            this._closePopover();
+          }
+        }
+      });
+
+      // Quick Command Palette (Alt + K)
+      const cmdBackdrop = document.createElement("div");
+      cmdBackdrop.className = "dfmp-cmd-backdrop";
+      cmdBackdrop.innerHTML = `
+        <div class="dfmp-cmd-box">
+          <div class="dfmp-cmd-input-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+              <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" class="dfmp-cmd-input" id="dfmp-cmd-input" placeholder="输入功能名称或命令（如 测距 / 市场 / 主题）..." />
+          </div>
+          <div class="dfmp-cmd-list" id="dfmp-cmd-list"></div>
+          <div class="dfmp-cmd-foot">
+            <span>↑↓ 选择 · Enter 执行 · Esc 关闭</span>
+            <span>快捷键 Alt+K</span>
+          </div>
+        </div>
+      `;
+      root.appendChild(cmdBackdrop);
+      this.cmdEl = cmdBackdrop;
+      this._bindCommandPalette(cmdBackdrop);
+
+      // Unified Exclusive Side Panel Slot (ready for future DFM / Probe / Stencil / CAM modules!)
+      const sideSlot = document.createElement("aside");
+      sideSlot.className = "dfmp-side-slot";
+      sideSlot.innerHTML = `
+        <div class="dfmp-side-head">
+          <div class="dfmp-side-title">
+            <span id="dfmp-side-title-text">工具面板</span>
+            <span class="dfmp-tag" id="dfmp-side-badge" style="display:none;"></span>
+          </div>
+          <button class="dfmp-close-btn" id="dfmp-side-close" title="关闭面板">✕</button>
+        </div>
+        <div class="dfmp-side-body" id="dfmp-side-body"></div>
+      `;
+      root.appendChild(sideSlot);
+      this.sideSlotEl = sideSlot;
+      sideSlot.querySelector("#dfmp-side-close").addEventListener("click", () => this.closeSidePanel());
 
       // Toast
       const toast = document.createElement("div");
@@ -919,11 +1013,200 @@
       });
 
       backdrop.querySelector("#dfmp-btn-reset-pos").addEventListener("click", () => {
-        this.dockEl.style.left = "16px";
-        this.dockEl.style.top = "56px";
-        storageSet("dock_pos", { left: 16, top: 56 });
-        this.toast("已重置悬浮工具条位置");
+        this._dockCollapsed = false;
+        storageSet("dock_collapsed", false);
+        storageSet("dock_pos_v2", null);
+        this._applyDefaultDockPosition();
+        this.toast("已重置悬浮工具条至右侧默认位置");
       });
+    }
+
+    _applyDefaultDockPosition() {
+      if (!this.dockEl) return;
+      this.dockEl.style.left = "auto";
+      this.dockEl.style.right = "14px";
+      this.dockEl.style.top = "64px";
+      this.dockEl.classList.add("vertical");
+      this.dockEl.classList.remove("snap-left");
+      this.dockEl.classList.toggle("collapsed", this._dockCollapsed);
+    }
+
+    _restoreDockLayout() {
+      const saved = storageGet("dock_pos_v2", null);
+      if (saved && Number.isFinite(saved.left) && Number.isFinite(saved.top)) {
+        const maxLeft = Math.max(8, window.innerWidth - 46);
+        const maxTop = Math.max(8, window.innerHeight - 46);
+        const l = Math.min(maxLeft, Math.max(8, saved.left));
+        const t = Math.min(maxTop, Math.max(8, saved.top));
+        this.dockEl.style.right = "auto";
+        this.dockEl.style.left = l + "px";
+        this.dockEl.style.top = t + "px";
+        const isVert = saved.vertical !== undefined ? Boolean(saved.vertical) : (l <= 34 || l >= window.innerWidth - 78);
+        this.dockEl.classList.toggle("vertical", isVert);
+        this.dockEl.classList.toggle("snap-left", l <= 34);
+        this.dockEl.classList.toggle("collapsed", this._dockCollapsed);
+      } else {
+        this._applyDefaultDockPosition();
+      }
+    }
+
+    toggleDockCollapsed(forceState) {
+      this._dockCollapsed = forceState === undefined ? !this._dockCollapsed : Boolean(forceState);
+      storageSet("dock_collapsed", this._dockCollapsed);
+      if (this.dockEl) this.dockEl.classList.toggle("collapsed", this._dockCollapsed);
+      if (this._dockCollapsed) this._closePopover();
+    }
+
+    toggleGlassTheme() {
+      this._glassTheme = this._glassTheme === "dark" ? "light" : "dark";
+      storageSet("glass_theme", this._glassTheme);
+      if (this.rootEl) this.rootEl.classList.toggle("theme-dark", this._glassTheme === "dark");
+      this.toast(this._glassTheme === "dark" ? "已切换为深色磨砂风格" : "已切换为浅色磨砂风格");
+    }
+
+    openSidePanel(opts) {
+      if (!this.sideSlotEl || !opts) return;
+      const { id, title = "工具面板", badge = "", contentEl, width = 368, onClose = null } = opts;
+      if (this.activeSidePanelId && this.activeSidePanelId !== id && typeof this.activeSideOnClose === "function") {
+        try { this.activeSideOnClose(); } catch {}
+      }
+      this.activeSidePanelId = id || "custom";
+      this.activeSideOnClose = onClose;
+      this.sideSlotEl.style.width = `${Math.max(280, Math.min(540, Number(width) || 368))}px`;
+      this.sideSlotEl.querySelector("#dfmp-side-title-text").textContent = title;
+      const bEl = this.sideSlotEl.querySelector("#dfmp-side-badge");
+      bEl.textContent = badge;
+      bEl.style.display = badge ? "inline-flex" : "none";
+      const bodyEl = this.sideSlotEl.querySelector("#dfmp-side-body");
+      bodyEl.innerHTML = "";
+      if (contentEl) bodyEl.appendChild(contentEl);
+      this.sideSlotEl.classList.add("open");
+    }
+
+    closeSidePanel(onlyId) {
+      if (!this.sideSlotEl) return;
+      if (onlyId && this.activeSidePanelId !== onlyId) return;
+      this.sideSlotEl.classList.remove("open");
+      const cb = this.activeSideOnClose;
+      this.activeSidePanelId = null;
+      this.activeSideOnClose = null;
+      if (typeof cb === "function") {
+        try { cb(); } catch {}
+      }
+    }
+
+    _togglePopover() {
+      if (!this.popoverEl) return;
+      if (this.popoverEl.classList.contains("open")) {
+        this._closePopover();
+        return;
+      }
+      this._renderPopoverTools();
+      const dr = this.dockEl.getBoundingClientRect();
+      const popW = 268;
+      let left = dr.left - popW - 8;
+      if (left < 10) left = Math.min(window.innerWidth - popW - 10, dr.right + 8);
+      let top = Math.max(10, Math.min(window.innerHeight - 280, dr.top));
+      this.popoverEl.style.left = left + "px";
+      this.popoverEl.style.top = top + "px";
+      this.popoverEl.classList.add("open");
+    }
+
+    _closePopover() {
+      if (this.popoverEl) this.popoverEl.classList.remove("open");
+    }
+
+    _renderPopoverTools() {
+      if (!this.popoverEl) return;
+      const body = this.popoverEl.querySelector("#dfmp-pop-body");
+      body.innerHTML = "";
+      const enabledMods = Array.from(this.modules.entries()).filter(([, r]) => r.enabled);
+      if (enabledMods.length === 0) {
+        body.innerHTML = `<div style="padding:14px 8px;text-align:center;color:var(--dfmp-ink-2);font-size:11.5px;">暂未安装功能，点右下角进入插件市场挑选</div>`;
+        return;
+      }
+      for (const [id, rec] of enabledMods) {
+        const isAct = Boolean(rec.instance && typeof rec.instance.isActive === "function" && rec.instance.isActive());
+        const btn = document.createElement("button");
+        btn.className = "dfmp-pop-item" + (isAct ? " active" : "");
+        btn.innerHTML = `
+          <span class="dfmp-pop-item-left">
+            ${rec.def.icon || ""}
+            <span>${this._esc(rec.def.name || id)}</span>
+          </span>
+          ${rec.def.shortcut ? `<span class="dfmp-pop-kbd">${this._esc(rec.def.shortcut)}</span>` : ""}
+        `;
+        btn.addEventListener("click", () => {
+          this._closePopover();
+          if (rec.instance && typeof rec.instance.toggle === "function") rec.instance.toggle();
+        });
+        body.appendChild(btn);
+      }
+    }
+
+    _bindCommandPalette(backdrop) {
+      const inp = backdrop.querySelector("#dfmp-cmd-input");
+      const list = backdrop.querySelector("#dfmp-cmd-list");
+      let selectedIdx = 0;
+      let currentItems = [];
+
+      const render = () => {
+        const q = inp.value.trim().toLowerCase();
+        const items = [];
+        for (const [id, rec] of this.modules.entries()) {
+          if (!rec.enabled) continue;
+          items.push({
+            label: rec.def.name || id,
+            sub: rec.def.shortcut ? `快捷键 ${rec.def.shortcut}` : "已安装功能",
+            keywords: `${id} ${rec.def.name || ""} ${rec.def.shortName || ""} ${rec.def.description || ""}`.toLowerCase(),
+            run: () => rec.instance && typeof rec.instance.toggle === "function" && rec.instance.toggle()
+          });
+        }
+        items.push(
+          { label: "打开 GitHub Wiki 插件市场", sub: "安装 / 卸载 / 升级功能", keywords: "插件市场 market store install", run: () => this.openManager("market") },
+          { label: "切换深色 / 浅色磨砂主题", sub: this._glassTheme === "dark" ? "当前：深色" : "当前：浅色", keywords: "主题 深色 浅色 theme dark light", run: () => this.toggleGlassTheme() },
+          { label: this._dockCollapsed ? "展开悬浮工具条" : "折叠工具条为隐形小圆钮", sub: "低存在感模式", keywords: "折叠 展开 隐藏 collapse dock", run: () => this.toggleDockCollapsed() },
+          { label: "检测功能与主程序更新", sub: "GitHub Wiki", keywords: "更新 update check", run: () => { this.refreshMarketplace({ silent: false, forcePrompt: true }); this.probeCoreUpdate({ silent: false, forceShowPrompt: true }); } }
+        );
+
+        currentItems = q ? items.filter((it) => it.label.toLowerCase().includes(q) || it.keywords.includes(q)) : items;
+        if (selectedIdx >= currentItems.length) selectedIdx = 0;
+        list.innerHTML = "";
+        if (currentItems.length === 0) {
+          list.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">未找到匹配的命令</div>`;
+          return;
+        }
+        currentItems.forEach((it, idx) => {
+          const row = document.createElement("div");
+          row.className = "dfmp-cmd-row" + (idx === selectedIdx ? " selected" : "");
+          row.innerHTML = `<span>${this._esc(it.label)}</span><span style="font-size:11px;color:#94a3b8;">${this._esc(it.sub)}</span>`;
+          row.addEventListener("mouseenter", () => { selectedIdx = idx; render(); });
+          row.addEventListener("click", () => { this.closeCommandPalette(); it.run(); });
+          list.appendChild(row);
+        });
+      };
+
+      this._renderCmdPalette = () => { selectedIdx = 0; inp.value = ""; render(); };
+      inp.addEventListener("input", () => { selectedIdx = 0; render(); });
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); selectedIdx = (selectedIdx + 1) % Math.max(1, currentItems.length); render(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); selectedIdx = (selectedIdx - 1 + Math.max(1, currentItems.length)) % Math.max(1, currentItems.length); render(); }
+        else if (e.key === "Enter" && currentItems[selectedIdx]) { e.preventDefault(); const fn = currentItems[selectedIdx].run; this.closeCommandPalette(); fn(); }
+        else if (e.key === "Escape") { e.preventDefault(); this.closeCommandPalette(); }
+      });
+      backdrop.addEventListener("click", (e) => { if (e.target === backdrop) this.closeCommandPalette(); });
+    }
+
+    openCommandPalette() {
+      if (!this.cmdEl) return;
+      this._closePopover();
+      this._renderCmdPalette?.();
+      this.cmdEl.classList.add("open");
+      setTimeout(() => this.cmdEl.querySelector("#dfmp-cmd-input")?.focus(), 20);
+    }
+
+    closeCommandPalette() {
+      if (this.cmdEl) this.cmdEl.classList.remove("open");
     }
 
     _switchTab(tab) {
@@ -939,11 +1222,13 @@
 
     _makeDraggable(box, handle) {
       let dragging = false;
+      let movedDist = 0;
       let startX = 0, startY = 0, origLeft = 0, origTop = 0;
 
       handle.addEventListener("pointerdown", (e) => {
         if (e.button !== 0) return;
         dragging = true;
+        movedDist = 0;
         const r = box.getBoundingClientRect();
         startX = e.clientX;
         startY = e.clientY;
@@ -955,8 +1240,13 @@
 
       window.addEventListener("pointermove", (e) => {
         if (!dragging) return;
-        const nx = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, origLeft + (e.clientX - startX)));
-        const ny = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, origTop + (e.clientY - startY)));
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        movedDist = Math.hypot(dx, dy);
+        if (movedDist < 4) return;
+        const nx = Math.max(6, Math.min(window.innerWidth - box.offsetWidth - 6, origLeft + dx));
+        const ny = Math.max(6, Math.min(window.innerHeight - box.offsetHeight - 6, origTop + dy));
+        box.style.right = "auto";
         box.style.left = nx + "px";
         box.style.top = ny + "px";
       });
@@ -964,8 +1254,23 @@
       window.addEventListener("pointerup", () => {
         if (!dragging) return;
         dragging = false;
+        // Click without dragging toggles collapsed ghost pill!
+        if (movedDist < 4) {
+          this.toggleDockCollapsed();
+          return;
+        }
         const r = box.getBoundingClientRect();
-        storageSet("dock_pos", { left: Math.round(r.left), top: Math.round(r.top) });
+        const nearLeft = r.left <= 34;
+        const nearRight = window.innerWidth - r.right <= 34;
+        const vertical = nearLeft || nearRight;
+        let finalLeft = Math.round(r.left);
+        if (nearLeft) finalLeft = 10;
+        else if (nearRight) finalLeft = Math.max(10, window.innerWidth - (vertical ? 40 : box.offsetWidth) - 10);
+        box.classList.toggle("vertical", vertical);
+        box.classList.toggle("snap-left", nearLeft);
+        box.style.right = "auto";
+        box.style.left = finalLeft + "px";
+        storageSet("dock_pos_v2", { left: finalLeft, top: Math.round(r.top), vertical });
       });
     }
 
@@ -1395,10 +1700,8 @@
       if (this.updateDotEl) {
         this.updateDotEl.classList.toggle("show", hasAnyUpdate);
       }
-      const sepRight = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-right") : null;
-      if (sepRight && this.dockModulesEl) {
-        sepRight.style.display = this.dockModulesEl.children.length > 0 ? "" : "none";
-      }
+      this._refreshDockModuleVisibility();
+      this._updateDockEngagedState();
       if (!this.modalEl) return;
 
       const marketCount = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins))
@@ -1599,6 +1902,7 @@
         const sc = modEntry && modEntry.def && modEntry.def.shortcut
           ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">${this._esc(modEntry.def.shortcut)}</span>`
           : "";
+        const isPinned = this._isModulePinned(rec.id);
         row.innerHTML = `
           <div style="min-width:0;flex:1;">
             <div class="dfmp-module-name">
@@ -1609,7 +1913,8 @@
             </div>
             <div class="dfmp-module-desc">${this._esc(rec.description || (modEntry && modEntry.def && modEntry.def.description) || "")}</div>
           </div>
-          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
+          <div style="display:flex;align-items:center;gap:6px;flex:0 0 auto;">
+            <button class="dfmp-pin-btn ${isPinned ? "pinned" : ""}" title="${isPinned ? "取消置顶（移入⋯更多抽屉）" : "置顶到快捷工具条（最多 4 个）"}">★</button>
             ${updInfo ? `<button class="dfmp-btn warn dfmp-inst-upg" style="height:26px;font-size:11.5px;">单独升级</button>` : ""}
             <button class="dfmp-btn danger-outline dfmp-inst-del" style="height:26px;font-size:11.5px;">卸载</button>
             <label class="dfmp-switch" title="启用或临时停用此功能">
@@ -1618,6 +1923,9 @@
             </label>
           </div>
         `;
+        row.querySelector(".dfmp-pin-btn").addEventListener("click", () => {
+          this.togglePinModule(rec.id);
+        });
         const btnUpg = row.querySelector(".dfmp-inst-upg");
         if (btnUpg && updInfo) {
           btnUpg.addEventListener("click", async () => {
@@ -1678,19 +1986,76 @@
       }
     }
 
+    _isModulePinned(id) {
+      if (Array.isArray(this._pinnedIds)) {
+        return this._pinnedIds.includes(id);
+      }
+      // Default: auto-pin up to first MAX_PINNED_SLOTS enabled modules
+      const enabledIds = Array.from(this.modules.entries()).filter(([, r]) => r.enabled).map(([k]) => k);
+      const idx = enabledIds.indexOf(id);
+      return idx >= 0 && idx < MAX_PINNED_SLOTS;
+    }
+
+    togglePinModule(id) {
+      const enabledIds = Array.from(this.modules.entries()).filter(([, r]) => r.enabled).map(([k]) => k);
+      let pinned = Array.isArray(this._pinnedIds)
+        ? this._pinnedIds.filter((x) => this.modules.has(x))
+        : enabledIds.slice(0, MAX_PINNED_SLOTS);
+      if (pinned.includes(id)) {
+        pinned = pinned.filter((x) => x !== id);
+        this.toast("已取消置顶（仍可在 ⋯ 抽屉或 Alt+K 中快速打开）");
+      } else {
+        if (pinned.length >= MAX_PINNED_SLOTS) {
+          this.toast(`快捷条最多置顶 ${MAX_PINNED_SLOTS} 个常用图标以保持精简，请先取消一个`);
+          return;
+        }
+        pinned.push(id);
+        this.toast("已置顶到快捷工具条 ★");
+      }
+      this._pinnedIds = pinned;
+      storageSet("pinned_modules", pinned);
+      this._refreshDockModuleVisibility();
+      this._renderInstalledList();
+    }
+
+    _refreshDockModuleVisibility() {
+      if (!this.dockModulesEl) return;
+      let visibleCount = 0;
+      for (const [id, rec] of this.modules.entries()) {
+        if (!rec.btnEl) continue;
+        const showOnDock = rec.enabled && this._isModulePinned(id);
+        rec.btnEl.style.display = showOnDock ? "" : "none";
+        if (showOnDock) visibleCount += 1;
+      }
+      const sepLeft = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-left") : null;
+      const sepRight = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-right") : null;
+      if (sepLeft) sepLeft.style.display = visibleCount > 0 ? "" : "none";
+      if (sepRight) sepRight.style.display = visibleCount > 0 ? "" : "none";
+    }
+
+    _updateDockEngagedState() {
+      if (!this.dockEl) return;
+      let anyActive = false;
+      for (const rec of this.modules.values()) {
+        if (rec.btnEl && rec.btnEl.classList.contains("active")) {
+          anyActive = true;
+          break;
+        }
+      }
+      this.dockEl.classList.toggle("engaged", anyActive);
+    }
+
     _mountModuleIfEnabled(id) {
       const rec = this.modules.get(id);
       if (!rec || !rec.enabled || rec.instance || !this.dockModulesEl) return;
 
       const btn = document.createElement("button");
-      btn.className = "dfmp-dock-btn";
+      btn.className = "dfmp-icon-btn";
       btn.dataset.moduleId = id;
-      btn.title = `${rec.def.name || id}${rec.def.shortcut ? ` (快捷键 ${rec.def.shortcut})` : ""}`;
-      btn.innerHTML =
-        `${rec.def.icon || ""}` +
-        `<span>${this._esc(rec.def.shortName || rec.def.name || id)}</span>` +
-        `<span class="dfmp-btn-badge"></span>` +
-        (rec.def.shortcut ? `<span class="dfmp-kbd">${this._esc(rec.def.shortcut)}</span>` : "");
+      const tipLabel = `${rec.def.shortName || rec.def.name || id}${rec.def.shortcut ? ` · ${rec.def.shortcut}` : ""}`;
+      btn.setAttribute("data-tip", tipLabel);
+      const fallbackIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"></circle></svg>`;
+      btn.innerHTML = `${rec.def.icon || fallbackIcon}<span class="dfmp-btn-badge"></span>`;
 
       const badge = btn.querySelector(".dfmp-btn-badge");
       this.dockModulesEl.appendChild(btn);
@@ -1708,7 +2073,12 @@
         ui: {
           root: this.rootEl,
           toast: (m, d) => this.toast(m, d),
-          setButtonActive: (active) => btn.classList.toggle("active", Boolean(active)),
+          openSidePanel: (opts) => this.openSidePanel({ ...opts, id: (opts && opts.id) || id }),
+          closeSidePanel: () => this.closeSidePanel(id),
+          setButtonActive: (active) => {
+            btn.classList.toggle("active", Boolean(active));
+            this._updateDockEngagedState();
+          },
           setButtonBadge: (val) => {
             const has = val !== null && val !== undefined && val !== "" && val !== 0;
             badge.textContent = has ? String(val) : "";
@@ -1729,6 +2099,8 @@
           rec.instance.toggle();
         }
       });
+
+      this._refreshDockModuleVisibility();
     }
 
     _unmountModule(id) {
@@ -1747,6 +2119,9 @@
       }
       rec.btnEl = null;
       rec.badgeEl = null;
+      this.closeSidePanel(id);
+      this._refreshDockModuleVisibility();
+      this._updateDockEngagedState();
     }
 
     async setModuleEnabled(id, enabled) {
@@ -1776,6 +2151,13 @@
 
     _bindGlobalShortcuts() {
       window.addEventListener("keydown", (e) => {
+        // Global Quick Command Palette: Alt + K (works even when dock is collapsed!)
+        if (e.altKey && !e.ctrlKey && !e.metaKey && String(e.key || "").toLowerCase() === "k") {
+          e.preventDefault();
+          if (this.cmdEl && this.cmdEl.classList.contains("open")) this.closeCommandPalette();
+          else this.openCommandPalette();
+          return;
+        }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) {
