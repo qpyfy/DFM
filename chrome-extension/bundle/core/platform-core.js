@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.2.0";
+  const CORE_VERSION = "1.2.1";
   const MAX_PINNED_SLOTS = 4;
   const DEFAULT_CORE_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const DEFAULT_WIKI_PAGE_URL = "https://github.com/qpyfy/DFM/wiki";
@@ -468,11 +468,44 @@
       }
     }
 
+    _findNativeErp2DButton() {
+      // Match JLC ERP smt-dfm-view.js native 2D switcher button (className: "mode-2d", title: "2D ( 2 )")
+      const root = document.getElementById("dfm-platform-root");
+      const selectors = [
+        '[class*="mode-2d"]',
+        '[title="2D ( 2 )"]',
+        '[title^="2D ("]',
+        '#btn-mode-2d'
+      ];
+      for (const sel of selectors) {
+        const els = document.querySelectorAll(sel);
+        for (const el of els) {
+          if (root && root.contains(el)) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return el;
+        }
+      }
+      return null;
+    }
+
     async ensure2DMode() {
       if (this.is2DHint !== false) {
         const existing = await this.get2DCameraBBox();
         if (existing) return { switched: false, bbox: existing };
       }
+
+      // 1. First try clicking ERP's native 2D button so ERP's React UI state (2D/3D tabs) stays 100% in sync!
+      const native2DBtn = this._findNativeErp2DButton();
+      if (native2DBtn) {
+        try {
+          native2DBtn.click();
+          await new Promise((r) => setTimeout(r, 180));
+          const syncedBb = await this.get2DCameraBBox();
+          if (syncedBb) return { switched: true, bbox: syncedBb };
+        } catch {}
+      }
+
+      // 2. Fallback: switch directly via engine RPC if native button wasn't found
       const camId = await this.resolveCameraId();
       await this.rpc("/engine/camera/set2DType", [camId, this.isTopView], 1000).catch(() => {});
       await this.rpc("/engine/camera/adapt", camId, 1000).catch(() => {});
@@ -690,7 +723,7 @@
         </div>
         <div class="dfmp-pop-body" id="dfmp-pop-body"></div>
         <div class="dfmp-pop-foot">
-          <button class="dfmp-pop-link" id="dfmp-pop-theme">切换深/浅玻璃</button>
+          <button class="dfmp-pop-link" id="dfmp-pop-theme">${this._glassTheme === "dark" ? "☀️ 切换浅色玻璃" : "🌙 切换深色玻璃"}</button>
           <button class="dfmp-pop-link" id="dfmp-pop-market">插件市场 ↗</button>
         </div>
       `;
@@ -726,7 +759,7 @@
       cmdBackdrop.innerHTML = `
         <div class="dfmp-cmd-box">
           <div class="dfmp-cmd-input-wrap">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--dfmp-ink-2);flex:0 0 auto;">
               <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <input type="text" class="dfmp-cmd-input" id="dfmp-cmd-input" placeholder="输入功能名称或命令（如 测距 / 市场 / 主题）..." />
@@ -854,7 +887,7 @@
               </div>
               <div class="dfmp-section-title">
                 <span>已自主安装的功能插件（独立更新，不随主插件强制覆盖）</span>
-                <span style="font-weight:400;color:#64748b;" id="dfmp-mgr-engine-state">等待 3D 引擎...</span>
+                <span style="font-weight:400;color:var(--dfmp-ink-2);" id="dfmp-mgr-engine-state">等待 3D 引擎...</span>
               </div>
               <div class="dfmp-module-list" id="dfmp-installed-list"></div>
             </div>
@@ -869,7 +902,7 @@
               <div>
                 <div class="dfmp-section-title">
                   <span>GitHub Wiki 插件市场源（功能插件目录）</span>
-                  <span style="font-weight:400;color:#64748b;">功能按需下载、单独升级</span>
+                  <span style="font-weight:400;color:var(--dfmp-ink-2);">功能按需下载、单独升级</span>
                 </div>
                 <div class="dfmp-update-box">
                   <div class="dfmp-input-row">
@@ -883,7 +916,7 @@
               <div>
                 <div class="dfmp-section-title">
                   <span>主插件核心更新源（与功能插件完全分离）</span>
-                  <span style="font-weight:400;color:#64748b;">当前 Core v${CORE_VERSION}</span>
+                  <span style="font-weight:400;color:var(--dfmp-ink-2);">当前 Core v${CORE_VERSION}</span>
                 </div>
                 <div class="dfmp-update-box">
                   <div class="dfmp-input-row">
@@ -1061,6 +1094,10 @@
       this._glassTheme = this._glassTheme === "dark" ? "light" : "dark";
       storageSet("glass_theme", this._glassTheme);
       if (this.rootEl) this.rootEl.classList.toggle("theme-dark", this._glassTheme === "dark");
+      const themeBtn = this.popoverEl ? this.popoverEl.querySelector("#dfmp-pop-theme") : null;
+      if (themeBtn) themeBtn.textContent = this._glassTheme === "dark" ? "☀️ 切换浅色玻璃" : "🌙 切换深色玻璃";
+      if (this.cmdEl && this.cmdEl.classList.contains("open")) this._renderCmdPalette?.();
+      this.bus.emit("theme:changed", { theme: this._glassTheme });
       this.toast(this._glassTheme === "dark" ? "已切换为深色磨砂风格" : "已切换为浅色磨砂风格");
     }
 
@@ -1173,13 +1210,13 @@
         if (selectedIdx >= currentItems.length) selectedIdx = 0;
         list.innerHTML = "";
         if (currentItems.length === 0) {
-          list.innerHTML = `<div style="padding:16px;text-align:center;color:#94a3b8;font-size:12px;">未找到匹配的命令</div>`;
+          list.innerHTML = `<div style="padding:16px;text-align:center;color:var(--dfmp-ink-2);font-size:12px;">未找到匹配的命令</div>`;
           return;
         }
         currentItems.forEach((it, idx) => {
           const row = document.createElement("div");
           row.className = "dfmp-cmd-row" + (idx === selectedIdx ? " selected" : "");
-          row.innerHTML = `<span>${this._esc(it.label)}</span><span style="font-size:11px;color:#94a3b8;">${this._esc(it.sub)}</span>`;
+          row.innerHTML = `<span>${this._esc(it.label)}</span><span style="font-size:11px;color:var(--dfmp-ink-2);">${this._esc(it.sub)}</span>`;
           row.addEventListener("mouseenter", () => { selectedIdx = idx; render(); });
           row.addEventListener("click", () => { this.closeCommandPalette(); it.run(); });
           list.appendChild(row);
@@ -1676,7 +1713,7 @@
       engState.textContent = this.bridge.engineReady
         ? `● 引擎已连接 (${this.bridge.cameraId || "default"})`
         : "○ 等待 3D 画布初始化";
-      engState.style.color = this.bridge.engineReady ? "#059669" : "#d97706";
+      engState.style.color = this.bridge.engineReady ? "var(--dfmp-ok)" : "var(--dfmp-warn)";
 
       this.modalEl.querySelector("#dfmp-inp-registry-url").value = this.getConfiguredRegistryUrl();
       this.modalEl.querySelector("#dfmp-inp-core-url").value = this.getConfiguredCoreBaseUrl();
@@ -1825,7 +1862,7 @@
             `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
         } else {
           actionBtns =
-            `<button class="dfmp-btn" disabled style="height:28px;color:#059669;border-color:#bbf7d0;background:#f0fdf4;">✓ 已安装</button>` +
+            `<button class="dfmp-btn installed" disabled style="height:28px;">✓ 已安装</button>` +
             `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
         }
 
@@ -2078,6 +2115,9 @@
           setButtonActive: (active) => {
             btn.classList.toggle("active", Boolean(active));
             this._updateDockEngagedState();
+            if (this.popoverEl && this.popoverEl.classList.contains("open")) {
+              this._renderPopoverTools();
+            }
           },
           setButtonBadge: (val) => {
             const has = val !== null && val !== undefined && val !== "" && val !== 0;

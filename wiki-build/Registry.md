@@ -7,7 +7,7 @@
 
 | ID | 名称 | 版本 | 分类 | 更新日期 | 脚本地址 |
 |---|---|---|---|---|---|
-| `measure` | [2D 多次测量标尺](Plugin-measure) | `1.0.1` | 测量工具 | 2026-12-23 | [源码](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
+| `measure` | [2D 多次测量标尺](Plugin-measure) | `1.0.2` | 测量工具 | 2026-12-23 | [源码](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
 
 ## 机读清单 (JSON)
 
@@ -24,7 +24,7 @@
       "id": "measure",
       "name": "2D 多次测量标尺",
       "shortName": "测距",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "category": "测量工具",
       "tags": [
         "2D",
@@ -39,7 +39,7 @@
       "minCoreVersion": "1.1.0",
       "defaultInstalled": false,
       "description": "在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。",
-      "changelog": "v1.0.1：修复 3D 默认视图下点测距无响应问题，优化 3D 自动切 2D 与多色标注渲染。",
+      "changelog": "v1.0.2：底部测距条与已保留测量列表全面同步浅色/深色毛玻璃主题配色，优化文字对比度；自动切 2D 时同步 ERP 原生 2D 按钮状态。",
       "entryUrl": "https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js",
       "mirrorUrls": [
         "https://cdn.jsdelivr.net/gh/qpyfy/DFM@main/src/modules/measure/index.js",

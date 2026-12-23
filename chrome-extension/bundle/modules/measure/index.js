@@ -1,5 +1,5 @@
 /**
- * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.0.0)
+ * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.0.2)
  * - Supports unlimited simultaneous measurements on 2D / Gerber PCB view
  * - Assigns a distinct high-contrast color to each measurement automatically
  * - Smart horizontal / vertical auto-snap, Shift 0°/45°/90° lock, Alt free angle
@@ -121,7 +121,7 @@
     id: "measure",
     name: "2D 多次测量标尺",
     shortName: "测距",
-    version: "1.0.1",
+    version: "1.0.2",
     shortcut: "R",
     defaultEnabled: true,
     description: "支持连续多次 2D 测量并同时保留不同颜色标注、正交自动吸附、mm/mil 切换、画布标尺与一键复制。",
@@ -276,7 +276,7 @@
             <div class="dfmp-ml-left">
               <span class="dfmp-ml-idx" style="background:${pal.badgeBg};">#${m.seq}</span>
               <div class="dfmp-ml-info">
-                <div class="dfmp-ml-dist">${esc(d.distStr)} ${esc(d.unit)} <span style="font-size:10.5px;color:#cbd5e1;font-weight:500;">${esc(snapTxt)}</span></div>
+                <div class="dfmp-ml-dist">${esc(d.distStr)} ${esc(d.unit)} <span style="font-size:10.5px;color:var(--dfmp-ink-2);font-weight:500;">${esc(snapTxt)}</span></div>
                 <div class="dfmp-ml-sub">ΔX ${esc(d.dxStr)} · ΔY ${esc(d.dyStr)}</div>
               </div>
             </div>
@@ -327,7 +327,7 @@
         if (isIn3DView) {
           snapBadgeEl.className = "dfmp-m-snap";
           snapBadgeEl.textContent = "";
-          readoutEl.innerHTML = `<span style="color:#fbbf24;">当前为 3D 视图</span> · 请切回 2D / Gerber 视图测量`;
+          readoutEl.innerHTML = `<span style="color:var(--dfmp-warn);font-weight:600;">当前为 3D 视图</span> · 请切回 2D / Gerber 视图测量`;
           return;
         }
 
@@ -366,7 +366,7 @@
           const d = formatCoordData(cursor, null, coordUnit);
           const cntNote = measurements.length > 0 ? `已留 ${measurements.length} 条 · ` : "";
           readoutEl.innerHTML =
-            `<span style="color:#93c5fd;">${cntNote}点击定 #${nextSeq} 起点</span> · ` +
+            `<span style="color:var(--dfmp-accent);font-weight:600;">${cntNote}点击定 #${nextSeq} 起点</span> · ` +
             `X <span class="dfmp-m-val">${esc(d.xStr)}</span> Y <span class="dfmp-m-val">${esc(d.yStr)}</span> ${esc(d.unit)}`;
         } else {
           readoutEl.textContent = `移动鼠标到 2D 板面，点击定 #${nextSeq} 起点`;

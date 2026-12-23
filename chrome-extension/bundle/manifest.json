@@ -1,13 +1,13 @@
 {
-  "platformVersion": "1.2.0",
+  "platformVersion": "1.2.1",
   "updatedAt": "2026-12-23",
-  "changelog": "UI 低存在感重塑 v1.2.0：改为右侧浅色半透明毛玻璃微图标条（静默自动降噪、点击折叠为 34px 隐形胶囊、拖到边缘自动磁吸、支持 4 个常用图标置顶 + ⋯ 更多抽屉 + Alt+K 快捷命令面板 + 统一右侧互斥面板槽）。",
+  "changelog": "UI 同步修复 v1.2.1：1) 切换深色/浅色磨砂主题时，测距底部条、已保留测量浮卡、插件市场弹窗、Alt+K 命令面板、更新提醒卡片与顶部 Toast 全部 100% 同步联动；2) 3D 模式启动测距时优先点击 ERP 原生 2D 按钮，同步 ERP 自带 2D/3D 工具栏高亮状态。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "1.2.0",
+    "version": "1.2.1",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },
