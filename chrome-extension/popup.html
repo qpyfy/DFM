@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>SMT DFM 增强插件平台</title>
+  <title>SMT DFM 插件市场</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,7 +14,7 @@
     }
     .head {
       padding: 12px 14px;
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #f8fafc;
       display: flex;
       align-items: center;
@@ -24,7 +24,7 @@
     .badge {
       padding: 2px 7px;
       border-radius: 99px;
-      background: rgba(37, 99, 235, 0.35);
+      background: rgba(37, 99, 235, 0.38);
       border: 1px solid rgba(96, 165, 250, 0.6);
       font-size: 11px;
       color: #bfdbfe;
@@ -40,33 +40,21 @@
       flex-direction: column;
       gap: 7px;
     }
-    .update-alert {
-      display: none;
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 9px;
-      padding: 10px 11px;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .update-alert.show { display: flex; }
-    .update-alert-title { font-weight: 700; color: #c2410c; font-size: 12.5px; }
-    .update-alert-log { font-size: 11.5px; color: #7c2d12; line-height: 1.45; }
-    .label { font-size: 12px; font-weight: 700; color: #334155; }
+    .label { font-size: 12px; font-weight: 700; color: #334155; display: flex; justify-content: space-between; align-items: center; }
     .hint { font-size: 11px; color: #64748b; line-height: 1.45; }
-    input[type="text"] {
-      width: 100%;
-      height: 30px;
-      padding: 0 9px;
-      border: 1px solid #cbd5e1;
-      border-radius: 6px;
-      font-size: 11.5px;
-      font-family: Consolas, monospace;
-      outline: none;
+    .plugin-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
     }
-    input[type="text"]:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
+    .plugin-ver { font-family: Consolas, monospace; font-size: 11px; color: #64748b; margin-left: 4px; }
     .row { display: flex; gap: 6px; }
-    button {
+    a.btn, button {
       flex: 1;
       height: 30px;
       border-radius: 6px;
@@ -76,57 +64,43 @@
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
     }
-    button:hover { background: #f1f5f9; }
-    button.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
-    button.primary:hover { background: #1d4ed8; }
-    button.warn { background: #ea580c; border-color: #ea580c; color: #ffffff; }
-    button.warn:hover { background: #c2410c; }
+    a.btn:hover, button:hover { background: #f1f5f9; }
+    a.btn.primary, button.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    a.btn.primary:hover, button.primary:hover { background: #1d4ed8; }
     .status { font-size: 11.5px; color: #475569; min-height: 16px; }
     .status.ok { color: #059669; }
     .status.err { color: #dc2626; }
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 8px;
-      border-radius: 6px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      font-size: 11.5px;
-      font-weight: 600;
-    }
   </style>
 </head>
 <body>
   <div class="head">
-    <h1>SMT DFM 增强插件平台</h1>
-    <span class="badge" id="ver-badge">v1.0.0</span>
+    <h1>SMT DFM 插件市场</h1>
+    <span class="badge" id="ver-badge">Core v1.1.0</span>
   </div>
   <div class="body">
-    <div class="update-alert" id="update-alert">
-      <div class="update-alert-title" id="ua-title">✨ 发现新版本</div>
-      <div class="update-alert-log" id="ua-log"></div>
-      <div class="row">
-        <button class="warn" id="btn-apply-now">立即更新</button>
-        <button id="btn-skip-now">暂不更新</button>
+    <div class="card">
+      <div class="label">
+        <span>已自主安装的功能</span>
+        <span class="hint" id="inst-count">0 个</span>
+      </div>
+      <div id="inst-list" style="display:flex;flex-direction:column;gap:5px;">
+        <div class="hint">尚未安装功能，请在 ERP 3D 页点击「插件市场」挑选安装。</div>
       </div>
     </div>
 
     <div class="card">
-      <div class="label">生效范围</div>
-      <div class="hint">自动挂载在嘉立创内网 ERP 3D 预览页：<br /><code>nw.jlcerp.com/engineering/smt/smtWeldDFMClient.html</code></div>
-      <div class="pill">📏 已内置：2D 多次彩色测量标尺 (快捷键 R)</div>
-    </div>
-
-    <div class="card">
-      <div class="label">GitHub 模块热更新源</div>
-      <input type="text" id="inp-url" placeholder="https://raw.githubusercontent.com/qpyfy/DFM/main/src" />
+      <div class="label">GitHub Wiki 插件市场</div>
+      <div class="hint">功能插件与主插件完全分离，按需安装并独立升级。</div>
       <div class="row">
-        <button class="primary" id="btn-probe">检测更新</button>
-        <button id="btn-clear">清除缓存</button>
+        <a class="btn primary" href="https://github.com/qpyfy/DFM/wiki" target="_blank">打开 Wiki 市场 ↗</a>
+        <button id="btn-clear">清空缓存</button>
       </div>
-      <div class="status" id="status-msg">默认源：GitHub (qpyfy/DFM)，支持自动检测并提醒更新</div>
+      <div class="status" id="status-msg">就绪</div>
     </div>
   </div>
   <script src="popup.js"></script>

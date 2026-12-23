@@ -1,26 +1,22 @@
 {
-  "platformVersion": "1.0.1",
+  "platformVersion": "1.1.0",
   "updatedAt": "2026-12-23",
-  "changelog": "重要修复：解决 3D 默认视图下点「测距」因 getBBox 无超时导致的卡死问题；支持 ERP iframe 嵌套页与任意 DFM 路由自动注入。",
+  "changelog": "架构升级 v1.1.0：新增独立「GitHub Wiki 插件市场」，主插件与功能插件彻底解耦，用户可按需自由安装/卸载/单独升级各功能，互不影响。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
+  "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "1.0.1",
+    "version": "1.1.0",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },
-  "modules": [
-    {
-      "id": "measure",
-      "name": "2D 多次测量标尺",
-      "shortName": "测距",
-      "version": "1.0.1",
-      "entry": "modules/measure/index.js",
-      "defaultEnabled": true,
-      "shortcut": "R",
-      "description": "在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 切换、画布标尺与一键复制。",
-      "changelog": "修复 3D 模式启动测距卡顿问题，提升 3D 自动切 2D 与多相机 ID 兼容响应速度。"
-    }
-  ]
+  "marketplace": {
+    "wikiPageUrl": "https://github.com/qpyfy/DFM/wiki",
+    "registrySources": [
+      "https://raw.githubusercontent.com/wiki/qpyfy/DFM/Registry.md",
+      "https://raw.githubusercontent.com/qpyfy/DFM/main/src/marketplace/registry.json",
+      "https://cdn.jsdelivr.net/gh/qpyfy/DFM@main/src/marketplace/registry.json"
+    ]
+  }
 }

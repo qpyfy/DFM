@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SMT DFM ERP 增强插件平台",
-  "version": "1.0.1",
-  "description": "嘉立创内网 ERP 3D/2D 视图模块化增强插件平台（支持热更新，首批内置 2D 多次彩色测量标尺）。",
+  "version": "1.1.0",
+  "description": "嘉立创内网 ERP 增强插件平台：主程序与功能解耦，内置 GitHub Wiki 插件市场，自由按需安装与单独升级功能。",
   "permissions": [
     "storage"
   ],
@@ -50,8 +50,8 @@
       "all_frames": true,
       "js": [
         "content-main.js",
-        "bundle/core/platform-core.js",
-        "bundle/modules/measure/index.js"
+        "bundle/marketplace/offline-bank.js",
+        "bundle/core/platform-core.js"
       ],
       "run_at": "document_start",
       "world": "MAIN"

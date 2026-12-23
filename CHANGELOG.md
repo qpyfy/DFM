@@ -1,5 +1,14 @@
 # 更新日志 (Changelog)
 
+## v1.1.0 (2026-12-23)
+
+### 架构升级：GitHub Wiki 插件市场 + 主程序与功能彻底解耦
+- **新增「🛒 插件市场」**：默认读取部署在 GitHub Wiki（`https://github.com/qpyfy/DFM/wiki`）上的 `Registry.md` 清单（自动降级主仓库 `src/marketplace/registry.json` 与 jsDelivr 镜像），支持关键词搜索、按分类筛选、一键安装 / 卸载 / 启用 / 停用。
+- **主插件与功能插件完全独立更新**：
+  - 主插件平台只管外壳（悬浮条、引擎桥接、插件市场），不再强制捆绑安装或覆盖具体功能。
+  - 每个功能插件（如 `measure` 2D 多次彩色测量）拥有独立版本号与更新日志；单个功能升级时，仅提醒已安装该功能的用户单独升级，未安装用户可在插件市场自由选择。
+- **新增 Wiki 市场一键发布脚本**：[publish_wiki.py](publish_wiki.py) 自动生成 `Home.md`、`Registry.md`、`Plugin-<id>.md` 与 `_Sidebar.md`，支持 `python publish_wiki.py --push` 一键同步到 GitHub Wiki。
+
 ## v1.0.1 (2026-12-23)
 
 ### 重要修复

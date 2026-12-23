@@ -318,6 +318,255 @@
   display: flex;
 }
 
+/* ===== Plugin Marketplace Modal & Cards ===== */
+.dfmp-modal.dfmp-market-modal {
+  width: 680px;
+  max-width: 94vw;
+  max-height: 86vh;
+}
+
+.dfmp-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  background: var(--dfmp-surface-2);
+  border-bottom: 1px solid var(--dfmp-border-light);
+}
+
+.dfmp-tab-btn {
+  position: relative;
+  height: 38px;
+  padding: 0 12px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dfmp-tab-btn:hover {
+  color: #0f172a;
+}
+
+.dfmp-tab-btn.active {
+  color: var(--dfmp-accent);
+  border-bottom-color: var(--dfmp-accent);
+}
+
+.dfmp-tab-count {
+  padding: 0 6px;
+  height: 17px;
+  line-height: 17px;
+  border-radius: 99px;
+  background: #e2e8f0;
+  color: #334155;
+  font-size: 10.5px;
+  font-family: var(--dfmp-mono);
+  font-weight: 700;
+}
+
+.dfmp-tab-btn.active .dfmp-tab-count {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.dfmp-tab-count.warn {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.dfmp-tab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dfmp-tab-pane.active {
+  display: flex;
+}
+
+.dfmp-market-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dfmp-cat-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.dfmp-cat-pill {
+  height: 25px;
+  padding: 0 9px;
+  border-radius: 99px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.dfmp-cat-pill:hover {
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.dfmp-cat-pill.active {
+  background: var(--dfmp-accent);
+  border-color: var(--dfmp-accent);
+  color: #ffffff;
+}
+
+.dfmp-market-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--dfmp-border-light);
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dfmp-market-card:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+}
+
+.dfmp-mc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dfmp-mc-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dfmp-mc-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dfmp-mc-cat {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.dfmp-mc-desc {
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.5;
+}
+
+.dfmp-mc-changelog {
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 11.5px;
+}
+
+.dfmp-mc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed #e2e8f0;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.dfmp-mc-tags {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.dfmp-mc-tag {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 10.5px;
+}
+
+.dfmp-mc-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.dfmp-btn.warn {
+  background: #ea580c;
+  border-color: #ea580c;
+  color: #ffffff;
+}
+
+.dfmp-btn.warn:hover {
+  background: #c2410c;
+}
+
+.dfmp-btn.danger-outline {
+  color: #dc2626;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.dfmp-btn.danger-outline:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.dfmp-wiki-link {
+  color: #2563eb;
+  text-decoration: none;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.dfmp-wiki-link:hover {
+  text-decoration: underline;
+}
+
+.dfmp-empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  color: #64748b;
+  font-size: 12.5px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+}
+
 .dfmp-kbd {
   font-size: 10px;
   font-family: var(--dfmp-mono);

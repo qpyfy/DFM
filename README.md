@@ -22,9 +22,10 @@
 
 | 安装方式 | 适合人群 | 优点 | 入口 |
 |---|---|---|---|
-| **方式 A：油猴脚本（独立开箱版）** ⭐ 推荐 | 绝大多数同事 | 点一下链接直接安装、内置完整功能离线可用、自动检测 GitHub 更新 | [点此一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js) |
-| **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、希望随更随用 | 仅 9 KB，核心与模块全量自动缓存与热更新 | [点此一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js) |
-| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压即用、自带浏览器右上角扩展弹窗与 `NEW` 更新角标 | [下载 v1.0.1 扩展包 (.zip)](https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v1.0.1.zip) |
+| **方式 A：油猴脚本（独立开箱版）** ⭐ 推荐 | 绝大多数同事 | 点一下链接直接安装、内置插件市场离线兜底、自动检测更新 | [点此一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js) |
+| **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、希望随更随用 | 仅 6 KB，主程序与市场插件全量自动缓存与热更新 | [点此一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js) |
+| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压即用、自带浏览器右上角已装功能管理弹窗 | [下载 v1.1.0 扩展包 (.zip)](https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v1.1.0.zip) |
+| **📖 在线插件市场目录（GitHub Wiki）** | 浏览全部可选功能 | 查看全部功能介绍、版本号、更新日志与独立文档 | [进入 GitHub Wiki 插件市场](https://github.com/qpyfy/DFM/wiki) |
 
 ---
 
@@ -99,14 +100,15 @@
 
 ---
 
-## 五、自动更新提醒机制
+## 五、GitHub Wiki 插件市场与独立更新机制
 
-- **默认更新源**：`https://raw.githubusercontent.com/qpyfy/DFM/main/src`（若访问波动自动降级 `cdn.jsdelivr.net` / `fastly.jsdelivr.net` 镜像）。
-- **用户自主控制**：每次打开 ERP 3D 页面，插件会在后台轻量化比对远端 `manifest.json` 版本号；**不会静默强制更新**。发现新版本时：
-  1. 工具条 **「插件」** 按钮亮起橙色呼吸点（Chrome / Edge 扩展图标同步显示 **`NEW`**）。
-  2. 右下角弹出 **「发现插件新版本」** 卡片，展示版本差异与更新日志。
-  3. 你可以自主点击 **「立即更新」**（几秒内热同步生效）、**「稍后再说」** 或 **「忽略此版本」**。
-- **自定义内网源**：点击悬浮条 **「插件」** 按钮，可随时修改更新源地址（也可用内置 `python server.py` 搭建局域网更新源）或一键恢复默认 GitHub 源。
+本平台将 **主插件（平台外壳）** 与 **功能插件（具体工具）** 彻底解耦：
+
+- **自由选择功能**：安装主插件后，点击 ERP 页面左上角 **「插件市场」** 即可浏览部署在 [GitHub Wiki](https://github.com/qpyfy/DFM/wiki) 上的全部功能插件，支持按分类筛选与关键词搜索，**想用哪个就点「+ 安装」哪个（1 秒即生效，不用刷新页面）**，不需要的随时点「卸载」。
+- **功能独立更新，不与主插件捆绑**：
+  - 每次打开 ERP 3D 页面，后台分别轻量化检测 **你已安装的功能插件**（读 Wiki `Registry.md`）和 **主插件核心**（读 `src/manifest.json`）。
+  - 某个功能单独发版时，仅提醒已安装该功能的用户 **「单独更新功能」**，不会动主插件也不会强装其他功能；主插件升级时也不会覆盖或重置你已经选好的功能列表。
+- **多镜像容错**：默认优先读取 GitHub Wiki (`https://raw.githubusercontent.com/wiki/qpyfy/DFM/Registry.md`)，若访问波动自动降级主仓库 `src/marketplace/registry.json` 与 `jsDelivr` 镜像。
 
 ---
 
@@ -144,18 +146,20 @@ dfm-plugin-platform/
 └── server.py                           # 可选局域网热更新与一键分发服务器
 ```
 
-### 发布新版本（推送更新提醒给全部用户）
-1. 修改现有模块或在 `src/modules/<模块id>/index.js` 新增模块并调用 `window.DFMPlatform.registerModule(...)`。
-2. 在 `src/manifest.json` 递增 `platformVersion` / 模块 `version` 并填写 `changelog`。
-3. 运行构建脚本自动同步所有产物并校验语法：
+### 发布或单独更新某个功能插件（无需更新主插件！）
+1. 修改现有模块 `src/modules/<id>/index.js`，或新建一个独立模块并调用 `window.DFMPlatform.registerModule(...)`。
+2. **仅修改** `src/marketplace/registry.json` 中对应插件的 `version`、`changelog`（或新增一条插件记录），**不需要动主插件 `src/manifest.json` 的版本号**！
+3. 推送模块源码到主仓库并同步刷新 GitHub Wiki 插件市场：
    ```powershell
-   python build.py
+   python publish_wiki.py --push
+   git add src/modules src/marketplace/registry.json wiki-build
+   git commit -m "feat(plugin): release <plugin-id> v1.x.x"
+   git push origin main
    ```
-4. 提交并推送到 GitHub（建议同时打版本 Tag）：
-   ```powershell
-   git add -A
-   git commit -m "release: v1.x.x"
-   git tag -a v1.x.x -m "v1.x.x 更新说明"
-   git push origin main --tags
-   ```
-5. 所有已安装用户下次打开 ERP 3D 页面时，会自动收到新版本更新提醒卡片并可一键热更新。
+4. 已安装该功能的用户下次打开 ERP 页面即会收到该功能的独立升级提醒；未安装用户打开「插件市场」即可看到并按需安装！
+
+> 提示：首次使用 `python publish_wiki.py --push` 前，需在 GitHub 仓库网页端打开 https://github.com/qpyfy/DFM/wiki 点一次 **「Create the first page」→「Save page」** 激活 Wiki Git 仓库，之后即可永久一键自动推送。
+
+### 仅升级主插件平台核心时
+1. 修改 `src/core/` 并递增 `src/manifest.json` 中的 `platformVersion` / `core.version`。
+2. 运行 `python build.py` 重新打包油猴脚本与 Chrome 扩展，再提交并 `git push origin main --tags`。

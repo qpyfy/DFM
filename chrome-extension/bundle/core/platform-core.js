@@ -1,29 +1,70 @@
 /**
- * SMT DFM ERP Modular Plugin Platform — Core Runtime (v1.0.0)
- * Runs in page MAIN world (via Tampermonkey or Chrome Extension MV3).
- * Non-invasively hooks window._MSG_BUS_ & #smt-engine-canvas on nw.jlcerp.com.
+ * SMT DFM ERP Modular Plugin Platform — Core Runtime (v1.1.0)
+ * Architecture:
+ * - Decoupled Core Platform vs Independent Marketplace Feature Plugins
+ * - Plugin Marketplace hosted on GitHub Wiki (https://github.com/qpyfy/DFM/wiki)
+ *   with automatic fallback to repo registry.json & jsDelivr mirror
+ * - Users freely install / uninstall / enable / disable / independently update each plugin
+ * - Core updates NEVER overwrite or force-install feature plugins; plugin updates NEVER touch core
  */
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.0.1";
-  const DEFAULT_GITHUB_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
+  const CORE_VERSION = "1.1.0";
+  const DEFAULT_CORE_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
+  const DEFAULT_WIKI_PAGE_URL = "https://github.com/qpyfy/DFM/wiki";
+  const DEFAULT_REGISTRY_SOURCES = [
+    "https://raw.githubusercontent.com/wiki/qpyfy/DFM/Registry.md",
+    "https://raw.githubusercontent.com/qpyfy/DFM/main/src/marketplace/registry.json",
+    "https://cdn.jsdelivr.net/gh/qpyfy/DFM@main/src/marketplace/registry.json",
+    "https://fastly.jsdelivr.net/gh/qpyfy/DFM@main/src/marketplace/registry.json"
+  ];
   const STORAGE_PREFIX = "dfmp_v1_";
   const MM_TO_MIL = 1 / 0.0254;
+
+  if (global.DFMPlatform && global.DFMPlatform.__initialized) {
+    if (typeof global.DFMPlatform.__onReentry === "function") {
+      global.DFMPlatform.__onReentry();
+    }
+    return;
+  }
 
   function normalizeUpdateBaseUrl(raw) {
     let s = String(raw || "").trim().replace(/\/+$/, "");
     if (!s) return "";
-    // Auto-convert GitHub repo URL (e.g. https://github.com/qpyfy/DFM.git) -> raw src URL
     const ghMatch = s.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/tree\/([^/]+)(?:\/(.*))?)?$/i);
     if (ghMatch) {
-      const owner = ghMatch[1];
-      const repo = ghMatch[2];
-      const branch = ghMatch[3] || "main";
       const sub = (ghMatch[4] || "src").replace(/^\/+|\/+$/g, "");
-      return `https://raw.githubusercontent.com/${owner}/${repo}/${branch}/${sub}`;
+      return `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3] || "main"}/${sub}`;
     }
     return s;
+  }
+
+  function normalizeRegistryUrl(raw) {
+    let s = String(raw || "").trim().replace(/\/+$/, "");
+    if (!s) return "";
+    // Convert https://github.com/owner/repo/wiki(/Page) -> raw wiki Registry.md
+    const wikiMatch = s.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/wiki(?:\/([^/?#]+))?$/i);
+    if (wikiMatch) {
+      const page = wikiMatch[3] || "Registry";
+      return `https://raw.githubusercontent.com/wiki/${wikiMatch[1]}/${wikiMatch[2]}/${page.endsWith(".md") ? page : page + ".md"}`;
+    }
+    return s;
+  }
+
+  function parseRegistryPayload(text) {
+    const raw = String(text || "").trim();
+    if (!raw) throw new Error("市场清单为空");
+    // Support Wiki Markdown with embedded <!-- DFMP_REGISTRY_START --> ... <!-- DFMP_REGISTRY_END -->
+    const markerMatch = raw.match(/<!--\s*DFMP_REGISTRY_START\s*-->([\s\S]*?)<!--\s*DFMP_REGISTRY_END\s*-->/);
+    if (markerMatch) {
+      let inner = markerMatch[1].trim();
+      const fence = inner.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      if (fence) inner = fence[1].trim();
+      return JSON.parse(inner);
+    }
+    // Support pure JSON file
+    return JSON.parse(raw);
   }
 
   function compareSemver(a, b) {
@@ -39,22 +80,15 @@
     return 0;
   }
 
-  // Prevent double initialization if hot-reloaded or injected twice
-  if (global.DFMPlatform && global.DFMPlatform.__initialized) {
-    if (typeof global.DFMPlatform.__onReentry === "function") {
-      global.DFMPlatform.__onReentry();
-    }
-    return;
-  }
-
   /* =========================================================================
    * 1. Storage & Host Bridge Abstraction (Tampermonkey / Chrome Ext / Local)
    * ========================================================================= */
-  function getHost() {
-    return global.__DFM_PLATFORM_HOST__ || {
+  function createFallbackHost() {
+    return {
       mode: "standalone-page",
-      version: CORE_VERSION,
-      defaultUpdateBaseUrl: "",
+      modeLabel: "本地页模式",
+      defaultCoreBaseUrl: DEFAULT_CORE_UPDATE_BASE,
+      defaultRegistryUrl: DEFAULT_REGISTRY_SOURCES[0],
       storageGet(key, fallback) {
         try {
           const raw = localStorage.getItem(STORAGE_PREFIX + key);
@@ -69,17 +103,41 @@
         } catch {}
       },
       async fetchText(url) {
-        const resp = await fetch(url, { cache: "no-store" });
+        const sep = url.includes("?") ? "&" : "?";
+        const resp = await fetch(`${url}${sep}_ts=${Date.now()}`, { cache: "no-store" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
         return await resp.text();
       },
-      async checkUpdates() {
-        return { ok: false, message: "当前运行模式未配置远程热更新代理" };
+      execPluginCode(code, label) {
+        const fn = new Function("window", `${code}\n//# sourceURL=dfmp://${label}`);
+        fn(global);
+        return true;
       },
-      async clearHotCache() {
+      getInstalledPlugins() {
+        return this.storageGet("installed_plugins_v2", {});
+      },
+      saveInstalledPlugin(rec) {
+        const map = this.getInstalledPlugins();
+        map[rec.id] = rec;
+        this.storageSet("installed_plugins_v2", map);
+      },
+      removeInstalledPlugin(id) {
+        const map = this.getInstalledPlugins();
+        delete map[id];
+        this.storageSet("installed_plugins_v2", map);
+      },
+      async clearCache() {
+        this.storageSet("installed_plugins_v2", {});
         return { ok: true };
       }
     };
+  }
+
+  let _fallbackHost = null;
+  function getHost() {
+    if (global.__DFM_PLATFORM_HOST__) return global.__DFM_PLATFORM_HOST__;
+    if (!_fallbackHost) _fallbackHost = createFallbackHost();
+    return _fallbackHost;
   }
 
   function storageGet(key, fallback) {
@@ -132,19 +190,17 @@
       this.emitter = emitter;
       this.bus = null;
       this.canvasEl = null;
-      this.cameraId = null; // Auto-detected: "default" on ERP, "main" on offline viewer
+      this.cameraId = null;
       this.isTopView = true;
       this.is2DHint = null;
       this.lastCameraScale = 0.15;
-      this.lastCursorMm = null; // { x, y, mouseX, mouseY }
+      this.lastCursorMm = null;
       this.engineReady = false;
-      this._busHooked = false;
       this._busSubscribed = false;
       this._pendingSubs = [];
       this._canvasObserver = null;
       this._pollTimer = 0;
 
-      // Passively captured order payload references for future modules (DFM/Probe/Stencil)
       this.captured = {
         webText: null,
         blobText: null,
@@ -168,7 +224,6 @@
         this._attachBus(global._MSG_BUS_);
         return;
       }
-      // Trap window._MSG_BUS_ assignment at document-start
       let internalBus = global._MSG_BUS_;
       try {
         const desc = Object.getOwnPropertyDescriptor(global, "_MSG_BUS_");
@@ -177,9 +232,7 @@
           Object.defineProperty(global, "_MSG_BUS_", {
             configurable: true,
             enumerable: true,
-            get() {
-              return internalBus;
-            },
+            get() { return internalBus; },
             set(val) {
               internalBus = val;
               if (val && typeof val.rpcCall === "function") {
@@ -190,7 +243,6 @@
         }
       } catch {}
 
-      // Backup polling in case _MSG_BUS_ is set via a non-trapped path
       this._pollTimer = setInterval(() => {
         if (global._MSG_BUS_ && typeof global._MSG_BUS_.rpcCall === "function") {
           this._attachBus(global._MSG_BUS_);
@@ -208,7 +260,6 @@
       if (!bus || this.bus === bus) return;
       this.bus = bus;
 
-      // Wrap rpcCall once to passively track cameraId / 2D-3D / side / web.json
       if (!bus.__dfmpWrapped && typeof bus.rpcCall === "function") {
         const origRpc = bus.rpcCall.bind(bus);
         const self = this;
@@ -274,7 +325,6 @@
           }
         });
 
-        // Flush any module subscriptions queued before bus existed
         for (const item of this._pendingSubs) {
           try { bus.subscribe(item.topic, item.fn); } catch {}
         }
@@ -287,11 +337,8 @@
 
     _watchCanvas() {
       const tryAttach = () => {
-        if (this._findCanvas()) {
-          this._checkReady();
-        }
+        if (this._findCanvas()) this._checkReady();
       };
-
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", tryAttach, { once: true });
       } else {
@@ -323,7 +370,6 @@
         if (changed) this.emitter.emit("engine:canvasChanged", byId);
         return true;
       }
-      // Fallback: largest visible WebGL canvas on page
       const canvases = Array.from(document.querySelectorAll("canvas"));
       let best = null;
       let bestArea = 0;
@@ -361,7 +407,6 @@
 
     async rpc(topic, payload, timeoutMs = 2500) {
       if (!this.bus) throw new Error("3D 引擎消息总线尚未就绪");
-      // Guard against ERP MessageBus rpcService lacking try/catch (throwing hangs Promise forever!)
       let timer = 0;
       const timeoutPromise = new Promise((_, reject) => {
         timer = setTimeout(() => reject(new Error(`RPC timeout (${timeoutMs}ms): ${topic}`)), timeoutMs);
@@ -387,7 +432,6 @@
 
     async resolveCameraId() {
       if (this.cameraId) return this.cameraId;
-      // Probe common camera IDs used by JLC ERP ("default") and offline viewer ("main_cam" / "main")
       const candidates = ["default", "main_cam", "main", "0", "camera"];
       for (const id of candidates) {
         try {
@@ -404,7 +448,6 @@
           }
         }
       }
-      // On JLC ERP, default camera ID is "default" (may currently be in 3D mode where getBBox throws silently)
       this.cameraId = "default";
       return this.cameraId;
     }
@@ -425,12 +468,10 @@
     }
 
     async ensure2DMode() {
-      // If we already know camera is in 3D mode, switch directly to 2D without waiting for getBBox timeout!
       if (this.is2DHint !== false) {
         const existing = await this.get2DCameraBBox();
         if (existing) return { switched: false, bbox: existing };
       }
-
       const camId = await this.resolveCameraId();
       await this.rpc("/engine/camera/set2DType", [camId, this.isTopView], 1000).catch(() => {});
       await this.rpc("/engine/camera/adapt", camId, 1000).catch(() => {});
@@ -438,7 +479,6 @@
       await new Promise((r) => setTimeout(r, 80));
       let bb = await this.get2DCameraBBox();
 
-      // If cameraId was guessed wrong (e.g., offline viewer uses "main_cam"), retry fallback IDs
       if (!bb) {
         for (const altId of ["default", "main_cam", "main"]) {
           if (altId === camId) continue;
@@ -464,7 +504,7 @@
   }
 
   /* =========================================================================
-   * 4. Platform Core Shell & Module Registry
+   * 4. Platform Core Shell & Decoupled GitHub Wiki Plugin Marketplace
    * ========================================================================= */
   class DFMPlatformRuntime {
     constructor() {
@@ -472,7 +512,24 @@
       this.mmToMil = MM_TO_MIL;
       this.bus = new MiniEmitter();
       this.bridge = new ERPBridge(this.bus);
-      this.modules = new Map(); // id -> { def, enabled, instance, btnEl, badgeEl }
+
+      // Runtime mounted modules: id -> { def, enabled, instance, btnEl, badgeEl }
+      this.modules = new Map();
+      // Installed plugin records (independent of core): id -> { id, version, name, shortName, entryUrl, code, enabled, installedAt }
+      this.installedStore = {};
+      // Marketplace catalog fetched from GitHub Wiki Registry.md
+      this.marketRegistry = null;
+      this.marketSourceUsed = "";
+      this.marketLoading = false;
+      this.marketError = "";
+      this.marketSearch = "";
+      this.marketCategory = "全部";
+      this.activeTab = "market";
+
+      // Independent update states (Core vs Individual Installed Plugins!)
+      this.pendingCoreUpdate = null;      // { localVersion, remoteVersion, changelog, updatedAt, resolvedBaseUrl, manifest }
+      this.pendingPluginUpdates = [];     // [{ id, name, from, to, changelog, pluginMeta }]
+
       this.rootEl = null;
       this.dockEl = null;
       this.dockModulesEl = null;
@@ -482,12 +539,9 @@
       this.toastEl = null;
       this.modalEl = null;
       this.toastTimer = 0;
-      this.pendingUpdate = null;
       this._autoCheckScheduled = false;
-      this.__initialized = true;
-
-      this._disabledMap = storageGet("disabled_modules", {});
       this._uiReady = false;
+      this.__initialized = true;
 
       this._initUIWhenDomReady();
       this._bindGlobalShortcuts();
@@ -498,16 +552,16 @@
       const mount = () => {
         if (this._uiReady) return;
         if (!document.body) return;
-        // On non-DFM pages (e.g. main ERP portal outside the 3D iframe), stay invisible until engine appears!
         if (!isDfmUrl && !this.bridge.engineReady && !document.getElementById("smt-engine-canvas") && !global._MSG_BUS_) {
           return;
         }
         this._uiReady = true;
         this._ensureStyles();
         this._createShellDom();
+        this._bootInstalledPlugins();
         this._mountAllRegisteredModules();
         this._updateEngineDot();
-        this._scheduleAutoUpdateCheck();
+        this._scheduleAutoChecks();
       };
       if (document.body) mount();
       else document.addEventListener("DOMContentLoaded", mount, { once: true });
@@ -531,6 +585,40 @@
       }
     }
 
+    async _bootInstalledPlugins() {
+      const host = getHost();
+      try {
+        const stored = typeof host.getInstalledPlugins === "function"
+          ? await Promise.resolve(host.getInstalledPlugins())
+          : storageGet("installed_plugins_v2", {});
+        this.installedStore = (stored && typeof stored === "object") ? { ...stored } : {};
+      } catch {
+        this.installedStore = {};
+      }
+
+      // Execute each user-installed plugin independently
+      for (const rec of Object.values(this.installedStore)) {
+        if (!rec || !rec.id || !rec.code) continue;
+        if (this.modules.has(rec.id)) continue;
+        try {
+          await this._execPluginCode(rec.code, `installed/${rec.id}@${rec.version || "1.0.0"}.js`);
+        } catch (err) {
+          console.error(`[DFMP] 启动已安装插件失败 (${rec.id}):`, err);
+        }
+      }
+      this._syncInstalledAndMarketUI();
+    }
+
+    async _execPluginCode(code, label) {
+      const host = getHost();
+      if (typeof host.execPluginCode === "function") {
+        return await Promise.resolve(host.execPluginCode(code, label));
+      }
+      const fn = new Function("window", `${code}\n//# sourceURL=dfmp://${label}`);
+      fn(global);
+      return true;
+    }
+
     _createShellDom() {
       let root = document.getElementById("dfm-platform-root");
       if (!root) {
@@ -550,16 +638,16 @@
         </div>
         <span class="dfmp-dock-sep"></span>
         <div class="dfmp-dock-modules" id="dfmp-dock-modules"></div>
-        <span class="dfmp-dock-sep"></span>
-        <button class="dfmp-dock-btn" id="dfmp-btn-manager" title="插件平台管理 & 热更新设置">
+        <span class="dfmp-dock-sep" id="dfmp-dock-sep-right"></span>
+        <button class="dfmp-dock-btn" id="dfmp-btn-manager" title="打开 GitHub Wiki 插件市场：自由选择安装/卸载/单独升级功能">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
             <rect x="14" y="3" width="7" height="7" rx="1"></rect>
             <rect x="14" y="14" width="7" height="7" rx="1"></rect>
             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
           </svg>
-          <span>插件</span>
-          <span class="dfmp-update-dot" id="dfmp-update-dot" title="发现新版本可更新"></span>
+          <span>插件市场</span>
+          <span class="dfmp-update-dot" id="dfmp-update-dot" title="发现可更新插件或主程序"></span>
         </button>
       `;
       root.appendChild(dock);
@@ -568,7 +656,6 @@
       this.statusDotEl = dock.querySelector("#dfmp-status-dot");
       this.updateDotEl = dock.querySelector("#dfmp-update-dot");
 
-      // Restore saved dock position
       const savedPos = storageGet("dock_pos", null);
       if (savedPos && Number.isFinite(savedPos.left) && Number.isFinite(savedPos.top)) {
         const maxLeft = Math.max(8, window.innerWidth - 180);
@@ -584,21 +671,21 @@
       root.appendChild(toast);
       this.toastEl = toast;
 
-      // Update Prompt Card (non-blocking bottom-right confirmation dialog)
+      // Bottom-Right Non-Blocking Update Confirmation Card (distinguishes Plugin Updates vs Core Updates!)
       const updateCard = document.createElement("div");
       updateCard.className = "dfmp-update-card";
       updateCard.innerHTML = `
         <div class="dfmp-uc-head">
           <div class="dfmp-uc-title">
-            <span>✨ 发现插件新版本</span>
-            <span class="dfmp-uc-ver" id="dfmp-uc-ver">v1.0.0</span>
+            <span id="dfmp-uc-heading">✨ 发现功能插件新版本</span>
+            <span class="dfmp-uc-ver" id="dfmp-uc-ver"></span>
           </div>
           <button class="dfmp-close-btn" id="dfmp-uc-close" title="稍后再说">✕</button>
         </div>
         <div class="dfmp-uc-changelog" id="dfmp-uc-changelog"></div>
         <div class="dfmp-uc-actions">
-          <button class="dfmp-uc-link-btn" id="dfmp-uc-ignore" title="此版本不再主动弹窗提醒">忽略此版本</button>
-          <button class="dfmp-btn" id="dfmp-uc-later" style="height:28px;font-size:12px;">稍后再说</button>
+          <button class="dfmp-uc-link-btn" id="dfmp-uc-ignore" title="此版本不再主动弹窗提醒">忽略此次</button>
+          <button class="dfmp-btn" id="dfmp-uc-open-market" style="height:28px;font-size:12px;">查看详情</button>
           <button class="dfmp-btn primary" id="dfmp-uc-apply" style="height:28px;font-size:12px;">立即更新</button>
         </div>
       `;
@@ -608,66 +695,119 @@
       updateCard.querySelector("#dfmp-uc-close").addEventListener("click", () => {
         updateCard.classList.remove("open");
       });
-      updateCard.querySelector("#dfmp-uc-later").addEventListener("click", () => {
+      updateCard.querySelector("#dfmp-uc-open-market").addEventListener("click", () => {
         updateCard.classList.remove("open");
-        this.toast("可随时点击工具条「插件」按钮进行更新");
+        this.openManager(this.pendingPluginUpdates.length > 0 ? "installed" : "settings");
       });
       updateCard.querySelector("#dfmp-uc-ignore").addEventListener("click", () => {
-        if (this.pendingUpdate && this.pendingUpdate.remoteVersion) {
-          storageSet("ignored_update_version", this.pendingUpdate.remoteVersion);
-        }
+        const sig = this._getUpdateSignature();
+        if (sig) storageSet("ignored_update_sig", sig);
         updateCard.classList.remove("open");
-        this.toast("已忽略此版本提醒（新版本发布后将重新提醒）");
+        this.toast("已忽略本次提醒（有更新的版本发布时会再次提醒）");
       });
       updateCard.querySelector("#dfmp-uc-apply").addEventListener("click", async () => {
-        await this.applyPendingUpdate();
+        await this._applyPromptUpdates();
       });
 
-      // Plugin Manager Modal
+      // Plugin Marketplace & Manager Modal (3 Tabs: 插件市场 / 已安装 / 设置与更新源)
       const backdrop = document.createElement("div");
       backdrop.className = "dfmp-modal-backdrop";
       backdrop.innerHTML = `
-        <div class="dfmp-modal" role="dialog" aria-label="DFM 插件平台">
+        <div class="dfmp-modal dfmp-market-modal" role="dialog" aria-label="SMT DFM 插件市场">
           <div class="dfmp-modal-head">
             <div class="dfmp-modal-title">
-              <span>SMT DFM 增强插件平台</span>
-              <span class="dfmp-tag" id="dfmp-mgr-mode">v${CORE_VERSION}</span>
+              <span>SMT DFM 插件市场</span>
+              <span class="dfmp-tag" id="dfmp-mgr-mode">Core v${CORE_VERSION}</span>
             </div>
-            <button class="dfmp-close-btn" id="dfmp-mgr-close" title="关闭">✕</button>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <a class="dfmp-wiki-link" href="${DEFAULT_WIKI_PAGE_URL}" target="_blank" rel="noopener noreferrer" title="在 GitHub Wiki 查看完整插件市场目录与文档">📖 GitHub Wiki 市场 ↗</a>
+              <button class="dfmp-close-btn" id="dfmp-mgr-close" title="关闭">✕</button>
+            </div>
           </div>
+
+          <div class="dfmp-tabs">
+            <button class="dfmp-tab-btn active" data-tab="market">
+              <span>🛒 插件市场</span>
+              <span class="dfmp-tab-count" id="dfmp-tab-cnt-market">0</span>
+            </button>
+            <button class="dfmp-tab-btn" data-tab="installed">
+              <span>📦 已安装功能</span>
+              <span class="dfmp-tab-count" id="dfmp-tab-cnt-installed">0</span>
+            </button>
+            <button class="dfmp-tab-btn" data-tab="settings">
+              <span>⚙️ 市场与主程序设置</span>
+              <span class="dfmp-tab-count warn" id="dfmp-tab-cnt-core" style="display:none;">NEW</span>
+            </button>
+          </div>
+
           <div class="dfmp-modal-body">
-            <div class="dfmp-mgr-update-banner" id="dfmp-mgr-update-banner">
-              <span id="dfmp-mgr-update-text">发现新版本</span>
-              <button class="dfmp-btn primary" id="dfmp-mgr-apply-now" style="height:26px;font-size:11.5px;">立即更新</button>
+            <!-- Tab 1: Marketplace -->
+            <div class="dfmp-tab-pane active" id="dfmp-pane-market">
+              <div class="dfmp-market-toolbar">
+                <input type="text" class="dfmp-input" id="dfmp-market-search" placeholder="搜索功能名称、标签或简介（如 测量 / DFM / 钢网）..." />
+                <button class="dfmp-btn" id="dfmp-btn-refresh-market">刷新市场</button>
+              </div>
+              <div class="dfmp-cat-pills" id="dfmp-cat-pills"></div>
+              <div class="dfmp-update-msg" id="dfmp-market-status">正在读取 GitHub Wiki 插件市场...</div>
+              <div class="dfmp-module-list" id="dfmp-market-list"></div>
             </div>
-            <div>
+
+            <!-- Tab 2: Installed Plugins -->
+            <div class="dfmp-tab-pane" id="dfmp-pane-installed">
+              <div class="dfmp-mgr-update-banner" id="dfmp-installed-update-banner">
+                <span id="dfmp-installed-update-text">有已安装的功能可单独升级</span>
+                <button class="dfmp-btn warn" id="dfmp-btn-update-all-plugins" style="height:26px;font-size:11.5px;">全部单独升级</button>
+              </div>
               <div class="dfmp-section-title">
-                <span>已安装功能模块</span>
+                <span>已自主安装的功能插件（独立更新，不随主插件强制覆盖）</span>
                 <span style="font-weight:400;color:#64748b;" id="dfmp-mgr-engine-state">等待 3D 引擎...</span>
               </div>
-              <div class="dfmp-module-list" id="dfmp-mgr-mod-list"></div>
+              <div class="dfmp-module-list" id="dfmp-installed-list"></div>
             </div>
-            <div>
-              <div class="dfmp-section-title">
-                <span>GitHub / 模块化热更新源</span>
-                <span style="font-weight:400;color:#64748b;">自动检测新版本并提示更新</span>
+
+            <!-- Tab 3: Core & Marketplace Source Settings -->
+            <div class="dfmp-tab-pane" id="dfmp-pane-settings">
+              <div class="dfmp-mgr-update-banner" id="dfmp-core-update-banner">
+                <span id="dfmp-core-update-text">主插件平台发现新版本</span>
+                <button class="dfmp-btn primary" id="dfmp-btn-apply-core" style="height:26px;font-size:11.5px;">更新主插件</button>
               </div>
-              <div class="dfmp-update-box">
-                <div class="dfmp-input-row">
-                  <input type="text" class="dfmp-input" id="dfmp-inp-update-url" placeholder="${DEFAULT_GITHUB_UPDATE_BASE}" />
-                  <button class="dfmp-btn primary" id="dfmp-btn-check-update">检测更新</button>
+
+              <div>
+                <div class="dfmp-section-title">
+                  <span>GitHub Wiki 插件市场源（功能插件目录）</span>
+                  <span style="font-weight:400;color:#64748b;">功能按需下载、单独升级</span>
                 </div>
-                <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
-                  <div class="dfmp-update-msg" id="dfmp-update-msg">默认源：GitHub (qpyfy/DFM)，支持自动降级 jsDelivr 加速镜像</div>
-                  <div style="display:flex;gap:6px;">
-                    <button class="dfmp-btn" id="dfmp-btn-save-url" style="height:26px;font-size:11.5px;">保存地址</button>
-                    <button class="dfmp-btn" id="dfmp-btn-restore-gh" style="height:26px;font-size:11.5px;">恢复GitHub源</button>
-                    <button class="dfmp-btn" id="dfmp-btn-clear-cache" style="height:26px;font-size:11.5px;">清除缓存</button>
+                <div class="dfmp-update-box">
+                  <div class="dfmp-input-row">
+                    <input type="text" class="dfmp-input" id="dfmp-inp-registry-url" placeholder="${DEFAULT_REGISTRY_SOURCES[0]}" />
+                    <button class="dfmp-btn primary" id="dfmp-btn-save-registry">保存并刷新</button>
+                  </div>
+                  <div class="dfmp-update-msg" id="dfmp-registry-msg">默认读取 GitHub Wiki (qpyfy/DFM/wiki/Registry)，失败时自动降级仓库清单与 jsDelivr 镜像</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="dfmp-section-title">
+                  <span>主插件核心更新源（与功能插件完全分离）</span>
+                  <span style="font-weight:400;color:#64748b;">当前 Core v${CORE_VERSION}</span>
+                </div>
+                <div class="dfmp-update-box">
+                  <div class="dfmp-input-row">
+                    <input type="text" class="dfmp-input" id="dfmp-inp-core-url" placeholder="${DEFAULT_CORE_UPDATE_BASE}" />
+                    <button class="dfmp-btn" id="dfmp-btn-probe-core">检测主插件更新</button>
+                  </div>
+                  <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                    <div class="dfmp-update-msg" id="dfmp-core-msg">主插件仅负责平台壳体与市场管理，更新主插件不会重置已选功能</div>
+                    <div style="display:flex;gap:6px;">
+                      <button class="dfmp-btn" id="dfmp-btn-restore-defaults" style="height:26px;font-size:11.5px;">恢复默认源</button>
+                      <button class="dfmp-btn danger-outline" id="dfmp-btn-clear-cache" style="height:26px;font-size:11.5px;">清空缓存</button>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+
           <div class="dfmp-modal-foot">
             <span id="dfmp-mgr-foot-info">Core v${CORE_VERSION}</span>
             <button class="dfmp-btn" id="dfmp-btn-reset-pos" style="height:26px;font-size:11.5px;">重置工具条位置</button>
@@ -677,74 +817,105 @@
       root.appendChild(backdrop);
       this.modalEl = backdrop;
 
+      this._bindModalEvents(dock, backdrop);
+    }
+
+    _bindModalEvents(dock, backdrop) {
       dock.querySelector("#dfmp-btn-manager").addEventListener("click", () => this.openManager());
       backdrop.querySelector("#dfmp-mgr-close").addEventListener("click", () => this.closeManager());
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) this.closeManager();
       });
 
-      const inpUrl = backdrop.querySelector("#dfmp-inp-update-url");
-      const msgEl = backdrop.querySelector("#dfmp-update-msg");
-      const setMsg = (text, kind = "") => {
-        msgEl.textContent = text;
-        msgEl.className = "dfmp-update-msg" + (kind ? " " + kind : "");
-      };
+      // Tabs
+      for (const btn of backdrop.querySelectorAll(".dfmp-tab-btn")) {
+        btn.addEventListener("click", () => this._switchTab(btn.dataset.tab));
+      }
 
-      backdrop.querySelector("#dfmp-mgr-apply-now").addEventListener("click", async () => {
-        await this.applyPendingUpdate();
+      // Marketplace search & refresh
+      const searchInp = backdrop.querySelector("#dfmp-market-search");
+      searchInp.addEventListener("input", () => {
+        this.marketSearch = searchInp.value.trim().toLowerCase();
+        this._renderMarketList();
+      });
+      backdrop.querySelector("#dfmp-btn-refresh-market").addEventListener("click", () => {
+        this.refreshMarketplace({ silent: false, forcePrompt: false });
       });
 
-      backdrop.querySelector("#dfmp-btn-save-url").addEventListener("click", () => {
-        const clean = normalizeUpdateBaseUrl(inpUrl.value);
-        inpUrl.value = clean;
-        storageSet("update_base_url", clean);
-        const host = getHost();
-        if (typeof host.setUpdateBaseUrl === "function") host.setUpdateBaseUrl(clean);
-        setMsg(clean ? `已保存更新源：${clean}` : "已清空更新源（仅使用内置模块）", "ok");
+      // Batch update installed plugins (independent of core!)
+      backdrop.querySelector("#dfmp-btn-update-all-plugins").addEventListener("click", async () => {
+        await this.updateAllInstalledPlugins();
       });
 
-      backdrop.querySelector("#dfmp-btn-restore-gh").addEventListener("click", () => {
-        inpUrl.value = DEFAULT_GITHUB_UPDATE_BASE;
-        storageSet("update_base_url", DEFAULT_GITHUB_UPDATE_BASE);
+      // Settings: Registry URL
+      const inpReg = backdrop.querySelector("#dfmp-inp-registry-url");
+      const regMsg = backdrop.querySelector("#dfmp-registry-msg");
+      backdrop.querySelector("#dfmp-btn-save-registry").addEventListener("click", async () => {
+        const clean = normalizeRegistryUrl(inpReg.value) || DEFAULT_REGISTRY_SOURCES[0];
+        inpReg.value = clean;
+        storageSet("registry_url", clean);
         const host = getHost();
-        if (typeof host.setUpdateBaseUrl === "function") host.setUpdateBaseUrl(DEFAULT_GITHUB_UPDATE_BASE);
-        setMsg(`已恢复默认 GitHub 更新源：${DEFAULT_GITHUB_UPDATE_BASE}`, "ok");
+        if (typeof host.setRegistryUrl === "function") host.setRegistryUrl(clean);
+        regMsg.textContent = "已保存市场源，正在刷新插件目录...";
+        regMsg.className = "dfmp-update-msg";
+        const res = await this.refreshMarketplace({ silent: false });
+        regMsg.textContent = res.ok ? `刷新成功（来源：${this.marketSourceUsed}）` : (res.message || "刷新失败");
+        regMsg.className = "dfmp-update-msg " + (res.ok ? "ok" : "err");
       });
 
-      backdrop.querySelector("#dfmp-btn-check-update").addEventListener("click", async () => {
-        const clean = normalizeUpdateBaseUrl(inpUrl.value) || this.getConfiguredUpdateBaseUrl();
-        inpUrl.value = clean;
-        storageSet("update_base_url", clean);
+      // Settings: Core URL & check core update
+      const inpCore = backdrop.querySelector("#dfmp-inp-core-url");
+      const coreMsg = backdrop.querySelector("#dfmp-core-msg");
+      backdrop.querySelector("#dfmp-btn-probe-core").addEventListener("click", async () => {
+        const clean = normalizeUpdateBaseUrl(inpCore.value) || DEFAULT_CORE_UPDATE_BASE;
+        inpCore.value = clean;
+        storageSet("core_update_base_url", clean);
         const host = getHost();
-        if (typeof host.setUpdateBaseUrl === "function") host.setUpdateBaseUrl(clean);
-        if (!clean) {
-          setMsg("请先填写更新源地址", "err");
-          return;
+        if (typeof host.setCoreBaseUrl === "function") host.setCoreBaseUrl(clean);
+        coreMsg.textContent = "正在检测主插件核心版本...";
+        coreMsg.className = "dfmp-update-msg";
+        const res = await this.probeCoreUpdate({ baseUrl: clean, silent: false, forceShowPrompt: true });
+        if (!res.ok) {
+          coreMsg.textContent = res.message || "检测失败";
+          coreMsg.className = "dfmp-update-msg err";
+        } else if (res.hasUpdate) {
+          coreMsg.textContent = `发现主插件新版本 v${res.remoteVersion}（当前 v${res.localVersion}）`;
+          coreMsg.className = "dfmp-update-msg ok";
+        } else {
+          coreMsg.textContent = `主插件已是最新版本 v${res.localVersion} ✓`;
+          coreMsg.className = "dfmp-update-msg ok";
         }
-        setMsg("正在连接更新源检测最新版本...");
-        try {
-          const diff = await this.probeForUpdates({ baseUrl: clean, silent: false, forceShowPrompt: true });
-          if (!diff.ok) {
-            setMsg(diff.message || "检测更新失败", "err");
-          } else if (diff.hasUpdate) {
-            setMsg(`发现新版本 v${diff.remoteVersion}（当前 v${diff.localVersion}），请确认是否立即更新`, "ok");
-          } else {
-            setMsg(`当前已是最新版本 v${diff.localVersion} ✓`, "ok");
-          }
-        } catch (err) {
-          setMsg("检测更新失败：" + (err && err.message ? err.message : err), "err");
-        }
+      });
+
+      backdrop.querySelector("#dfmp-btn-apply-core").addEventListener("click", async () => {
+        await this.applyCoreUpdate();
+      });
+
+      backdrop.querySelector("#dfmp-btn-restore-defaults").addEventListener("click", () => {
+        inpReg.value = DEFAULT_REGISTRY_SOURCES[0];
+        inpCore.value = DEFAULT_CORE_UPDATE_BASE;
+        storageSet("registry_url", DEFAULT_REGISTRY_SOURCES[0]);
+        storageSet("core_update_base_url", DEFAULT_CORE_UPDATE_BASE);
+        const host = getHost();
+        if (typeof host.setRegistryUrl === "function") host.setRegistryUrl(DEFAULT_REGISTRY_SOURCES[0]);
+        if (typeof host.setCoreBaseUrl === "function") host.setCoreBaseUrl(DEFAULT_CORE_UPDATE_BASE);
+        coreMsg.textContent = "已恢复默认 GitHub Wiki 插件市场源与核心更新源";
+        coreMsg.className = "dfmp-update-msg ok";
       });
 
       backdrop.querySelector("#dfmp-btn-clear-cache").addEventListener("click", async () => {
         const host = getHost();
-        if (typeof host.clearHotCache === "function") {
-          await host.clearHotCache();
+        if (typeof host.clearCache === "function") await host.clearCache();
+        for (const id of Array.from(this.modules.keys())) {
+          this._unmountModule(id);
+          this.modules.delete(id);
         }
-        storageSet("ignored_update_version", "");
-        this.pendingUpdate = null;
-        this._syncUpdateIndicators();
-        setMsg("已清除热更新缓存，刷新页面后将使用内置模块", "ok");
+        this.installedStore = {};
+        this.pendingCoreUpdate = null;
+        this.pendingPluginUpdates = [];
+        storageSet("ignored_update_sig", "");
+        this._syncInstalledAndMarketUI();
+        this.toast("已清空已安装插件与更新缓存");
       });
 
       backdrop.querySelector("#dfmp-btn-reset-pos").addEventListener("click", () => {
@@ -753,6 +924,17 @@
         storageSet("dock_pos", { left: 16, top: 56 });
         this.toast("已重置悬浮工具条位置");
       });
+    }
+
+    _switchTab(tab) {
+      this.activeTab = tab || "market";
+      if (!this.modalEl) return;
+      for (const b of this.modalEl.querySelectorAll(".dfmp-tab-btn")) {
+        b.classList.toggle("active", b.dataset.tab === this.activeTab);
+      }
+      for (const p of this.modalEl.querySelectorAll(".dfmp-tab-pane")) {
+        p.classList.toggle("active", p.id === `dfmp-pane-${this.activeTab}`);
+      }
     }
 
     _makeDraggable(box, handle) {
@@ -796,7 +978,7 @@
         : "等待 ERP 3D 引擎加载...";
     }
 
-    toast(msg, durationMs = 2600) {
+    toast(msg, durationMs = 2800) {
       if (!this.toastEl) return;
       this.toastEl.textContent = msg;
       this.toastEl.classList.add("show");
@@ -806,272 +988,651 @@
       }, durationMs);
     }
 
-    openManager() {
+    getConfiguredRegistryUrl() {
+      const host = getHost();
+      const saved = storageGet("registry_url", null);
+      if (saved && String(saved).trim()) return normalizeRegistryUrl(saved);
+      return normalizeRegistryUrl(host.defaultRegistryUrl || DEFAULT_REGISTRY_SOURCES[0]);
+    }
+
+    getConfiguredCoreBaseUrl() {
+      const host = getHost();
+      const saved = storageGet("core_update_base_url", null);
+      if (saved && String(saved).trim()) return normalizeUpdateBaseUrl(saved);
+      return normalizeUpdateBaseUrl(host.defaultCoreBaseUrl || DEFAULT_CORE_UPDATE_BASE);
+    }
+
+    getInstalledCoreVersion() {
+      const host = getHost();
+      if (typeof host.getInstalledCoreVersion === "function") {
+        const v = host.getInstalledCoreVersion();
+        if (v) return String(v);
+      }
+      return CORE_VERSION;
+    }
+
+    /* ===== Marketplace Fetch, Independent Install / Uninstall / Per-Plugin Update ===== */
+    async _fetchTextWithMirrors(urls) {
+      const host = getHost();
+      let lastErr = null;
+      for (const u of urls) {
+        if (!u) continue;
+        try {
+          const text = typeof host.fetchText === "function"
+            ? await host.fetchText(u)
+            : await fetch(u, { cache: "no-store" }).then((r) => {
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                return r.text();
+              });
+          return { ok: true, text, url: u };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      return { ok: false, message: lastErr && lastErr.message ? lastErr.message : "网络请求失败" };
+    }
+
+    async refreshMarketplace(opts) {
+      const { silent = true, forcePrompt = false } = opts || {};
+      this.marketLoading = true;
+      this.marketError = "";
+      this._renderMarketStatus();
+
+      const customUrl = this.getConfiguredRegistryUrl();
+      const candidates = [];
+      if (customUrl) candidates.push(customUrl);
+      for (const s of DEFAULT_REGISTRY_SOURCES) {
+        if (!candidates.includes(s)) candidates.push(s);
+      }
+
+      let loaded = null;
+      let usedUrl = "";
+      let lastErr = "";
+      for (const u of candidates) {
+        const res = await this._fetchTextWithMirrors([u]);
+        if (!res.ok) {
+          lastErr = res.message;
+          continue;
+        }
+        try {
+          const parsed = parseRegistryPayload(res.text);
+          if (parsed && Array.isArray(parsed.plugins)) {
+            loaded = parsed;
+            usedUrl = u;
+            break;
+          }
+        } catch (err) {
+          lastErr = "市场清单解析失败: " + (err && err.message ? err.message : err);
+        }
+      }
+
+      // Offline fallback: synthesize registry from built-in offline bank if network unavailable
+      if (!loaded && global.__DFM_OFFLINE_REGISTRY__) {
+        loaded = global.__DFM_OFFLINE_REGISTRY__;
+        usedUrl = "内置离线目录";
+      }
+
+      this.marketLoading = false;
+      if (!loaded) {
+        this.marketError = `无法加载插件市场：${lastErr || "请检查网络连接"}`;
+        this._syncInstalledAndMarketUI();
+        return { ok: false, message: this.marketError };
+      }
+
+      this.marketRegistry = loaded;
+      this.marketSourceUsed = usedUrl;
+      this._computePluginUpdates();
+      this._syncInstalledAndMarketUI();
+
+      if (this.pendingPluginUpdates.length > 0) {
+        this._maybeShowUpdatePrompt({ force: forcePrompt });
+      } else if (!silent) {
+        this.toast(`插件市场已同步（共 ${loaded.plugins.length} 个可选功能）`);
+      }
+
+      return { ok: true, registry: loaded, source: usedUrl };
+    }
+
+    _computePluginUpdates() {
+      const updates = [];
+      const catalog = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins))
+        ? this.marketRegistry.plugins
+        : [];
+      for (const pm of catalog) {
+        if (!pm || !pm.id) continue;
+        const inst = this.installedStore[pm.id];
+        if (!inst) continue; // Only check updates for plugins the user actually chose to install!
+        const curVer = inst.version || (this.modules.get(pm.id)?.def?.version) || "0.0.0";
+        const nextVer = pm.version || "1.0.0";
+        if (compareSemver(nextVer, curVer) > 0) {
+          updates.push({
+            id: pm.id,
+            name: pm.name || inst.name || pm.id,
+            from: curVer,
+            to: nextVer,
+            changelog: pm.changelog || "",
+            pluginMeta: pm
+          });
+        }
+      }
+      this.pendingPluginUpdates = updates;
+    }
+
+    async installOrUpdatePlugin(pluginMeta, opts) {
+      const { isUpdate = false } = opts || {};
+      if (!pluginMeta || !pluginMeta.id) return { ok: false, message: "无效的插件信息" };
+      const id = String(pluginMeta.id);
+
+      const urls = [];
+      if (pluginMeta.entryUrl) urls.push(pluginMeta.entryUrl);
+      if (Array.isArray(pluginMeta.mirrorUrls)) {
+        for (const u of pluginMeta.mirrorUrls) {
+          if (u && !urls.includes(u)) urls.push(u);
+        }
+      }
+
+      let code = "";
+      let fetchRes = await this._fetchTextWithMirrors(urls);
+      if (fetchRes.ok && fetchRes.text) {
+        code = fetchRes.text;
+      } else if (!isUpdate && global.__DFM_OFFLINE_PLUGIN_BANK__ && global.__DFM_OFFLINE_PLUGIN_BANK__[id]) {
+        // Offline install fallback if GitHub is temporarily unreachable
+        code = global.__DFM_OFFLINE_PLUGIN_BANK__[id];
+      } else {
+        const msg = `下载插件「${pluginMeta.name || id}」失败：${fetchRes.message || "网络错误"}`;
+        this.toast(msg, 3600);
+        return { ok: false, message: msg };
+      }
+
+      const prevRec = this.installedStore[id];
+      const enabled = prevRec ? prevRec.enabled !== false : true;
+      const rec = {
+        id,
+        name: pluginMeta.name || id,
+        shortName: pluginMeta.shortName || pluginMeta.name || id,
+        version: pluginMeta.version || "1.0.0",
+        category: pluginMeta.category || "",
+        description: pluginMeta.description || "",
+        entryUrl: pluginMeta.entryUrl || "",
+        wikiDocUrl: pluginMeta.wikiDocUrl || "",
+        enabled,
+        code,
+        installedAt: new Date().toISOString()
+      };
+
+      // Save independently and hot-execute immediately without page reload!
+      this.installedStore[id] = rec;
+      const host = getHost();
+      if (typeof host.saveInstalledPlugin === "function") {
+        await Promise.resolve(host.saveInstalledPlugin(rec));
+      } else {
+        storageSet("installed_plugins_v2", this.installedStore);
+      }
+
+      await this._execPluginCode(code, `market/${id}@${rec.version}.js`);
+      this._computePluginUpdates();
+      this._syncInstalledAndMarketUI();
+      this.toast(
+        isUpdate
+          ? `已单独升级「${rec.name}」至 v${rec.version} ✓`
+          : `已安装并启用「${rec.name}」v${rec.version} ✓`
+      );
+      return { ok: true, record: rec };
+    }
+
+    async uninstallPlugin(id) {
+      const rec = this.installedStore[id];
+      const label = (rec && rec.name) || (this.modules.get(id)?.def?.name) || id;
+      this._unmountModule(id);
+      this.modules.delete(id);
+      delete this.installedStore[id];
+      const host = getHost();
+      if (typeof host.removeInstalledPlugin === "function") {
+        await Promise.resolve(host.removeInstalledPlugin(id));
+      } else {
+        storageSet("installed_plugins_v2", this.installedStore);
+      }
+      this._computePluginUpdates();
+      this._syncInstalledAndMarketUI();
+      this.toast(`已卸载功能「${label}」`);
+    }
+
+    async updateAllInstalledPlugins() {
+      const list = this.pendingPluginUpdates.slice();
+      if (list.length === 0) {
+        this.toast("所有已安装功能均已是最新版本");
+        return { ok: true };
+      }
+      let okCnt = 0;
+      for (const u of list) {
+        const res = await this.installOrUpdatePlugin(u.pluginMeta, { isUpdate: true });
+        if (res.ok) okCnt += 1;
+      }
+      if (this.pendingPluginUpdates.length === 0 && !this.pendingCoreUpdate && this.updateCardEl) {
+        this.updateCardEl.classList.remove("open");
+      }
+      this.toast(`已完成 ${okCnt}/${list.length} 个功能插件的独立升级`);
+      return { ok: okCnt > 0 };
+    }
+
+    /* ===== Independent Main Platform (Core) Update Detection ===== */
+    async probeCoreUpdate(opts) {
+      const { baseUrl, silent = true, forceShowPrompt = false } = opts || {};
+      const cleanBase = normalizeUpdateBaseUrl(baseUrl || this.getConfiguredCoreBaseUrl());
+      if (!cleanBase) return { ok: false, hasUpdate: false, message: "未配置主插件更新源" };
+
+      const host = getHost();
+      let manifestRes;
+      if (typeof host.probeCoreUpdate === "function") {
+        manifestRes = await host.probeCoreUpdate(cleanBase);
+      } else {
+        const r = await this._fetchTextWithMirrors([`${cleanBase}/manifest.json`]);
+        manifestRes = r.ok ? { ok: true, manifest: JSON.parse(r.text), resolvedBaseUrl: cleanBase } : r;
+      }
+
+      if (!manifestRes || !manifestRes.ok || !manifestRes.manifest) {
+        return { ok: false, hasUpdate: false, message: (manifestRes && manifestRes.message) || "无法读取主插件清单" };
+      }
+
+      const m = manifestRes.manifest;
+      const localVersion = this.getInstalledCoreVersion();
+      const remoteVersion = String((m.core && m.core.version) || m.platformVersion || localVersion);
+      const hasUpdate = compareSemver(remoteVersion, localVersion) > 0;
+
+      this.pendingCoreUpdate = hasUpdate
+        ? {
+            localVersion,
+            remoteVersion,
+            changelog: m.changelog || "",
+            updatedAt: m.updatedAt || "",
+            resolvedBaseUrl: manifestRes.resolvedBaseUrl || cleanBase,
+            manifest: m
+          }
+        : null;
+
+      this._syncInstalledAndMarketUI();
+      if (hasUpdate) {
+        this._maybeShowUpdatePrompt({ force: forceShowPrompt });
+      } else if (!silent) {
+        this.toast(`主插件已是最新版本 v${localVersion}`);
+      }
+      return { ok: true, hasUpdate, localVersion, remoteVersion };
+    }
+
+    async applyCoreUpdate() {
+      const cu = this.pendingCoreUpdate;
+      if (!cu) {
+        this.toast("当前主插件已是最新版本");
+        return { ok: false, message: "无可用主插件更新" };
+      }
+      const host = getHost();
+      if (typeof host.applyCoreUpdate !== "function") {
+        this.toast("请通过油猴或扩展面板更新主插件至 v" + cu.remoteVersion, 4000);
+        return { ok: false, message: "当前运行模式需在油猴/扩展商店更新主插件外壳" };
+      }
+      const res = await host.applyCoreUpdate(cu.resolvedBaseUrl, cu.manifest);
+      if (res && res.ok) {
+        this.pendingCoreUpdate = null;
+        this._syncInstalledAndMarketUI();
+        if (this.updateCardEl && this.pendingPluginUpdates.length === 0) {
+          this.updateCardEl.classList.remove("open");
+        }
+        this.toast(`主插件已更新至 v${cu.remoteVersion}（刷新页面生效，已安装功能不受影响）`, 4200);
+        return res;
+      }
+      this.toast("主插件更新失败：" + ((res && res.message) || "未知错误"), 3600);
+      return res || { ok: false };
+    }
+
+    /* ===== Non-Blocking Update Confirmation Prompt ===== */
+    _getUpdateSignature() {
+      const parts = [];
+      for (const u of this.pendingPluginUpdates) parts.push(`p:${u.id}@${u.to}`);
+      if (this.pendingCoreUpdate) parts.push(`c:${this.pendingCoreUpdate.remoteVersion}`);
+      return parts.sort().join("|");
+    }
+
+    _maybeShowUpdatePrompt(opts) {
+      const { force = false } = opts || {};
+      const sig = this._getUpdateSignature();
+      if (!sig || !this.updateCardEl) return;
+      if (!force && storageGet("ignored_update_sig", "") === sig) return;
+
+      const hasPluginUpd = this.pendingPluginUpdates.length > 0;
+      const hasCoreUpd = Boolean(this.pendingCoreUpdate);
+
+      const headingEl = this.updateCardEl.querySelector("#dfmp-uc-heading");
+      const verEl = this.updateCardEl.querySelector("#dfmp-uc-ver");
+      const logEl = this.updateCardEl.querySelector("#dfmp-uc-changelog");
+      const btnApply = this.updateCardEl.querySelector("#dfmp-uc-apply");
+
+      const lines = [];
+      if (hasPluginUpd && hasCoreUpd) {
+        headingEl.textContent = "✨ 发现插件与主程序更新";
+        verEl.textContent = `${this.pendingPluginUpdates.length} 功能 + 主程序`;
+      } else if (hasPluginUpd) {
+        headingEl.textContent = "✨ 已装功能有新版本";
+        verEl.textContent = `${this.pendingPluginUpdates.length} 个功能可单独升级`;
+      } else {
+        headingEl.textContent = "✨ 主插件平台有新版本";
+        verEl.textContent = `Core v${this.pendingCoreUpdate.localVersion} → v${this.pendingCoreUpdate.remoteVersion}`;
+      }
+
+      for (const u of this.pendingPluginUpdates) {
+        lines.push(
+          `<div class="dfmp-uc-change-item"><span class="dfmp-uc-badge-upd">功能</span><span><b>${this._esc(u.name)}</b> v${this._esc(u.from)} → v${this._esc(u.to)}${u.changelog ? " · " + this._esc(u.changelog) : ""}</span></div>`
+        );
+      }
+      if (hasCoreUpd) {
+        const cu = this.pendingCoreUpdate;
+        lines.push(
+          `<div class="dfmp-uc-change-item"><span class="dfmp-uc-badge-add">主插件</span><span>平台核心 v${this._esc(cu.localVersion)} → v${this._esc(cu.remoteVersion)}${cu.changelog ? " · " + this._esc(cu.changelog) : ""}</span></div>`
+        );
+      }
+
+      logEl.innerHTML = lines.join("");
+      btnApply.disabled = false;
+      btnApply.textContent = hasPluginUpd && !hasCoreUpd ? "单独更新功能" : "立即更新";
+      this.updateCardEl.classList.add("open");
+    }
+
+    async _applyPromptUpdates() {
+      const btn = this.updateCardEl ? this.updateCardEl.querySelector("#dfmp-uc-apply") : null;
+      if (btn) { btn.disabled = true; btn.textContent = "更新中..."; }
+      try {
+        if (this.pendingPluginUpdates.length > 0) {
+          await this.updateAllInstalledPlugins();
+        }
+        if (this.pendingCoreUpdate) {
+          await this.applyCoreUpdate();
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "立即更新"; }
+      }
+    }
+
+    _scheduleAutoChecks() {
+      if (this._autoCheckScheduled) return;
+      this._autoCheckScheduled = true;
+      setTimeout(async () => {
+        await this.refreshMarketplace({ silent: true, forcePrompt: false }).catch(() => {});
+        await this.probeCoreUpdate({ silent: true, forceShowPrompt: false }).catch(() => {});
+      }, 1500);
+    }
+
+    /* ===== Manager & Marketplace UI Rendering ===== */
+    openManager(initialTab) {
       if (!this.modalEl) return;
       const host = getHost();
-      const modeBadge = this.modalEl.querySelector("#dfmp-mgr-mode");
-      modeBadge.textContent = `${host.modeLabel || host.mode || "Platform"} · v${CORE_VERSION}`;
+      this.modalEl.querySelector("#dfmp-mgr-mode").textContent =
+        `${host.modeLabel || host.mode || "Platform"} · Core v${CORE_VERSION}`;
+
       const engState = this.modalEl.querySelector("#dfmp-mgr-engine-state");
       engState.textContent = this.bridge.engineReady
         ? `● 引擎已连接 (${this.bridge.cameraId || "default"})`
         : "○ 等待 3D 画布初始化";
       engState.style.color = this.bridge.engineReady ? "#059669" : "#d97706";
 
-      const inpUrl = this.modalEl.querySelector("#dfmp-inp-update-url");
-      const savedUrl = this.getConfiguredUpdateBaseUrl();
-      inpUrl.value = savedUrl || "";
+      this.modalEl.querySelector("#dfmp-inp-registry-url").value = this.getConfiguredRegistryUrl();
+      this.modalEl.querySelector("#dfmp-inp-core-url").value = this.getConfiguredCoreBaseUrl();
 
-      this.modalEl.querySelector("#dfmp-mgr-foot-info").textContent =
-        `Core v${CORE_VERSION} · 已加载 ${this.modules.size} 个模块`;
-
-      this._syncUpdateIndicators();
-      this._renderManagerModules();
+      const tabToOpen = initialTab || (Object.keys(this.installedStore).length === 0 ? "market" : this.activeTab);
+      this._switchTab(tabToOpen);
+      this._syncInstalledAndMarketUI();
       this.modalEl.classList.add("open");
-    }
 
-    getConfiguredUpdateBaseUrl() {
-      const host = getHost();
-      const saved = storageGet("update_base_url", null);
-      if (saved !== null && saved !== undefined && String(saved).trim() !== "") {
-        return normalizeUpdateBaseUrl(saved);
+      if (!this.marketRegistry && !this.marketLoading) {
+        this.refreshMarketplace({ silent: true });
       }
-      return normalizeUpdateBaseUrl(host.defaultUpdateBaseUrl || DEFAULT_GITHUB_UPDATE_BASE);
-    }
-
-    _getInstalledPlatformVersion() {
-      const host = getHost();
-      if (typeof host.getInstalledVersion === "function") {
-        const v = host.getInstalledVersion();
-        if (v) return String(v);
-      }
-      return storageGet("installed_platform_version", CORE_VERSION) || CORE_VERSION;
-    }
-
-    _buildUpdateDiff(manifest, resolvedBaseUrl) {
-      const localVersion = this._getInstalledPlatformVersion();
-      const remoteVersion = String((manifest && manifest.platformVersion) || localVersion);
-      const remoteMods = Array.isArray(manifest && manifest.modules) ? manifest.modules : [];
-      const changes = [];
-
-      for (const rm of remoteMods) {
-        if (!rm || !rm.id) continue;
-        const localRec = this.modules.get(rm.id);
-        if (!localRec) {
-          changes.push({
-            type: "added",
-            id: rm.id,
-            name: rm.name || rm.id,
-            to: rm.version || "1.0.0",
-            changelog: rm.changelog || rm.description || ""
-          });
-        } else {
-          const lv = (localRec.def && localRec.def.version) || "1.0.0";
-          const rv = rm.version || "1.0.0";
-          if (compareSemver(rv, lv) > 0) {
-            changes.push({
-              type: "updated",
-              id: rm.id,
-              name: rm.name || localRec.def.name || rm.id,
-              from: lv,
-              to: rv,
-              changelog: rm.changelog || ""
-            });
-          }
-        }
-      }
-
-      const platformNewer = compareSemver(remoteVersion, localVersion) > 0;
-      const coreNewer = Boolean(
-        manifest && manifest.core && manifest.core.version && compareSemver(manifest.core.version, CORE_VERSION) > 0
-      );
-      const hasUpdate = platformNewer || coreNewer || changes.length > 0;
-
-      return {
-        ok: true,
-        hasUpdate,
-        localVersion,
-        remoteVersion,
-        coreNewer,
-        updatedAt: (manifest && manifest.updatedAt) || "",
-        changelog: (manifest && manifest.changelog) || "",
-        changes,
-        resolvedBaseUrl: resolvedBaseUrl || this.getConfiguredUpdateBaseUrl(),
-        manifest
-      };
-    }
-
-    _syncUpdateIndicators() {
-      const has = Boolean(this.pendingUpdate && this.pendingUpdate.hasUpdate);
-      if (this.updateDotEl) {
-        this.updateDotEl.classList.toggle("show", has);
-      }
-      if (this.modalEl) {
-        const banner = this.modalEl.querySelector("#dfmp-mgr-update-banner");
-        const txt = this.modalEl.querySelector("#dfmp-mgr-update-text");
-        if (banner && txt) {
-          banner.classList.toggle("show", has);
-          if (has) {
-            txt.textContent = `发现新版本 v${this.pendingUpdate.remoteVersion}（当前 v${this.pendingUpdate.localVersion}）`;
-          }
-        }
-      }
-    }
-
-    showUpdatePrompt(diff) {
-      if (!this.updateCardEl || !diff || !diff.hasUpdate) return;
-      this.updateCardEl.querySelector("#dfmp-uc-ver").textContent =
-        `v${diff.localVersion} → v${diff.remoteVersion}`;
-      const logEl = this.updateCardEl.querySelector("#dfmp-uc-changelog");
-      const lines = [];
-      if (diff.changelog) {
-        lines.push(`<div>${this._esc(diff.changelog)}</div>`);
-      }
-      if (diff.updatedAt) {
-        lines.push(`<div style="font-size:11px;color:#64748b;margin-top:2px;">发布日期：${this._esc(diff.updatedAt)}</div>`);
-      }
-      for (const ch of (diff.changes || [])) {
-        if (ch.type === "added") {
-          lines.push(
-            `<div class="dfmp-uc-change-item"><span class="dfmp-uc-badge-add">新增</span><span><b>${this._esc(ch.name)}</b> v${this._esc(ch.to)}${ch.changelog ? " · " + this._esc(ch.changelog) : ""}</span></div>`
-          );
-        } else {
-          lines.push(
-            `<div class="dfmp-uc-change-item"><span class="dfmp-uc-badge-upd">升级</span><span><b>${this._esc(ch.name)}</b> v${this._esc(ch.from)} → v${this._esc(ch.to)}${ch.changelog ? " · " + this._esc(ch.changelog) : ""}</span></div>`
-          );
-        }
-      }
-      if (lines.length === 0) {
-        lines.push(`<div>检测到远端平台新版本，是否立即热更新？</div>`);
-      }
-      logEl.innerHTML = lines.join("");
-      const btnApply = this.updateCardEl.querySelector("#dfmp-uc-apply");
-      btnApply.disabled = false;
-      btnApply.textContent = "立即更新";
-      this.updateCardEl.classList.add("open");
-    }
-
-    async probeForUpdates(opts) {
-      const { baseUrl, silent = true, forceShowPrompt = false } = opts || {};
-      const targetUrl = normalizeUpdateBaseUrl(baseUrl || this.getConfiguredUpdateBaseUrl());
-      if (!targetUrl) {
-        return { ok: false, hasUpdate: false, message: "未配置更新源地址" };
-      }
-      const host = getHost();
-      let res;
-      if (typeof host.probeUpdates === "function") {
-        res = await host.probeUpdates(targetUrl);
-      } else {
-        // Fallback direct fetch
-        const sep = targetUrl.includes("?") ? "&" : "?";
-        const text = await host.fetchText(`${targetUrl}/manifest.json${sep}_ts=${Date.now()}`);
-        res = { ok: true, manifest: JSON.parse(text), resolvedBaseUrl: targetUrl };
-      }
-      if (!res || !res.ok || !res.manifest) {
-        return { ok: false, hasUpdate: false, message: (res && res.message) || "无法读取远端 manifest.json" };
-      }
-
-      const diff = this._buildUpdateDiff(res.manifest, res.resolvedBaseUrl || targetUrl);
-      this.pendingUpdate = diff.hasUpdate ? diff : null;
-      this._syncUpdateIndicators();
-
-      if (diff.hasUpdate) {
-        const ignored = storageGet("ignored_update_version", "");
-        if (forceShowPrompt || ignored !== diff.remoteVersion) {
-          this.showUpdatePrompt(diff);
-        }
-      } else if (!silent) {
-        this.toast(`当前已是最新版本 v${diff.localVersion}`);
-      }
-      return diff;
-    }
-
-    async applyPendingUpdate() {
-      const diff = this.pendingUpdate;
-      if (!diff || !diff.hasUpdate) {
-        this.toast("当前没有待安装的更新");
-        return { ok: false, message: "无可用更新" };
-      }
-      const btnCard = this.updateCardEl ? this.updateCardEl.querySelector("#dfmp-uc-apply") : null;
-      const btnMgr = this.modalEl ? this.modalEl.querySelector("#dfmp-mgr-apply-now") : null;
-      if (btnCard) { btnCard.disabled = true; btnCard.textContent = "正在更新..."; }
-      if (btnMgr) { btnMgr.disabled = true; btnMgr.textContent = "更新中..."; }
-
-      const host = getHost();
-      try {
-        const base = diff.resolvedBaseUrl || this.getConfiguredUpdateBaseUrl();
-        const res = typeof host.applyUpdates === "function"
-          ? await host.applyUpdates(base, diff.manifest)
-          : await host.checkUpdates(base);
-
-        if (res && res.ok) {
-          storageSet("installed_platform_version", diff.remoteVersion);
-          storageSet("ignored_update_version", "");
-          this.pendingUpdate = null;
-          this._syncUpdateIndicators();
-          if (this.updateCardEl) this.updateCardEl.classList.remove("open");
-          this._renderManagerModules();
-          const needRefreshHint = diff.coreNewer ? "（核心已升级，刷新页面后生效）" : "（模块已实时热更新生效）";
-          this.toast(`已更新至 v${diff.remoteVersion} ${needRefreshHint}`, 4200);
-          return res;
-        }
-        const errMsg = (res && res.message) || "更新失败";
-        this.toast("更新失败：" + errMsg, 3600);
-        return { ok: false, message: errMsg };
-      } catch (err) {
-        const errMsg = err && err.message ? err.message : String(err);
-        this.toast("更新失败：" + errMsg, 3600);
-        return { ok: false, message: errMsg };
-      } finally {
-        if (btnCard) { btnCard.disabled = false; btnCard.textContent = "立即更新"; }
-        if (btnMgr) { btnMgr.disabled = false; btnMgr.textContent = "立即更新"; }
-      }
-    }
-
-    _scheduleAutoUpdateCheck() {
-      if (this._autoCheckScheduled) return;
-      this._autoCheckScheduled = true;
-      setTimeout(() => {
-        const url = this.getConfiguredUpdateBaseUrl();
-        if (!url) return;
-        this.probeForUpdates({ baseUrl: url, silent: true, forceShowPrompt: false }).catch(() => {});
-      }, 1500);
     }
 
     closeManager() {
       if (this.modalEl) this.modalEl.classList.remove("open");
     }
 
-    _renderManagerModules() {
+    _syncInstalledAndMarketUI() {
+      const hasAnyUpdate = this.pendingPluginUpdates.length > 0 || Boolean(this.pendingCoreUpdate);
+      if (this.updateDotEl) {
+        this.updateDotEl.classList.toggle("show", hasAnyUpdate);
+      }
+      const sepRight = this.dockEl ? this.dockEl.querySelector("#dfmp-dock-sep-right") : null;
+      if (sepRight && this.dockModulesEl) {
+        sepRight.style.display = this.dockModulesEl.children.length > 0 ? "" : "none";
+      }
       if (!this.modalEl) return;
-      const list = this.modalEl.querySelector("#dfmp-mgr-mod-list");
-      list.innerHTML = "";
-      if (this.modules.size === 0) {
-        list.innerHTML = `<div style="padding:14px;text-align:center;color:#94a3b8;font-size:12px;">暂无已注册模块</div>`;
+
+      const marketCount = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins))
+        ? this.marketRegistry.plugins.length
+        : 0;
+      const instCount = Object.keys(this.installedStore).length;
+
+      this.modalEl.querySelector("#dfmp-tab-cnt-market").textContent = String(marketCount);
+      const instBadge = this.modalEl.querySelector("#dfmp-tab-cnt-installed");
+      instBadge.textContent = this.pendingPluginUpdates.length > 0
+        ? `${instCount} · ${this.pendingPluginUpdates.length}新`
+        : String(instCount);
+      instBadge.classList.toggle("warn", this.pendingPluginUpdates.length > 0);
+
+      const coreBadge = this.modalEl.querySelector("#dfmp-tab-cnt-core");
+      coreBadge.style.display = this.pendingCoreUpdate ? "inline-block" : "none";
+
+      // Update banners inside modal
+      const instBanner = this.modalEl.querySelector("#dfmp-installed-update-banner");
+      instBanner.classList.toggle("show", this.pendingPluginUpdates.length > 0);
+      if (this.pendingPluginUpdates.length > 0) {
+        const names = this.pendingPluginUpdates.map((u) => `${u.name} (${u.from}→${u.to})`).join("、");
+        this.modalEl.querySelector("#dfmp-installed-update-text").textContent = `可单独升级：${names}`;
+      }
+
+      const coreBanner = this.modalEl.querySelector("#dfmp-core-update-banner");
+      coreBanner.classList.toggle("show", Boolean(this.pendingCoreUpdate));
+      if (this.pendingCoreUpdate) {
+        this.modalEl.querySelector("#dfmp-core-update-text").textContent =
+          `主插件核心发现新版本 v${this.pendingCoreUpdate.localVersion} → v${this.pendingCoreUpdate.remoteVersion}`;
+      }
+
+      this.modalEl.querySelector("#dfmp-mgr-foot-info").textContent =
+        `Core v${CORE_VERSION} · 已装 ${instCount} 个功能 · 市场共 ${marketCount} 个功能`;
+
+      this._renderMarketStatus();
+      this._renderMarketCategories();
+      this._renderMarketList();
+      this._renderInstalledList();
+    }
+
+    _renderMarketStatus() {
+      if (!this.modalEl) return;
+      const el = this.modalEl.querySelector("#dfmp-market-status");
+      if (this.marketLoading) {
+        el.textContent = "正在从 GitHub Wiki 同步插件市场目录...";
+        el.className = "dfmp-update-msg";
+      } else if (this.marketError) {
+        el.textContent = this.marketError;
+        el.className = "dfmp-update-msg err";
+      } else if (this.marketRegistry) {
+        const srcLabel = this.marketSourceUsed.includes("/wiki/")
+          ? "GitHub Wiki"
+          : (this.marketSourceUsed.includes("jsdelivr") ? "jsDelivr 镜像" : this.marketSourceUsed);
+        el.textContent = `已连接市场源：${srcLabel}（更新日期：${this.marketRegistry.updatedAt || "-"}）`;
+        el.className = "dfmp-update-msg ok";
+      }
+    }
+
+    _renderMarketCategories() {
+      if (!this.modalEl) return;
+      const wrap = this.modalEl.querySelector("#dfmp-cat-pills");
+      const plugins = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins)) ? this.marketRegistry.plugins : [];
+      const cats = ["全部"];
+      for (const p of plugins) {
+        if (p && p.category && !cats.includes(p.category)) cats.push(p.category);
+      }
+      if (!cats.includes(this.marketCategory)) this.marketCategory = "全部";
+      wrap.innerHTML = "";
+      for (const c of cats) {
+        const b = document.createElement("button");
+        b.className = "dfmp-cat-pill" + (c === this.marketCategory ? " active" : "");
+        b.textContent = c;
+        b.addEventListener("click", () => {
+          this.marketCategory = c;
+          this._renderMarketCategories();
+          this._renderMarketList();
+        });
+        wrap.appendChild(b);
+      }
+    }
+
+    _renderMarketList() {
+      if (!this.modalEl) return;
+      const listEl = this.modalEl.querySelector("#dfmp-market-list");
+      const plugins = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins)) ? this.marketRegistry.plugins : [];
+      const q = this.marketSearch;
+
+      const filtered = plugins.filter((p) => {
+        if (!p || !p.id) return false;
+        if (this.marketCategory !== "全部" && p.category !== this.marketCategory) return false;
+        if (!q) return true;
+        const hay = `${p.id} ${p.name || ""} ${p.description || ""} ${(p.tags || []).join(" ")}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      listEl.innerHTML = "";
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="dfmp-empty-state">${this.marketLoading ? "正在加载插件市场..." : "暂无匹配的功能插件"}</div>`;
         return;
       }
-      for (const [id, rec] of this.modules.entries()) {
+
+      for (const p of filtered) {
+        const inst = this.installedStore[p.id];
+        const hasUpd = Boolean(inst && compareSemver(p.version || "1.0.0", inst.version || "0.0.0") > 0);
+
+        const card = document.createElement("div");
+        card.className = "dfmp-market-card";
+        const tagsHtml = (p.tags || []).map((t) => `<span class="dfmp-mc-tag">${this._esc(t)}</span>`).join("");
+        const scHtml = p.shortcut ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">快捷键 ${this._esc(p.shortcut)}</span>` : "";
+        const docHtml = p.wikiDocUrl
+          ? `<a class="dfmp-wiki-link" href="${this._esc(p.wikiDocUrl)}" target="_blank" rel="noopener noreferrer">Wiki 文档 ↗</a>`
+          : "";
+
+        let actionBtns = "";
+        if (!inst) {
+          actionBtns = `<button class="dfmp-btn primary dfmp-act-install" style="height:28px;">+ 安装</button>`;
+        } else if (hasUpd) {
+          actionBtns =
+            `<button class="dfmp-btn warn dfmp-act-upgrade" style="height:28px;">升级到 v${this._esc(p.version)}</button>` +
+            `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
+        } else {
+          actionBtns =
+            `<button class="dfmp-btn" disabled style="height:28px;color:#059669;border-color:#bbf7d0;background:#f0fdf4;">✓ 已安装</button>` +
+            `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
+        }
+
+        card.innerHTML = `
+          <div class="dfmp-mc-top">
+            <div style="min-width:0;">
+              <div class="dfmp-mc-title-row">
+                <span class="dfmp-mc-title">${this._esc(p.name || p.id)}</span>
+                <span class="dfmp-module-ver">v${this._esc(p.version || "1.0.0")}</span>
+                ${p.category ? `<span class="dfmp-mc-cat">${this._esc(p.category)}</span>` : ""}
+                ${scHtml}
+              </div>
+              <div class="dfmp-mc-desc" style="margin-top:4px;">${this._esc(p.description || "")}</div>
+            </div>
+            <div class="dfmp-mc-actions">${actionBtns}</div>
+          </div>
+          ${hasUpd && p.changelog ? `<div class="dfmp-mc-changelog">新版本说明：${this._esc(p.changelog)}</div>` : ""}
+          <div class="dfmp-mc-foot">
+            <div class="dfmp-mc-tags">${tagsHtml}</div>
+            <div style="display:inline-flex;align-items:center;gap:10px;">
+              <span>更新于 ${this._esc(p.updatedAt || "-")}</span>
+              ${docHtml}
+            </div>
+          </div>
+        `;
+
+        const btnInst = card.querySelector(".dfmp-act-install");
+        if (btnInst) {
+          btnInst.addEventListener("click", async () => {
+            btnInst.disabled = true;
+            btnInst.textContent = "安装中...";
+            await this.installOrUpdatePlugin(p, { isUpdate: false });
+          });
+        }
+        const btnUpg = card.querySelector(".dfmp-act-upgrade");
+        if (btnUpg) {
+          btnUpg.addEventListener("click", async () => {
+            btnUpg.disabled = true;
+            btnUpg.textContent = "升级中...";
+            await this.installOrUpdatePlugin(p, { isUpdate: true });
+          });
+        }
+        const btnDel = card.querySelector(".dfmp-act-uninstall");
+        if (btnDel) {
+          btnDel.addEventListener("click", async () => {
+            await this.uninstallPlugin(p.id);
+          });
+        }
+        listEl.appendChild(card);
+      }
+    }
+
+    _renderInstalledList() {
+      if (!this.modalEl) return;
+      const listEl = this.modalEl.querySelector("#dfmp-installed-list");
+      const recs = Object.values(this.installedStore);
+      listEl.innerHTML = "";
+
+      if (recs.length === 0) {
+        listEl.innerHTML = `
+          <div class="dfmp-empty-state">
+            尚未安装任何功能插件。<br/>
+            请切换到 <b>「🛒 插件市场」</b> 自由勾选你需要的工具！
+          </div>
+        `;
+        return;
+      }
+
+      for (const rec of recs) {
+        const modEntry = this.modules.get(rec.id);
+        const updInfo = this.pendingPluginUpdates.find((u) => u.id === rec.id);
         const row = document.createElement("div");
         row.className = "dfmp-module-item";
-        const sc = rec.def.shortcut ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">${rec.def.shortcut}</span>` : "";
+        const sc = modEntry && modEntry.def && modEntry.def.shortcut
+          ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">${this._esc(modEntry.def.shortcut)}</span>`
+          : "";
         row.innerHTML = `
-          <div style="min-width:0;">
+          <div style="min-width:0;flex:1;">
             <div class="dfmp-module-name">
-              <span>${this._esc(rec.def.name || id)}</span>
-              <span class="dfmp-module-ver">v${this._esc(rec.def.version || "1.0.0")}</span>
+              <span>${this._esc(rec.name || rec.id)}</span>
+              <span class="dfmp-module-ver">v${this._esc(rec.version || "1.0.0")}</span>
               ${sc}
+              ${updInfo ? `<span class="dfmp-uc-badge-upd">可升级 v${this._esc(updInfo.to)}</span>` : ""}
             </div>
-            <div class="dfmp-module-desc">${this._esc(rec.def.description || "")}</div>
+            <div class="dfmp-module-desc">${this._esc(rec.description || (modEntry && modEntry.def && modEntry.def.description) || "")}</div>
           </div>
-          <label class="dfmp-switch" title="启用或禁用此模块">
-            <input type="checkbox" ${rec.enabled ? "checked" : ""} />
-            <span class="dfmp-switch-slider"></span>
-          </label>
+          <div style="display:flex;align-items:center;gap:8px;flex:0 0 auto;">
+            ${updInfo ? `<button class="dfmp-btn warn dfmp-inst-upg" style="height:26px;font-size:11.5px;">单独升级</button>` : ""}
+            <button class="dfmp-btn danger-outline dfmp-inst-del" style="height:26px;font-size:11.5px;">卸载</button>
+            <label class="dfmp-switch" title="启用或临时停用此功能">
+              <input type="checkbox" ${rec.enabled !== false ? "checked" : ""} />
+              <span class="dfmp-switch-slider"></span>
+            </label>
+          </div>
         `;
-        const chk = row.querySelector("input");
-        chk.addEventListener("change", () => {
-          this.setModuleEnabled(id, chk.checked);
+        const btnUpg = row.querySelector(".dfmp-inst-upg");
+        if (btnUpg && updInfo) {
+          btnUpg.addEventListener("click", async () => {
+            btnUpg.disabled = true;
+            btnUpg.textContent = "升级中...";
+            await this.installOrUpdatePlugin(updInfo.pluginMeta, { isUpdate: true });
+          });
+        }
+        row.querySelector(".dfmp-inst-del").addEventListener("click", async () => {
+          await this.uninstallPlugin(rec.id);
         });
-        list.appendChild(row);
+        row.querySelector("input").addEventListener("change", (e) => {
+          this.setModuleEnabled(rec.id, e.target.checked);
+        });
+        listEl.appendChild(row);
       }
     }
 
@@ -1083,18 +1644,19 @@
         .replace(/"/g, "&quot;");
     }
 
+    /* ===== Module Runtime Registration & Lifecycle ===== */
     registerModule(def) {
       if (!def || !def.id || typeof def.mount !== "function") {
         console.warn("[DFMP] Invalid module definition:", def);
         return;
       }
       const id = String(def.id);
-      // If hot-reloading an existing module, cleanly destroy old instance first
       if (this.modules.has(id)) {
         this._unmountModule(id);
       }
 
-      const enabled = this._disabledMap[id] === true ? false : (def.defaultEnabled !== false);
+      const instRec = this.installedStore[id];
+      const enabled = instRec ? instRec.enabled !== false : (def.defaultEnabled !== false);
       const rec = {
         def,
         enabled,
@@ -1106,6 +1668,7 @@
 
       if (this._uiReady) {
         this._mountModuleIfEnabled(id);
+        this._syncInstalledAndMarketUI();
       }
     }
 
@@ -1117,7 +1680,7 @@
 
     _mountModuleIfEnabled(id) {
       const rec = this.modules.get(id);
-      if (!rec || !rec.enabled || rec.instance) return;
+      if (!rec || !rec.enabled || rec.instance || !this.dockModulesEl) return;
 
       const btn = document.createElement("button");
       btn.className = "dfmp-dock-btn";
@@ -1158,7 +1721,7 @@
         rec.instance = rec.def.mount(ctx) || {};
       } catch (err) {
         console.error(`[DFMP] Failed to mount module "${id}":`, err);
-        this.toast(`模块 ${rec.def.name || id} 加载失败`);
+        this.toast(`功能 ${rec.def.name || id} 加载失败`);
       }
 
       btn.addEventListener("click", () => {
@@ -1186,20 +1749,29 @@
       rec.badgeEl = null;
     }
 
-    setModuleEnabled(id, enabled) {
+    async setModuleEnabled(id, enabled) {
       const rec = this.modules.get(id);
-      if (!rec) return;
-      rec.enabled = Boolean(enabled);
-      if (rec.enabled) {
-        delete this._disabledMap[id];
-        this._mountModuleIfEnabled(id);
-        this.toast(`已启用模块：${rec.def.name || id}`);
-      } else {
-        this._disabledMap[id] = true;
-        this._unmountModule(id);
-        this.toast(`已停用模块：${rec.def.name || id}`);
+      const inst = this.installedStore[id];
+      if (inst) {
+        inst.enabled = Boolean(enabled);
+        const host = getHost();
+        if (typeof host.saveInstalledPlugin === "function") {
+          await Promise.resolve(host.saveInstalledPlugin(inst));
+        } else {
+          storageSet("installed_plugins_v2", this.installedStore);
+        }
       }
-      storageSet("disabled_modules", this._disabledMap);
+      if (rec) {
+        rec.enabled = Boolean(enabled);
+        if (rec.enabled) {
+          this._mountModuleIfEnabled(id);
+          this.toast(`已启用功能：${rec.def.name || id}`);
+        } else {
+          this._unmountModule(id);
+          this.toast(`已停用功能：${rec.def.name || id}`);
+        }
+      }
+      this._syncInstalledAndMarketUI();
     }
 
     _bindGlobalShortcuts() {
@@ -1226,7 +1798,6 @@
 
   global.DFMPlatform = new DFMPlatformRuntime();
 
-  // Flush any modules that registered before core loaded
   if (Array.isArray(global.__DFM_PENDING_MODULES__)) {
     for (const def of global.__DFM_PENDING_MODULES__) {
       global.DFMPlatform.registerModule(def);

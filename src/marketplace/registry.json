@@ -1,0 +1,30 @@
+{
+  "registryVersion": "1.0.0",
+  "updatedAt": "2026-12-23",
+  "name": "SMT DFM ERP 官方插件市场",
+  "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
+  "repoUrl": "https://github.com/qpyfy/DFM",
+  "plugins": [
+    {
+      "id": "measure",
+      "name": "2D 多次测量标尺",
+      "shortName": "测距",
+      "version": "1.0.1",
+      "category": "测量工具",
+      "tags": ["2D", "多次测量", "多色区分", "正交吸附", "mm/mil"],
+      "shortcut": "R",
+      "author": "SMT DFM Team",
+      "updatedAt": "2026-12-23",
+      "minCoreVersion": "1.1.0",
+      "defaultInstalled": false,
+      "description": "在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。",
+      "changelog": "v1.0.1：修复 3D 默认视图下点测距无响应问题，优化 3D 自动切 2D 与多色标注渲染。",
+      "entryUrl": "https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js",
+      "mirrorUrls": [
+        "https://cdn.jsdelivr.net/gh/qpyfy/DFM@main/src/modules/measure/index.js",
+        "https://fastly.jsdelivr.net/gh/qpyfy/DFM@main/src/modules/measure/index.js"
+      ],
+      "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"
+    }
+  ]
+}

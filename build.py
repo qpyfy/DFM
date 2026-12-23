@@ -1,12 +1,14 @@
 # -*- coding: utf-8 -*-
 """
-SMT DFM ERP 插件平台一键构建脚本
+SMT DFM ERP 插件平台一键构建脚本 (v1.1.0 — 主插件与功能市场解耦版)
 功能：
-1. 读取 src/manifest.json、src/core/ 和 src/modules/
-2. 同步静态副本到 chrome-extension/bundle/（让 Chrome/Edge 扩展开箱即用）
-3. 生成 tampermonkey/smt-dfm-platform-standalone.user.js（开箱即用单文件油猴脚本，同时支持可选热更新）
-4. 生成 chrome-extension/icons/icon16.png, icon48.png, icon128.png（纯 Python 标准库，零外部依赖）
-5. 若本机安装了 node，自动执行所有 JS 文件语法检查
+1. 读取 src/manifest.json 与 src/marketplace/registry.json
+2. 同步核心壳与离线兜底插件库到 chrome-extension/bundle/（不强制自动加载功能，由用户在市场自选安装）
+3. 生成 tampermonkey/smt-dfm-platform-standalone.user.js（主程序开箱版 + 离线兜底库 + GitHub Wiki 插件市场）
+4. 生成 chrome-extension/icons/icon16.png, icon48.png, icon128.png
+5. 打包 dist/smt-dfm-chrome-extension-v<version>.zip
+6. 自动生成 wiki-build/ 下的 GitHub Wiki 插件市场页面
+7. 若本机安装了 node，自动执行全量 JS 语法检查
 """
 import json
 import shutil
@@ -26,14 +28,13 @@ DIST_DIR = ROOT / "dist"
 
 
 def write_png_rgba(path: Path, width: int, height: int, pixels: bytearray):
-    """Pure-Python PNG encoder (RGBA8) so build.py has zero external dependencies."""
     def chunk(tag: bytes, data: bytes) -> bytes:
         return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
 
     raw_rows = bytearray()
     stride = width * 4
     for y in range(height):
-        raw_rows.append(0)  # Filter type 0 (None)
+        raw_rows.append(0)
         raw_rows.extend(pixels[y * stride:(y + 1) * stride])
 
     ihdr = struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)
@@ -48,7 +49,6 @@ def write_png_rgba(path: Path, width: int, height: int, pixels: bytearray):
 
 
 def render_icon(size: int) -> bytearray:
-    """Render a crisp rounded blue-slate badge with colorful multi-measurement ruler lines."""
     buf = bytearray(size * size * 4)
     r_corner = size * 0.22
 
@@ -79,11 +79,10 @@ def render_icon(size: int) -> bytearray:
                 cb = int(42 + (235 - 42) * t)
                 set_px(x, y, cr, cg, cb, 255)
 
-    # Draw 3 colorful measurement bars inside the icon (orange, cyan, purple)
     bars = [
-        (0.24, 0.30, 0.76, 0.30, (249, 115, 22)),  # orange
-        (0.24, 0.52, 0.66, 0.52, (6, 182, 212)),   # cyan
-        (0.24, 0.74, 0.80, 0.74, (168, 85, 247)),  # purple
+        (0.24, 0.30, 0.76, 0.30, (249, 115, 22)),
+        (0.24, 0.52, 0.66, 0.52, (6, 182, 212)),
+        (0.24, 0.74, 0.80, 0.74, (168, 85, 247)),
     ]
     thick = max(1, int(round(size * 0.08)))
     cap_r = max(1.5, size * 0.075)
@@ -109,45 +108,60 @@ def generate_icons():
     print("[build] Generated icons: 16, 48, 128")
 
 
-def sync_extension_bundle(manifest: dict):
+def collect_offline_bank(registry: dict) -> dict:
+    bank = {}
+    for p in registry.get("plugins", []):
+        pid = p.get("id")
+        if not pid:
+            continue
+        local_mod = SRC / "modules" / pid / "index.js"
+        if local_mod.exists():
+            bank[pid] = local_mod.read_text(encoding="utf-8")
+    return bank
+
+
+def sync_extension_bundle(manifest: dict, registry: dict, offline_bank: dict):
     if EXT_BUNDLE.exists():
         shutil.rmtree(EXT_BUNDLE)
     shutil.copytree(SRC, EXT_BUNDLE)
 
-    # Sync version & module script list in chrome-extension/manifest.json
+    # Write offline fallback bank JS (loaded ONLY as passive fallback dictionary, NOT auto-executing any module!)
+    offline_js = (
+        "(function(g){\n"
+        f"  g.__DFM_OFFLINE_REGISTRY__ = {json.dumps(registry, ensure_ascii=False)};\n"
+        f"  g.__DFM_OFFLINE_PLUGIN_BANK__ = {json.dumps(offline_bank, ensure_ascii=False)};\n"
+        "})(window);\n"
+    )
+    (EXT_BUNDLE / "marketplace" / "offline-bank.js").write_text(offline_js, encoding="utf-8")
+
+    # Sync Chrome Extension manifest (ONLY core shell + offline bank — NO hardcoded auto-loaded modules!)
     ext_manifest_path = EXT_DIR / "manifest.json"
     ext_m = json.loads(ext_manifest_path.read_text(encoding="utf-8"))
-    ext_m["version"] = manifest.get("platformVersion", "1.0.0")
-    mod_entries = [f"bundle/{m['entry'].lstrip('/')}" for m in manifest.get("modules", []) if m.get("entry")]
+    ext_m["version"] = manifest.get("platformVersion", "1.1.0")
+    ext_m["description"] = "嘉立创内网 ERP 增强插件平台：主程序与功能解耦，内置 GitHub Wiki 插件市场，自由按需安装与单独升级功能。"
     for cs in ext_m.get("content_scripts", []):
         if cs.get("world") == "MAIN":
             cs["js"] = [
                 "content-main.js",
+                "bundle/marketplace/offline-bank.js",
                 f"bundle/{manifest['core']['js'].lstrip('/')}",
-                *mod_entries,
             ]
         elif cs.get("world") == "ISOLATED":
             cs["css"] = [f"bundle/{manifest['core']['css'].lstrip('/')}"]
     ext_manifest_path.write_text(json.dumps(ext_m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[build] Synced chrome-extension/bundle ({len(mod_entries)} module(s))")
+    print(f"[build] Synced chrome-extension/bundle (decoupled core + {len(offline_bank)} offline fallback plugin(s))")
 
 
-def build_standalone_userscript(manifest: dict):
-    ver = manifest.get("platformVersion", "1.0.0")
+def build_standalone_userscript(manifest: dict, registry: dict, offline_bank: dict):
+    ver = manifest.get("platformVersion", "1.1.0")
     css_text = (SRC / manifest["core"]["css"]).read_text(encoding="utf-8")
     core_js = (SRC / manifest["core"]["js"]).read_text(encoding="utf-8")
 
-    mod_blocks = []
-    for m in manifest.get("modules", []):
-        m_code = (SRC / m["entry"]).read_text(encoding="utf-8")
-        mod_blocks.append(f"// ===== Built-in Module: {m['id']} (v{m.get('version', '1.0.0')}) =====\n{m_code}")
-    mods_joined = "\n\n".join(mod_blocks)
-
     out = f"""// ==UserScript==
-// @name         SMT DFM ERP 增强插件平台（独立开箱版 + GitHub 自动更新提醒）
+// @name         SMT DFM ERP 增强插件平台（GitHub Wiki 插件市场 · 独立版）
 // @namespace    https://github.com/qpyfy/DFM
 // @version      {ver}
-// @description  嘉立创内网 ERP 3D/2D 视图增强插件平台：开箱内置 2D 多次彩色测量标尺，自动从 GitHub (qpyfy/DFM) 检测更新并弹窗提醒用户是否更新。
+// @description  嘉立创内网 ERP 增强插件平台：主程序与功能彻底解耦，内置 GitHub Wiki 插件市场（qpyfy/DFM/wiki），用户自主挑选安装与单独升级各功能插件。
 // @author       SMT DFM Team
 // @match        https://nw.jlcerp.com/*
 // @updateURL    https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js
@@ -162,55 +176,35 @@ def build_standalone_userscript(manifest: dict):
 // @connect      raw.githubusercontent.com
 // @connect      cdn.jsdelivr.net
 // @connect      fastly.jsdelivr.net
+// @connect      github.com
 // @connect      *
 // ==/UserScript==
 
 (function () {{
   "use strict";
 
-  const DEFAULT_UPDATE_BASE_URL = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
-  const GITHUB_MIRRORS = [
+  const DEFAULT_CORE_BASE_URL = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
+  const DEFAULT_REGISTRY_URL = "https://raw.githubusercontent.com/wiki/qpyfy/DFM/Registry.md";
+  const CORE_MIRRORS = [
     "https://raw.githubusercontent.com/qpyfy/DFM/main/src",
     "https://cdn.jsdelivr.net/gh/qpyfy/DFM@main/src",
     "https://fastly.jsdelivr.net/gh/qpyfy/DFM@main/src"
   ];
-  const CACHE_KEY = "dfmp_tm_standalone_hot_cache_v1";
-  const URL_KEY = "dfmp_tm_update_base_url";
+  const PLUGINS_KEY = "dfmp_tm_installed_plugins_v2";
+  const CORE_CACHE_KEY = "dfmp_tm_standalone_core_v2";
+  const CORE_URL_KEY = "dfmp_tm_core_url_v2";
+  const REG_URL_KEY = "dfmp_tm_registry_url_v2";
   const KV_PREFIX = "dfmp_kv_";
-  const BUILTIN_VERSION = {json.dumps(ver)};
+  const BUILTIN_CORE_VERSION = {json.dumps(ver)};
   const pageWin = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
 
   const BUILTIN_CSS = {json.dumps(css_text, ensure_ascii=False)};
 
-  function normalizeBaseUrl(raw) {{
-    let s = String(raw || "").trim().replace(/\\/+$/, "");
-    if (!s) return "";
-    const m = s.match(/^https?:\\/\\/github\\.com\\/([^/]+)\\/([^/]+?)(?:\\.git)?(?:\\/tree\\/([^/]+)(?:\\/(.*))?)?$/i);
-    if (m) {{
-      const sub = (m[4] || "src").replace(/^\\/+|\\/+$/g, "");
-      return `https://raw.githubusercontent.com/${{m[1]}}/${{m[2]}}/${{m[3] || "main"}}/${{sub}}`;
-    }}
-    return s;
-  }}
+  // Passive offline fallback catalog & code bank (only used if user clicks "+ 安装" while offline; NEVER force-installed!)
+  pageWin.__DFM_OFFLINE_REGISTRY__ = {json.dumps(registry, ensure_ascii=False)};
+  pageWin.__DFM_OFFLINE_PLUGIN_BANK__ = {json.dumps(offline_bank, ensure_ascii=False)};
 
-  function getUpdateBaseUrl() {{
-    const saved = GM_getValue(URL_KEY, "");
-    return normalizeBaseUrl(saved || DEFAULT_UPDATE_BASE_URL);
-  }}
-
-  function buildCandidateBases(baseUrl) {{
-    const primary = normalizeBaseUrl(baseUrl || getUpdateBaseUrl());
-    const list = [];
-    if (primary) list.push(primary);
-    if (primary === DEFAULT_UPDATE_BASE_URL || primary.includes("qpyfy/DFM")) {{
-      for (const m of GITHUB_MIRRORS) {{
-        if (!list.includes(m)) list.push(m);
-      }}
-    }}
-    return list;
-  }}
-
-  function gmFetchText(url, timeoutMs = 8000) {{
+  function gmFetchText(url, timeoutMs = 9000) {{
     return new Promise((resolve, reject) => {{
       const sep = url.includes("?") ? "&" : "?";
       GM_xmlhttpRequest({{
@@ -225,21 +219,6 @@ def build_standalone_userscript(manifest: dict):
         ontimeout() {{ reject(new Error(`请求超时 (${{url}})`)); }}
       }});
     }});
-  }}
-
-  async function probeManifestWithFallback(baseUrl) {{
-    const bases = buildCandidateBases(baseUrl);
-    let lastErr = null;
-    for (const b of bases) {{
-      try {{
-        const text = await gmFetchText(`${{b}}/manifest.json`, 7000);
-        const manifest = JSON.parse(text);
-        return {{ ok: true, manifest, resolvedBaseUrl: b }};
-      }} catch (err) {{
-        lastErr = err;
-      }}
-    }}
-    return {{ ok: false, message: `无法连接更新源：${{lastErr && lastErr.message ? lastErr.message : "请检查网络"}}` }};
   }}
 
   function injectCss(cssText) {{
@@ -259,93 +238,113 @@ def build_standalone_userscript(manifest: dict):
   }}
 
   function execInPage(code, label) {{
-    try {{
-      const fn = new Function("window", `${{code}}\\n//# sourceURL=dfmp://${{label}}`);
-      fn(pageWin);
-      return true;
-    }} catch (err) {{
-      console.error(`[DFMP] Module exec error (${{label}}):`, err);
-      return false;
-    }}
+    const fn = new Function("window", `${{code}}\\n//# sourceURL=dfmp://${{label}}`);
+    fn(pageWin);
+    return true;
   }}
 
-  async function applyHotUpdates(baseUrl, preloadedManifest) {{
-    let manifest = preloadedManifest;
-    let resolvedBase = normalizeBaseUrl(baseUrl || getUpdateBaseUrl());
-    if (!manifest) {{
-      const probed = await probeManifestWithFallback(resolvedBase);
-      if (!probed.ok) return probed;
-      manifest = probed.manifest;
-      resolvedBase = probed.resolvedBaseUrl;
+  async function probeCoreManifest(baseUrl) {{
+    const primary = String(baseUrl || GM_getValue(CORE_URL_KEY, "") || DEFAULT_CORE_BASE_URL).trim().replace(/\\/+$/, "");
+    const bases = [primary];
+    if (primary.includes("qpyfy/DFM")) {{
+      for (const m of CORE_MIRRORS) if (!bases.includes(m)) bases.push(m);
     }}
-    const css = manifest.core && manifest.core.css
+    let lastErr = null;
+    for (const b of bases) {{
+      try {{
+        const text = await gmFetchText(`${{b}}/manifest.json`, 7000);
+        return {{ ok: true, manifest: JSON.parse(text), resolvedBaseUrl: b }};
+      }} catch (err) {{
+        lastErr = err;
+      }}
+    }}
+    return {{ ok: false, message: lastErr ? lastErr.message : "无法连接主插件更新源" }};
+  }}
+
+  async function applyCoreHotUpdate(baseUrl, preloadedManifest) {{
+    let manifest = preloadedManifest;
+    let resolvedBase = String(baseUrl || DEFAULT_CORE_BASE_URL).trim().replace(/\\/+$/, "");
+    if (!manifest) {{
+      const p = await probeCoreManifest(resolvedBase);
+      if (!p.ok) return p;
+      manifest = p.manifest;
+      resolvedBase = p.resolvedBaseUrl;
+    }}
+    const coreJs = await gmFetchText(`${{resolvedBase}}/${{String(manifest.core.js).replace(/^\\/+/, "")}}`, 12000);
+    const css = manifest.core.css
       ? await gmFetchText(`${{resolvedBase}}/${{String(manifest.core.css).replace(/^\\/+/, "")}}`, 12000).catch(() => "")
       : "";
-    const mods = [];
-    for (const m of (manifest.modules || [])) {{
-      if (!m || !m.id || !m.entry) continue;
-      const code = await gmFetchText(`${{resolvedBase}}/${{String(m.entry).replace(/^\\/+/, "")}}`, 12000);
-      mods.push({{ id: m.id, name: m.name || m.id, version: m.version || "1.0.0", code }});
-    }}
-    const payload = {{
+    const coreCache = {{
+      version: (manifest.core && manifest.core.version) || manifest.platformVersion || BUILTIN_CORE_VERSION,
       baseUrl: resolvedBase,
-      platformVersion: manifest.platformVersion || BUILTIN_VERSION,
       updatedAt: new Date().toISOString(),
       css,
-      modules: mods
+      coreJs
     }};
-    GM_setValue(CACHE_KEY, payload);
-    GM_setValue(KV_PREFIX + "installed_platform_version", payload.platformVersion);
+    GM_setValue(CORE_CACHE_KEY, coreCache);
     if (css) injectCss(css);
-    for (const m of mods) execInPage(m.code, `hot/${{m.id}}.js`);
-    const names = mods.map((x) => `${{x.id}}@${{x.version}}`).join(", ");
-    return {{ ok: true, message: `已更新至 v${{payload.platformVersion}}（${{mods.length}} 个模块：${{names}}）` }};
+    return {{ ok: true, version: coreCache.version }};
   }}
 
   pageWin.__DFM_PLATFORM_HOST__ = {{
     mode: "tampermonkey-standalone",
     modeLabel: "油猴独立版",
-    defaultUpdateBaseUrl: DEFAULT_UPDATE_BASE_URL,
-    getInstalledVersion() {{
-      const c = GM_getValue(CACHE_KEY, null);
-      return (c && c.platformVersion) || BUILTIN_VERSION;
+    defaultCoreBaseUrl: DEFAULT_CORE_BASE_URL,
+    defaultRegistryUrl: DEFAULT_REGISTRY_URL,
+    getInstalledCoreVersion() {{
+      const c = GM_getValue(CORE_CACHE_KEY, null);
+      return (c && c.version) || BUILTIN_CORE_VERSION;
     }},
     storageGet(key, fallback) {{ return GM_getValue(KV_PREFIX + key, fallback); }},
     storageSet(key, val) {{ GM_setValue(KV_PREFIX + key, val); }},
-    setUpdateBaseUrl(url) {{ GM_setValue(URL_KEY, normalizeBaseUrl(url)); }},
-    async probeUpdates(baseUrl) {{ return await probeManifestWithFallback(baseUrl); }},
-    async applyUpdates(baseUrl, manifest) {{ return await applyHotUpdates(baseUrl, manifest); }},
-    async checkUpdates(baseUrl) {{ return await applyHotUpdates(baseUrl, null); }},
-    async clearHotCache() {{ GM_deleteValue(CACHE_KEY); return {{ ok: true }}; }}
+    setCoreBaseUrl(url) {{ GM_setValue(CORE_URL_KEY, String(url || "").trim().replace(/\\/+$/, "")); }},
+    setRegistryUrl(url) {{ GM_setValue(REG_URL_KEY, String(url || "").trim().replace(/\\/+$/, "")); }},
+    async fetchText(url) {{ return await gmFetchText(url, 10000); }},
+    execPluginCode(code, label) {{ return execInPage(code, label); }},
+    getInstalledPlugins() {{
+      const m = GM_getValue(PLUGINS_KEY, {{}});
+      return (m && typeof m === "object") ? m : {{}};
+    }},
+    saveInstalledPlugin(rec) {{
+      const m = this.getInstalledPlugins();
+      m[rec.id] = rec;
+      GM_setValue(PLUGINS_KEY, m);
+    }},
+    removeInstalledPlugin(id) {{
+      const m = this.getInstalledPlugins();
+      delete m[id];
+      GM_setValue(PLUGINS_KEY, m);
+    }},
+    async probeCoreUpdate(baseUrl) {{ return await probeCoreManifest(baseUrl); }},
+    async applyCoreUpdate(baseUrl, manifest) {{ return await applyCoreHotUpdate(baseUrl, manifest); }},
+    async clearCache() {{
+      GM_deleteValue(CORE_CACHE_KEY);
+      GM_deleteValue(PLUGINS_KEY);
+      return {{ ok: true }};
+    }}
   }};
 
   if (typeof GM_registerMenuCommand === "function") {{
-    GM_registerMenuCommand("🔍 检测 GitHub 新版本更新", () => {{
-      if (pageWin.DFMPlatform && typeof pageWin.DFMPlatform.probeForUpdates === "function") {{
-        pageWin.DFMPlatform.probeForUpdates({{ silent: false, forceShowPrompt: true }});
-      }}
+    GM_registerMenuCommand("🛒 打开 GitHub Wiki 插件市场", () => {{
+      pageWin.DFMPlatform && pageWin.DFMPlatform.openManager && pageWin.DFMPlatform.openManager("market");
     }});
-    GM_registerMenuCommand("🧩 打开插件平台管理", () => {{
-      pageWin.DFMPlatform && pageWin.DFMPlatform.openManager && pageWin.DFMPlatform.openManager();
+    GM_registerMenuCommand("🔄 检测已装功能与主程序更新", () => {{
+      if (!pageWin.DFMPlatform) return;
+      pageWin.DFMPlatform.refreshMarketplace({{ silent: false, forcePrompt: true }});
+      pageWin.DFMPlatform.probeCoreUpdate({{ silent: false, forceShowPrompt: true }});
     }});
   }}
 
-  injectCss(BUILTIN_CSS);
-
-  // Run bundled platform core + built-in modules in page MAIN window context
-  (function (window) {{
+  // Boot Core ONLY (if user hot-updated core to a newer version, prefer cached core!)
+  const hotCore = GM_getValue(CORE_CACHE_KEY, null);
+  if (hotCore && hotCore.coreJs && hotCore.version && hotCore.version !== BUILTIN_CORE_VERSION) {{
+    injectCss(hotCore.css || BUILTIN_CSS);
+    execInPage(hotCore.coreJs, `core/hot-core@${{hotCore.version}}.js`);
+  }} else {{
+    injectCss(BUILTIN_CSS);
+    (function (window) {{
 {core_js}
-
-{mods_joined}
-  }})(pageWin);
-
-  // If user previously applied hot-updated modules, apply cached hot overrides on startup
-  const hotCache = GM_getValue(CACHE_KEY, null);
-  if (hotCache && Array.isArray(hotCache.modules)) {{
-    if (hotCache.css) injectCss(hotCache.css);
-    for (const m of hotCache.modules) {{
-      if (m && m.code) execInPage(m.code, `hot-cache/${{m.id}}.js`);
-    }}
+    }})(pageWin);
   }}
 }})();
 """
@@ -354,6 +353,19 @@ def build_standalone_userscript(manifest: dict):
     out_path = TM_DIR / "smt-dfm-platform-standalone.user.js"
     out_path.write_text(out, encoding="utf-8")
     print(f"[build] Generated {out_path.name} ({len(out) // 1024} KB)")
+
+
+def build_extension_zip(manifest: dict):
+    ver = manifest.get("platformVersion", "1.1.0")
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    zip_path = DIST_DIR / f"smt-dfm-chrome-extension-v{ver}.zip"
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for p in sorted(EXT_DIR.rglob("*")):
+            if p.is_dir() or "__pycache__" in p.parts:
+                continue
+            rel = p.relative_to(EXT_DIR)
+            zf.write(p, arcname=str(rel).replace("\\", "/"))
+    print(f"[build] Packaged {zip_path.name} ({zip_path.stat().st_size // 1024} KB)")
 
 
 def verify_js_syntax():
@@ -370,6 +382,7 @@ def verify_js_syntax():
         EXT_DIR / "content-bridge.js",
         EXT_DIR / "content-main.js",
         EXT_DIR / "popup.js",
+        EXT_BUNDLE / "marketplace" / "offline-bank.js",
     ]
     for f in js_files:
         res = subprocess.run([node, "--check", str(f)], capture_output=True, text=True)
@@ -379,26 +392,19 @@ def verify_js_syntax():
     print(f"[build] Syntax check passed for {len(js_files)} JS files")
 
 
-def build_extension_zip(manifest: dict):
-    ver = manifest.get("platformVersion", "1.0.0")
-    DIST_DIR.mkdir(parents=True, exist_ok=True)
-    zip_path = DIST_DIR / f"smt-dfm-chrome-extension-v{ver}.zip"
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for p in sorted(EXT_DIR.rglob("*")):
-            if p.is_dir() or "__pycache__" in p.parts:
-                continue
-            rel = p.relative_to(EXT_DIR)
-            zf.write(p, arcname=str(rel).replace("\\", "/"))
-    print(f"[build] Packaged {zip_path.name} ({zip_path.stat().st_size // 1024} KB)")
-
-
 def main():
     manifest = json.loads((SRC / "manifest.json").read_text(encoding="utf-8"))
+    registry = json.loads((SRC / "marketplace" / "registry.json").read_text(encoding="utf-8"))
+    offline_bank = collect_offline_bank(registry)
     generate_icons()
-    sync_extension_bundle(manifest)
-    build_standalone_userscript(manifest)
+    sync_extension_bundle(manifest, registry, offline_bank)
+    build_standalone_userscript(manifest, registry, offline_bank)
     build_extension_zip(manifest)
     verify_js_syntax()
+
+    # Keep wiki-build/ in sync
+    import publish_wiki
+    publish_wiki.generate_wiki_pages()
     print("[build] Done!")
 
 

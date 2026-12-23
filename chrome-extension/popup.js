@@ -1,97 +1,55 @@
 "use strict";
 
-const inpUrl = document.getElementById("inp-url");
-const btnProbe = document.getElementById("btn-probe");
-const btnClear = document.getElementById("btn-clear");
-const btnApplyNow = document.getElementById("btn-apply-now");
-const btnSkipNow = document.getElementById("btn-skip-now");
-const statusMsg = document.getElementById("status-msg");
 const verBadge = document.getElementById("ver-badge");
-const updateAlert = document.getElementById("update-alert");
-const uaTitle = document.getElementById("ua-title");
-const uaLog = document.getElementById("ua-log");
-
-let pendingProbe = null;
+const instCount = document.getElementById("inst-count");
+const instList = document.getElementById("inst-list");
+const statusMsg = document.getElementById("status-msg");
+const btnClear = document.getElementById("btn-clear");
 
 function setStatus(text, kind = "") {
   statusMsg.textContent = text;
   statusMsg.className = "status" + (kind ? " " + kind : "");
 }
 
-function renderProbeAlert(probe) {
-  if (probe && probe.ok && probe.hasUpdate) {
-    pendingProbe = probe;
-    uaTitle.textContent = `✨ 发现新版本 v${probe.localVersion} → v${probe.remoteVersion}`;
-    uaLog.textContent = probe.changelog || "检测到远端新版本，点击「立即更新」即可热同步。";
-    updateAlert.classList.add("show");
-  } else {
-    pendingProbe = null;
-    updateAlert.classList.remove("show");
+function renderState(res) {
+  if (!res || !res.ok) return;
+  verBadge.textContent = "Core v" + (res.coreVersion || "1.1.0");
+  const plugins = Object.values(res.installedPlugins || {});
+  instCount.textContent = `${plugins.length} 个`;
+  instList.innerHTML = "";
+  if (plugins.length === 0) {
+    instList.innerHTML = `<div class="hint">尚未安装功能，请在 ERP 3D 页点击左上角「插件市场」自由勾选安装。</div>`;
+    return;
+  }
+  for (const p of plugins) {
+    const row = document.createElement("div");
+    row.className = "plugin-item";
+    const left = document.createElement("span");
+    left.innerHTML = `<b>${p.name || p.id}</b><span class="plugin-ver">v${p.version || "1.0.0"}</span>`;
+    const btnDel = document.createElement("button");
+    btnDel.textContent = "卸载";
+    btnDel.style.cssText = "flex:0 0 auto;height:22px;padding:0 8px;font-size:11px;color:#dc2626;border-color:#fecaca;background:#fef2f2;";
+    btnDel.addEventListener("click", () => {
+      chrome.runtime.sendMessage({ type: "DFMP_REMOVE_PLUGIN", id: p.id }, () => {
+        setStatus(`已卸载「${p.name || p.id}」（刷新 ERP 页生效）`, "ok");
+        loadState();
+      });
+    });
+    row.appendChild(left);
+    row.appendChild(btnDel);
+    instList.appendChild(row);
   }
 }
 
-chrome.runtime.sendMessage({ type: "DFMP_GET_HOT_CACHE" }, (res) => {
-  if (!res || !res.ok) return;
-  inpUrl.value = res.baseUrl || "";
-  verBadge.textContent = "v" + (res.installedVersion || "1.0.0");
-  if (res.lastProbe && res.lastProbe.hasUpdate) {
-    renderProbeAlert(res.lastProbe);
-  }
-  if (res.cache) {
-    const cnt = Array.isArray(res.cache.modules) ? res.cache.modules.length : 0;
-    setStatus(`当前热更新缓存 v${res.cache.platformVersion}（${cnt} 个模块）`, "ok");
-  }
-});
-
-btnProbe.addEventListener("click", () => {
-  const url = inpUrl.value.trim().replace(/\/+$/, "");
-  if (url) chrome.runtime.sendMessage({ type: "DFMP_SET_URL", baseUrl: url });
-  setStatus("正在连接 GitHub 检测更新...");
-  chrome.runtime.sendMessage({ type: "DFMP_PROBE_UPDATES", baseUrl: url }, (res) => {
-    if (!res || !res.ok) {
-      setStatus((res && res.message) || "检测更新失败", "err");
-      return;
-    }
-    if (res.hasUpdate) {
-      renderProbeAlert(res);
-      setStatus(`发现新版本 v${res.remoteVersion}，请点击上方「立即更新」确认`, "ok");
-    } else {
-      renderProbeAlert(null);
-      setStatus(`当前已是最新版本 v${res.localVersion} ✓`, "ok");
-    }
-  });
-});
-
-btnApplyNow.addEventListener("click", () => {
-  if (!pendingProbe) return;
-  btnApplyNow.disabled = true;
-  btnApplyNow.textContent = "更新中...";
-  setStatus("正在下载并应用新版本...");
-  chrome.runtime.sendMessage({
-    type: "DFMP_APPLY_UPDATES",
-    baseUrl: pendingProbe.resolvedBaseUrl || inpUrl.value.trim(),
-    manifest: pendingProbe.manifest
-  }, (res) => {
-    btnApplyNow.disabled = false;
-    btnApplyNow.textContent = "立即更新";
-    if (res && res.ok) {
-      verBadge.textContent = "v" + ((res.cache && res.cache.platformVersion) || pendingProbe.remoteVersion);
-      renderProbeAlert(null);
-      setStatus((res.message || "更新成功") + "（刷新 ERP 页面生效）", "ok");
-    } else {
-      setStatus((res && res.message) || "更新失败", "err");
-    }
-  });
-});
-
-btnSkipNow.addEventListener("click", () => {
-  updateAlert.classList.remove("show");
-  setStatus("已暂缓更新，可随时重新点击「检测更新」");
-});
+function loadState() {
+  chrome.runtime.sendMessage({ type: "DFMP_GET_STATE" }, renderState);
+}
 
 btnClear.addEventListener("click", () => {
-  chrome.runtime.sendMessage({ type: "DFMP_CLEAR_HOT_CACHE" }, () => {
-    renderProbeAlert(null);
-    setStatus("已清除热更新缓存，刷新页面将使用内置模块", "ok");
+  chrome.runtime.sendMessage({ type: "DFMP_CLEAR_CACHE" }, () => {
+    setStatus("已清空本地缓存（刷新 ERP 页生效）", "ok");
+    loadState();
   });
 });
+
+loadState();

@@ -1,11 +1,11 @@
 /**
- * SMT DFM Platform Chrome Extension — ISOLATED World Bridge
- * Connects MAIN world platform runtime to chrome.storage.local & background hot-updater.
+ * SMT DFM Platform Chrome Extension — ISOLATED World Bridge (v1.1.0)
+ * Bridges MAIN world Plugin Marketplace <-> chrome.storage.local & background CORS-free fetch.
  */
 (function () {
   "use strict";
 
-  const CHANNEL = "DFMP_EXT_BRIDGE_V1";
+  const CHANNEL = "DFMP_EXT_BRIDGE_V2";
 
   function sendToMain(type, payload, reqId) {
     window.postMessage({ channel: CHANNEL, dir: "from-ext", type, payload, reqId }, "*");
@@ -16,7 +16,6 @@
       return;
     }
     const { type, payload, reqId } = ev.data;
-
     const forward = (runtimeMsg) => {
       chrome.runtime.sendMessage(runtimeMsg, (res) => {
         if (chrome.runtime.lastError) {
@@ -27,32 +26,22 @@
       });
     };
 
-    if (type === "PROBE_UPDATES") {
-      forward({ type: "DFMP_PROBE_UPDATES", baseUrl: payload && payload.baseUrl });
-    } else if (type === "APPLY_UPDATES") {
-      forward({
-        type: "DFMP_APPLY_UPDATES",
-        baseUrl: payload && payload.baseUrl,
-        manifest: payload && payload.manifest
-      });
-    } else if (type === "CHECK_UPDATES") {
-      forward({ type: "DFMP_CHECK_UPDATES", baseUrl: payload && payload.baseUrl });
-    } else if (type === "GET_HOT_CACHE") {
-      forward({ type: "DFMP_GET_HOT_CACHE" });
-    } else if (type === "SET_URL") {
-      forward({ type: "DFMP_SET_URL", baseUrl: payload && payload.baseUrl });
-    } else if (type === "CLEAR_HOT_CACHE") {
-      forward({ type: "DFMP_CLEAR_HOT_CACHE" });
+    if (type === "FETCH_TEXT") {
+      forward({ type: "DFMP_FETCH_TEXT", url: payload && payload.url, timeoutMs: payload && payload.timeoutMs });
+    } else if (type === "GET_STATE") {
+      forward({ type: "DFMP_GET_STATE" });
+    } else if (type === "SAVE_PLUGIN") {
+      forward({ type: "DFMP_SAVE_PLUGIN", record: payload && payload.record });
+    } else if (type === "REMOVE_PLUGIN") {
+      forward({ type: "DFMP_REMOVE_PLUGIN", id: payload && payload.id });
+    } else if (type === "SET_URLS") {
+      forward({ type: "DFMP_SET_URLS", coreBaseUrl: payload && payload.coreBaseUrl, registryUrl: payload && payload.registryUrl });
+    } else if (type === "PROBE_CORE") {
+      forward({ type: "DFMP_PROBE_CORE", baseUrl: payload && payload.baseUrl });
+    } else if (type === "APPLY_CORE") {
+      forward({ type: "DFMP_APPLY_CORE", baseUrl: payload && payload.baseUrl, manifest: payload && payload.manifest });
+    } else if (type === "CLEAR_CACHE") {
+      forward({ type: "DFMP_CLEAR_CACHE" });
     }
-  });
-
-  // Push any cached hot-updated modules & configured base URL to MAIN world on page load
-  chrome.runtime.sendMessage({ type: "DFMP_GET_HOT_CACHE" }, (res) => {
-    if (chrome.runtime.lastError || !res || !res.ok) return;
-    sendToMain("BOOT_HOT_CACHE", {
-      baseUrl: res.baseUrl || "",
-      installedVersion: res.installedVersion || "",
-      cache: res.cache || null
-    });
   });
 })();
