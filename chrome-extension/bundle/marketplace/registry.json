@@ -17,7 +17,7 @@
       "author": "SMT DFM Team",
       "updatedAt": "2026-12-24",
       "minCoreVersion": "2.0.0",
-      "defaultInstalled": false,
+      "defaultInstalled": true,
       "description": "在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。",
       "highlights": [
         "支持同时保留多条不同高对比色彩的 2D 测量线，不再覆盖上一次测量",

@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.3";
+  const CORE_VERSION = "2.2.4";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -1000,6 +1000,13 @@
         this.installedStore = {};
       }
 
+      if (Object.keys(this.installedStore).length > 0) {
+        storageSet("default_plugins_seeded_v1", true);
+      } else if (!storageGet("default_plugins_seeded_v1", false)) {
+        // First-time install: seed defaultInstalled plugins immediately if offline bank is present
+        await this._seedDefaultPluginsFromOfflineBank();
+      }
+
       // Execute each user-installed plugin independently
       for (const rec of Object.values(this.installedStore)) {
         if (!rec || !rec.id || !rec.code) continue;
@@ -1011,6 +1018,60 @@
         }
       }
       this._syncInstalledAndMarketUI();
+    }
+
+    async _seedDefaultPluginsFromOfflineBank() {
+      const reg = global.__DFM_OFFLINE_REGISTRY__;
+      const bank = global.__DFM_OFFLINE_PLUGIN_BANK__;
+      if (!reg || !Array.isArray(reg.plugins) || !bank) return false;
+      const defaults = reg.plugins.filter((p) => p && p.id && p.defaultInstalled === true && bank[p.id]);
+      if (defaults.length === 0) return false;
+      const host = getHost();
+      for (const pm of defaults) {
+        const rec = {
+          id: String(pm.id),
+          name: pm.name || pm.id,
+          shortName: pm.shortName || pm.name || pm.id,
+          version: pm.version || "1.0.0",
+          category: pm.category || "",
+          description: pm.description || "",
+          entryUrl: pm.entryUrl || "",
+          wikiDocUrl: pm.wikiDocUrl || "",
+          enabled: true,
+          code: bank[pm.id],
+          installedAt: new Date().toISOString()
+        };
+        this.installedStore[rec.id] = rec;
+        if (typeof host.saveInstalledPlugin === "function") {
+          await Promise.resolve(host.saveInstalledPlugin(rec));
+        } else {
+          storageSet("installed_plugins_v2", this.installedStore);
+        }
+      }
+      storageSet("default_plugins_seeded_v1", true);
+      return true;
+    }
+
+    async _maybeSeedDefaultPluginsFromMarket() {
+      if (storageGet("default_plugins_seeded_v1", false)) return;
+      if (Object.keys(this.installedStore).length > 0) {
+        storageSet("default_plugins_seeded_v1", true);
+        return;
+      }
+      const catalog = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins))
+        ? this.marketRegistry.plugins
+        : [];
+      const defaults = catalog.filter((p) => p && p.id && p.defaultInstalled === true);
+      if (defaults.length === 0) return;
+      storageSet("default_plugins_seeded_v1", true);
+      const installedNames = [];
+      for (const pm of defaults) {
+        const res = await this.installOrUpdatePlugin(pm, { isUpdate: false, silent: true });
+        if (res && res.ok) installedNames.push(pm.name || pm.id);
+      }
+      if (installedNames.length > 0) {
+        this.toast(`已默认安装「${installedNames.join("、")}」（可在插件市场自由卸载）`, 3600, "ok");
+      }
     }
 
     async _execPluginCode(code, label) {
@@ -1548,6 +1609,7 @@
         this.pendingCoreUpdate = null;
         this.pendingPluginUpdates = [];
         storageSet("ignored_update_sig", "");
+        storageSet("default_plugins_seeded_v1", false);
         this._syncInstalledAndMarketUI();
         this.toast("已清空已安装插件与更新缓存");
       });
@@ -1955,6 +2017,7 @@
 
       this.marketRegistry = loaded;
       this.marketSourceUsed = usedUrl;
+      await this._maybeSeedDefaultPluginsFromMarket();
       this._computePluginUpdates();
       this._syncInstalledAndMarketUI();
 
@@ -1993,7 +2056,7 @@
     }
 
     async installOrUpdatePlugin(pluginMeta, opts) {
-      const { isUpdate = false } = opts || {};
+      const { isUpdate = false, silent = false } = opts || {};
       if (!pluginMeta || !pluginMeta.id) return { ok: false, message: "无效的插件信息" };
       const id = String(pluginMeta.id);
 
@@ -2046,15 +2109,18 @@
       await this._execPluginCode(code, `market/${id}@${rec.version}.js`);
       this._computePluginUpdates();
       this._syncInstalledAndMarketUI();
-      this.toast(
-        isUpdate
-          ? `已单独升级「${rec.name}」至 v${rec.version}`
-          : `已安装并启用「${rec.name}」v${rec.version}`
-      );
+      if (!silent) {
+        this.toast(
+          isUpdate
+            ? `已单独升级「${rec.name}」至 v${rec.version}`
+            : `已安装并启用「${rec.name}」v${rec.version}`
+        );
+      }
       return { ok: true, record: rec };
     }
 
     async uninstallPlugin(id) {
+      storageSet("default_plugins_seeded_v1", true);
       const rec = this.installedStore[id];
       const label = (rec && rec.name) || (this.modules.get(id)?.def?.name) || id;
       this._unmountModule(id);

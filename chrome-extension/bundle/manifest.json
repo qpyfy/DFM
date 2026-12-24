@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.2.3",
+  "platformVersion": "2.2.4",
   "updatedAt": "2026-12-24",
-  "changelog": "原地一键检测并更新（v2.2.3）：在设置页点击「检测主插件更新」发现新版本后，按钮原地直接变为「立即更新 vX.Y.Z」，更新完后变为「刷新生效 (F5)」，无需关窗外点；同步精简 README 文档。",
+  "changelog": "首次默认安装测量标尺（v2.2.4）：新用户首次安装平台即自动装好「2D 多次测量标尺」开箱可用，用户后续仍可在插件市场随时卸载或单独升级，不影响已有用户的自定义选择。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.2.3",
+    "version": "2.2.4",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

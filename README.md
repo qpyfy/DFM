@@ -62,7 +62,7 @@
 
 如果不想安装油猴，可直接加载原生浏览器扩展：
 
-1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.3.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.2.3.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
+1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.4.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.2.4.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
 2. 地址栏输入 `edge://extensions/`（或 `chrome://extensions/`）回车，开启 **「开发人员模式」**（参考上方第 2.1 步截图）。
 3. 点击页面上方的 **「加载解压缩的扩展」**，选择刚刚解压出的文件夹。
 4. 确认 **「SMT DFM ERP 增强插件平台」** 开关为开启状态，回到 ERP 3D 页面按 **`F5` 刷新** 即可。
