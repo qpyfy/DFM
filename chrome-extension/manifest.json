@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SMT DFM ERP 增强插件平台",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "嘉立创内网 ERP 增强插件平台：主程序与功能解耦，内置 GitHub Wiki 插件市场，自由按需安装与单独升级功能。",
   "permissions": [
     "storage"

@@ -24,7 +24,7 @@
 |---|---|---|---|
 | **方式 A：油猴脚本（独立开箱版 · 推荐）** | 绝大多数同事 | 点一下链接即可安装、内置离线兜底、自动检测更新 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js" target="_blank" rel="noopener noreferrer">一键安装独立版</a> |
 | **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、随更随用 | 仅 6 KB，主程序与市场插件全量自动缓存与热更新 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js" target="_blank" rel="noopener noreferrer">一键安装轻壳版</a> |
-| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压加载即用，自带扩展管理弹窗 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.1.0.zip" target="_blank" rel="noopener noreferrer">下载 v2.1.0 扩展包 (.zip)</a> |
+| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压加载即用，自带扩展管理弹窗 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.0.zip" target="_blank" rel="noopener noreferrer">下载 v2.2.0 扩展包 (.zip)</a> |
 | **在线插件展示墙（GitHub Wiki）** | 浏览全部可选功能 | 3D 纯白展台浏览全部插件、详情页与独立版本日志 | <a href="https://github.com/qpyfy/DFM/wiki/Registry" target="_blank" rel="noopener noreferrer">进入插件展示墙 (Registry)</a> |
 
 ---
@@ -75,7 +75,7 @@
 
 如果不想安装油猴，可直接加载原生浏览器扩展：
 
-1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.1.0.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.1.0.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
+1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.0.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.2.0.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
 2. 地址栏输入 `edge://extensions/`（或 `chrome://extensions/`）回车，开启 **「开发人员模式」**（参考上方第 2.1 步截图）。
 3. 点击页面上方的 **「加载解压缩的扩展」**，选择刚刚解压出的文件夹。
 4. 确认 **「SMT DFM ERP 增强插件平台」** 开关为开启状态，回到 ERP 3D 页面按 **`F5` 刷新** 即可。
@@ -93,7 +93,7 @@
 | **BOM C编号快查** | `v1.0.0` | 自动生效 | BOM 表格中任意立创 C 编号 **单击静默复制**（带绿色反馈与提示，不误跳网页），**双击直达立创商城对应器件页**；零 DOM 侵入兼容 ERP 虚拟滚动表格 |
 
 ### 悬浮工具条快捷操作
-- **低存在感静默态**：默认贴右侧竖排半透明静默，鼠标悬停或启用工具时清晰浮现；单击顶部把手可折叠为 34px 小圆钮，拖动到左右屏边自动贴边竖排。
+- **低存在感静默态**：默认贴右侧竖排半透明静默，鼠标悬停或启用工具时清晰浮现；单击顶部把手可折叠为 30px 极简小圆钮，拖动到左右屏边自动贴边竖排。
 - **全局命令面板**：任意时候按 **`Alt + K`** 呼出快捷命令搜索（支持切深/浅磨砂主题、直达功能与插件市场）。
 
 ---

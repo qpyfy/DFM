@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.1.0";
+  const CORE_VERSION = "2.2.0";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -35,7 +35,11 @@
     layers: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
     guide: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>`,
     code: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`,
-    defaultPlugin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`
+    defaultPlugin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`,
+    search: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
+    moreH: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.4"></circle><circle cx="5" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>`,
+    refresh: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`,
+    resetPos: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg>`
   };
 
   // Built-in 3D Trophy Pedestal Material Presets (minimalist architectural white + black shadow by default!)
@@ -919,6 +923,7 @@
       this.updateCardEl = null;
       this.toastEl = null;
       this.modalEl = null;
+      this.mgrMenuEl = null;
       this.toastTimer = 0;
       this._dockCollapsed = Boolean(storageGet("dock_collapsed", false));
       this._glassTheme = storageGet("glass_theme", "light") === "dark" ? "dark" : "light";
@@ -1179,47 +1184,43 @@
         await this._applyPromptUpdates();
       });
 
-      // Plugin Marketplace & Manager Modal (3 Tabs: 插件市场 / 已安装 / 设置与更新源)
+      // Ultra-Low-Entropy Compact Marketplace Modal (First Screen = ONLY Showcase Wall; Secondary Info -> Secondary Menu!)
       const backdrop = document.createElement("div");
       backdrop.className = "dfmp-modal-backdrop";
       backdrop.innerHTML = `
         <div class="dfmp-modal dfmp-market-modal" role="dialog" aria-label="SMT DFM 插件市场">
           <div class="dfmp-modal-head">
             <div class="dfmp-modal-title">
-              <span>SMT DFM 插件市场</span>
-              <span class="dfmp-tag" id="dfmp-mgr-mode">Core v${CORE_VERSION}</span>
+              <span>插件市场</span>
+              <div class="dfmp-seg-nav">
+                <button class="dfmp-seg-btn active" data-tab="market">
+                  <span>展墙</span>
+                  <span class="dfmp-seg-cnt" id="dfmp-tab-cnt-market">0</span>
+                </button>
+                <button class="dfmp-seg-btn" data-tab="installed">
+                  <span>已装</span>
+                  <span class="dfmp-seg-cnt" id="dfmp-tab-cnt-installed">0</span>
+                </button>
+              </div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <a class="dfmp-wiki-link" href="${DEFAULT_WIKI_PAGE_URL}" target="_blank" rel="noopener noreferrer" title="在 GitHub Wiki 查看完整插件市场目录与文档">${ICONS.book}<span>GitHub Wiki 市场</span>${ICONS.ext}</a>
-              <button class="dfmp-close-btn" id="dfmp-mgr-close" title="关闭">${ICONS.close}</button>
+            <div class="dfmp-head-actions">
+              <button class="dfmp-head-ico-btn" id="dfmp-btn-toggle-search" title="搜索与分类筛选">${ICONS.search}</button>
+              <button class="dfmp-head-ico-btn" id="dfmp-btn-mgr-menu" title="更多操作与设置">
+                ${ICONS.moreH}
+                <span class="dfmp-update-dot" id="dfmp-tab-cnt-core" style="top:3px;right:3px;"></span>
+              </button>
+              <button class="dfmp-head-ico-btn" id="dfmp-mgr-close" title="关闭">${ICONS.close}</button>
             </div>
           </div>
 
-          <div class="dfmp-tabs">
-            <button class="dfmp-tab-btn active" data-tab="market">
-              ${ICONS.store}<span>插件市场</span>
-              <span class="dfmp-tab-count" id="dfmp-tab-cnt-market">0</span>
-            </button>
-            <button class="dfmp-tab-btn" data-tab="installed">
-              ${ICONS.cube}<span>已安装功能</span>
-              <span class="dfmp-tab-count" id="dfmp-tab-cnt-installed">0</span>
-            </button>
-            <button class="dfmp-tab-btn" data-tab="settings">
-              ${ICONS.sliders}<span>市场与主程序设置</span>
-              <span class="dfmp-tab-count warn" id="dfmp-tab-cnt-core" style="display:none;">NEW</span>
-            </button>
-          </div>
-
-          <div class="dfmp-modal-body">
-            <!-- Tab 1: 3D Trophy Showcase Marketplace + Dedicated Plugin Detail View -->
+          <div class="dfmp-modal-body" style="padding:12px 14px;">
+            <!-- Tab 1: Pure First-Screen 3D Trophy Showcase Wall + Dedicated Detail Page -->
             <div class="dfmp-tab-pane active" id="dfmp-pane-market">
-              <div id="dfmp-market-wall-view" style="display:flex;flex-direction:column;gap:11px;">
-                <div class="dfmp-market-toolbar">
-                  <input type="text" class="dfmp-input" id="dfmp-market-search" placeholder="搜索奖杯展示墙插件（如 测距 / 插件 / BOM / C编号）..." />
-                  <button class="dfmp-btn" id="dfmp-btn-refresh-market">刷新市场</button>
+              <div id="dfmp-market-wall-view" style="display:flex;flex-direction:column;gap:8px;">
+                <div class="dfmp-search-drawer" id="dfmp-search-drawer">
+                  <input type="text" class="dfmp-input" id="dfmp-market-search" placeholder="搜索插件名称、标签或功能..." />
+                  <div class="dfmp-cat-pills" id="dfmp-cat-pills"></div>
                 </div>
-                <div class="dfmp-cat-pills" id="dfmp-cat-pills"></div>
-                <div class="dfmp-update-msg" id="dfmp-market-status">正在读取 GitHub Wiki 插件市场...</div>
                 <div class="dfmp-trophy-wall">
                   <div class="dfmp-trophy-grid" id="dfmp-market-list"></div>
                 </div>
@@ -1234,14 +1235,19 @@
                 <button class="dfmp-btn warn" id="dfmp-btn-update-all-plugins" style="height:26px;font-size:11.5px;">全部单独升级</button>
               </div>
               <div class="dfmp-section-title">
-                <span>已自主安装的功能插件（独立更新，不随主插件强制覆盖）</span>
+                <span>已安装功能</span>
                 <span style="font-weight:400;color:var(--dfmp-ink-2);" id="dfmp-mgr-engine-state">等待 3D 引擎...</span>
               </div>
               <div class="dfmp-module-list" id="dfmp-installed-list"></div>
             </div>
 
-            <!-- Tab 3: Core & Marketplace Source Settings -->
+            <!-- Secondary View: Core & Marketplace Source Settings (opened from Secondary Menu!) -->
             <div class="dfmp-tab-pane" id="dfmp-pane-settings">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px;">
+                <button class="dfmp-btn" id="dfmp-settings-back" style="height:26px;font-size:11.5px;">${ICONS.arrowLeft}<span>返回展墙</span></button>
+                <span class="dfmp-tag" id="dfmp-mgr-mode">Core v${CORE_VERSION}</span>
+              </div>
+
               <div class="dfmp-mgr-update-banner" id="dfmp-core-update-banner">
                 <span id="dfmp-core-update-text">主插件平台发现新版本</span>
                 <button class="dfmp-btn primary" id="dfmp-btn-apply-core" style="height:26px;font-size:11.5px;">更新主插件</button>
@@ -1249,7 +1255,7 @@
 
               <div>
                 <div class="dfmp-section-title">
-                  <span>GitHub Wiki 插件市场源（功能插件目录）</span>
+                  <span>GitHub Wiki 插件市场源</span>
                   <span style="font-weight:400;color:var(--dfmp-ink-2);">功能按需下载、单独升级</span>
                 </div>
                 <div class="dfmp-update-box">
@@ -1257,14 +1263,14 @@
                     <input type="text" class="dfmp-input" id="dfmp-inp-registry-url" placeholder="${DEFAULT_REGISTRY_SOURCES[0]}" />
                     <button class="dfmp-btn primary" id="dfmp-btn-save-registry">保存并刷新</button>
                   </div>
-                  <div class="dfmp-update-msg" id="dfmp-registry-msg">默认读取 GitHub Wiki (qpyfy/DFM/wiki/Registry)，失败时自动降级仓库清单与 jsDelivr 镜像</div>
+                  <div class="dfmp-update-msg" id="dfmp-registry-msg">默认读取 GitHub Wiki Registry，失败时自动降级仓库清单</div>
                 </div>
               </div>
 
               <div>
                 <div class="dfmp-section-title">
-                  <span>主插件核心更新源（与功能插件完全分离）</span>
-                  <span style="font-weight:400;color:var(--dfmp-ink-2);">当前 Core v${CORE_VERSION}</span>
+                  <span>主插件核心更新源</span>
+                  <span style="font-weight:400;color:var(--dfmp-ink-2);">Core v${CORE_VERSION}</span>
                 </div>
                 <div class="dfmp-update-box">
                   <div class="dfmp-input-row">
@@ -1272,7 +1278,7 @@
                     <button class="dfmp-btn" id="dfmp-btn-probe-core">检测主插件更新</button>
                   </div>
                   <div style="display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
-                    <div class="dfmp-update-msg" id="dfmp-core-msg">主插件仅负责平台壳体与市场管理，更新主插件不会重置已选功能</div>
+                    <div class="dfmp-update-msg" id="dfmp-core-msg">主插件升级不影响已选功能</div>
                     <div style="display:flex;gap:6px;">
                       <button class="dfmp-btn" id="dfmp-btn-restore-defaults" style="height:26px;font-size:11.5px;">恢复默认源</button>
                       <button class="dfmp-btn danger-outline" id="dfmp-btn-clear-cache" style="height:26px;font-size:11.5px;">清空缓存</button>
@@ -1282,15 +1288,39 @@
               </div>
             </div>
           </div>
-
-          <div class="dfmp-modal-foot">
-            <span id="dfmp-mgr-foot-info">Core v${CORE_VERSION}</span>
-            <button class="dfmp-btn" id="dfmp-btn-reset-pos" style="height:26px;font-size:11.5px;">重置工具条位置</button>
-          </div>
         </div>
       `;
       root.appendChild(backdrop);
       this.modalEl = backdrop;
+
+      // Secondary Menu mounted directly on root (position:fixed so never clipped by compact modal!)
+      const mgrMenu = document.createElement("div");
+      mgrMenu.className = "dfmp-mgr-menu";
+      mgrMenu.id = "dfmp-mgr-menu";
+      mgrMenu.innerHTML = `
+        <button class="dfmp-menu-item" id="dfmp-btn-refresh-market">
+          <span class="dfmp-menu-item-l">${ICONS.refresh}<span>刷新市场目录</span></span>
+        </button>
+        <button class="dfmp-menu-item" id="dfmp-menu-theme">
+          <span class="dfmp-menu-item-l">${this._glassTheme === "dark" ? ICONS.sun : ICONS.moon}<span>${this._glassTheme === "dark" ? "切换浅色风格" : "切换深色风格"}</span></span>
+        </button>
+        <button class="dfmp-menu-item" id="dfmp-menu-settings">
+          <span class="dfmp-menu-item-l">${ICONS.sliders}<span>更新源与主程序设置</span></span>
+        </button>
+        <button class="dfmp-menu-item" id="dfmp-btn-reset-pos">
+          <span class="dfmp-menu-item-l">${ICONS.resetPos}<span>重置悬浮条位置</span></span>
+        </button>
+        <div class="dfmp-menu-sep"></div>
+        <a class="dfmp-menu-item" href="${DEFAULT_WIKI_PAGE_URL}/Registry" target="_blank" rel="noopener noreferrer">
+          <span class="dfmp-menu-item-l">${ICONS.book}<span>GitHub Wiki 展示墙</span></span>
+          ${ICONS.ext}
+        </a>
+        <div class="dfmp-menu-sep"></div>
+        <div class="dfmp-menu-meta" id="dfmp-mgr-foot-info">Core v${CORE_VERSION}</div>
+        <div class="dfmp-menu-meta" id="dfmp-market-status" style="padding-top:0;">就绪</div>
+      `;
+      root.appendChild(mgrMenu);
+      this.mgrMenuEl = mgrMenu;
 
       // Floating Hover Detail Panel for Trophy Showcase slots
       const hoverPanel = document.createElement("div");
@@ -1308,18 +1338,86 @@
         if (e.target === backdrop) this.closeManager();
       });
 
-      // Tabs
-      for (const btn of backdrop.querySelectorAll(".dfmp-tab-btn")) {
-        btn.addEventListener("click", () => this._switchTab(btn.dataset.tab));
+      // Segmented top tabs
+      for (const btn of backdrop.querySelectorAll(".dfmp-seg-btn")) {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.tab === "market") this.selectedDetailPluginId = null;
+          this._switchTab(btn.dataset.tab);
+        });
       }
 
-      // Marketplace search & refresh
+      // Collapsible search drawer toggle
+      const searchDrawer = backdrop.querySelector("#dfmp-search-drawer");
+      const btnToggleSearch = backdrop.querySelector("#dfmp-btn-toggle-search");
       const searchInp = backdrop.querySelector("#dfmp-market-search");
+      btnToggleSearch.addEventListener("click", () => {
+        if (this.activeTab !== "market" || this.selectedDetailPluginId) {
+          this.selectedDetailPluginId = null;
+          this._switchTab("market");
+          this._renderMarketList();
+        }
+        const open = searchDrawer.classList.toggle("open");
+        btnToggleSearch.classList.toggle("active", open);
+        if (open) setTimeout(() => searchInp.focus(), 20);
+        else {
+          searchInp.value = "";
+          this.marketSearch = "";
+          this.marketCategory = "全部";
+          this._renderMarketCategories();
+          this._renderMarketList();
+        }
+      });
+
+      // Secondary menu dropdown (fixed-positioned on root, never clipped by modal!)
+      const mgrMenu = this.mgrMenuEl;
+      const btnMgrMenu = backdrop.querySelector("#dfmp-btn-mgr-menu");
+      this._closeMgrMenu = () => {
+        if (mgrMenu) mgrMenu.classList.remove("open");
+        if (btnMgrMenu) btnMgrMenu.classList.remove("active");
+      };
+      btnMgrMenu.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !mgrMenu.classList.contains("open");
+        if (willOpen) {
+          const r = btnMgrMenu.getBoundingClientRect();
+          const menuW = 204;
+          const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, r.right - menuW));
+          const top = Math.max(8, Math.min(window.innerHeight - 220, r.bottom + 6));
+          mgrMenu.style.left = `${Math.round(left)}px`;
+          mgrMenu.style.top = `${Math.round(top)}px`;
+          mgrMenu.classList.add("open");
+          btnMgrMenu.classList.add("active");
+        } else {
+          this._closeMgrMenu();
+        }
+      });
+      document.addEventListener("pointerdown", (e) => {
+        if (mgrMenu && mgrMenu.classList.contains("open")) {
+          if (!mgrMenu.contains(e.target) && !btnMgrMenu.contains(e.target)) {
+            this._closeMgrMenu();
+          }
+        }
+      });
+
+      mgrMenu.querySelector("#dfmp-menu-theme").addEventListener("click", () => {
+        this._closeMgrMenu();
+        this.toggleGlassTheme();
+      });
+      mgrMenu.querySelector("#dfmp-menu-settings").addEventListener("click", () => {
+        this._closeMgrMenu();
+        this._switchTab("settings");
+      });
+      backdrop.querySelector("#dfmp-settings-back").addEventListener("click", () => {
+        this._switchTab("market");
+      });
+
+      // Marketplace search & refresh
       searchInp.addEventListener("input", () => {
         this.marketSearch = searchInp.value.trim().toLowerCase();
         this._renderMarketList();
       });
-      backdrop.querySelector("#dfmp-btn-refresh-market").addEventListener("click", () => {
+      mgrMenu.querySelector("#dfmp-btn-refresh-market").addEventListener("click", () => {
+        this._closeMgrMenu();
         this.refreshMarketplace({ silent: false, forcePrompt: false });
       });
 
@@ -1399,7 +1497,8 @@
         this.toast("已清空已安装插件与更新缓存");
       });
 
-      backdrop.querySelector("#dfmp-btn-reset-pos").addEventListener("click", () => {
+      mgrMenu.querySelector("#dfmp-btn-reset-pos").addEventListener("click", () => {
+        this._closeMgrMenu();
         this._dockCollapsed = false;
         storageSet("dock_collapsed", false);
         storageSet("dock_pos_v2", null);
@@ -1453,6 +1552,10 @@
         themeBtn.innerHTML = this._glassTheme === "dark"
           ? `${ICONS.sun}<span>切换浅色玻璃</span>`
           : `${ICONS.moon}<span>切换深色玻璃</span>`;
+      }
+      const menuThemeBtn = this.mgrMenuEl ? this.mgrMenuEl.querySelector("#dfmp-menu-theme") : null;
+      if (menuThemeBtn) {
+        menuThemeBtn.innerHTML = `<span class="dfmp-menu-item-l">${this._glassTheme === "dark" ? ICONS.sun : ICONS.moon}<span>${this._glassTheme === "dark" ? "切换浅色风格" : "切换深色风格"}</span></span>`;
       }
       if (this.cmdEl && this.cmdEl.classList.contains("open")) this._renderCmdPalette?.();
       if (this.modalEl && this.modalEl.classList.contains("open")) {
@@ -1611,8 +1714,9 @@
     _switchTab(tab) {
       this.activeTab = tab || "market";
       this._hideHoverPanel();
+      if (typeof this._closeMgrMenu === "function") this._closeMgrMenu();
       if (!this.modalEl) return;
-      for (const b of this.modalEl.querySelectorAll(".dfmp-tab-btn")) {
+      for (const b of this.modalEl.querySelectorAll(".dfmp-seg-btn")) {
         b.classList.toggle("active", b.dataset.tab === this.activeTab);
       }
       for (const p of this.modalEl.querySelectorAll(".dfmp-tab-pane")) {
@@ -2093,6 +2197,7 @@
 
     closeManager() {
       this._hideHoverPanel();
+      if (typeof this._closeMgrMenu === "function") this._closeMgrMenu();
       if (this.modalEl) this.modalEl.classList.remove("open");
     }
 
@@ -2135,7 +2240,7 @@
       instBadge.classList.toggle("warn", this.pendingPluginUpdates.length > 0);
 
       const coreBadge = this.modalEl.querySelector("#dfmp-tab-cnt-core");
-      coreBadge.style.display = this.pendingCoreUpdate ? "inline-block" : "none";
+      if (coreBadge) coreBadge.classList.toggle("show", Boolean(this.pendingCoreUpdate));
 
       // Update banners inside modal
       const instBanner = this.modalEl.querySelector("#dfmp-installed-update-banner");
@@ -2152,8 +2257,8 @@
           `主插件核心发现新版本 v${this.pendingCoreUpdate.localVersion} → v${this.pendingCoreUpdate.remoteVersion}`;
       }
 
-      this.modalEl.querySelector("#dfmp-mgr-foot-info").textContent =
-        `Core v${CORE_VERSION} · 已装 ${instCount} 个功能 · 市场共 ${marketCount} 个功能`;
+      const footInfo = this.mgrMenuEl ? this.mgrMenuEl.querySelector("#dfmp-mgr-foot-info") : null;
+      if (footInfo) footInfo.textContent = `Core v${CORE_VERSION} · 已装 ${instCount}/${marketCount}`;
 
       this._renderMarketStatus();
       this._renderMarketCategories();
@@ -2163,20 +2268,21 @@
     }
 
     _renderMarketStatus() {
-      if (!this.modalEl) return;
-      const el = this.modalEl.querySelector("#dfmp-market-status");
+      if (!this.mgrMenuEl) return;
+      const el = this.mgrMenuEl.querySelector("#dfmp-market-status");
+      if (!el) return;
       if (this.marketLoading) {
-        el.textContent = "正在从 GitHub Wiki 同步插件市场目录...";
-        el.className = "dfmp-update-msg";
+        el.textContent = "同步市场目录中...";
+        el.className = "dfmp-menu-meta";
       } else if (this.marketError) {
         el.textContent = this.marketError;
-        el.className = "dfmp-update-msg err";
+        el.className = "dfmp-menu-meta err";
       } else if (this.marketRegistry) {
         const srcLabel = this.marketSourceUsed.includes("/wiki/")
           ? "GitHub Wiki"
           : (this.marketSourceUsed.includes("jsdelivr") ? "jsDelivr 镜像" : this.marketSourceUsed);
-        el.textContent = `已连接市场源：${srcLabel}（更新日期：${this.marketRegistry.updatedAt || "-"}）`;
-        el.className = "dfmp-update-msg ok";
+        el.textContent = `${srcLabel} · ${this.marketRegistry.updatedAt || "-"}`;
+        el.className = "dfmp-menu-meta ok";
       }
     }
 
@@ -2251,15 +2357,12 @@
       slot.style.setProperty("--ped-glow", ped.glowColor);
       slot.style.setProperty("--ped-ink", ped.textColor);
 
-      const statusHtml = hasUpd
-        ? `<span class="dfmp-trophy-status has-update">${ICONS.update}<span>可升级</span></span>`
-        : (inst
-          ? `<span class="dfmp-trophy-status installed">${ICONS.check}<span>已安装</span></span>`
-          : "");
+      const dotHtml = hasUpd
+        ? `<span class="dfmp-ped-dot upd" title="有新版本可升级"></span>`
+        : (inst ? `<span class="dfmp-ped-dot" title="已安装"></span>` : "");
 
       slot.innerHTML = `
         <div class="dfmp-trophy-spotlight"></div>
-        ${statusHtml}
         <div class="dfmp-trophy-hero">
           <div class="dfmp-trophy-emblem">${iconSvg}</div>
           <div class="dfmp-trophy-contact-shadow"></div>
@@ -2275,9 +2378,8 @@
           </div>
         </div>
         <div class="dfmp-ped-caption">
-          <span class="dfmp-ped-serial">${this._esc(serialLine)}</span>
+          ${dotHtml}
           <span class="dfmp-ped-name">${this._esc(p.name || p.id)}</span>
-          <span class="dfmp-ped-plaque">${this._esc(metaLine)}</span>
         </div>
       `;
 

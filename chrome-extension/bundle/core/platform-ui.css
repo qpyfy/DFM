@@ -89,26 +89,25 @@
   box-sizing: border-box;
 }
 
-/* ===== Low-Profile Adaptive Floating Dock ===== */
+/* ===== Ultra-Compact Low-Profile Floating Dock (v2.2.0) ===== */
 .dfmp-dock {
   position: fixed;
   top: 64px;
-  right: 14px;
+  right: 12px;
   z-index: 99995;
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 4px 5px;
-  border-radius: 12px;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 10px;
   background: var(--dfmp-glass);
   border: 1px solid var(--dfmp-glass-border);
   box-shadow: var(--dfmp-glass-shadow);
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   user-select: none;
-  /* Ghost idle state: very low visual presence until hovered or a tool is active */
-  opacity: 0.50;
+  opacity: 0.44;
   transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
@@ -120,10 +119,9 @@
   box-shadow: var(--dfmp-glass-shadow-lg);
 }
 
-/* Vertical rail mode when snapped to left/right edge */
 .dfmp-dock.vertical {
   flex-direction: column;
-  padding: 5px 4px;
+  padding: 4px 3px;
 }
 
 .dfmp-dock.vertical .dfmp-dock-modules {
@@ -131,16 +129,15 @@
 }
 
 .dfmp-dock.vertical .dfmp-dock-sep {
-  width: 18px;
+  width: 14px;
   height: 1px;
   margin: 2px 0;
 }
 
-/* Collapsed mini pill mode (34x34px unobtrusive anchor!) */
 .dfmp-dock.collapsed {
-  padding: 3px;
+  padding: 2px;
   border-radius: 99px;
-  opacity: 0.42;
+  opacity: 0.38;
 }
 
 .dfmp-dock.collapsed:hover,
@@ -156,9 +153,9 @@
 
 .dfmp-dock-handle {
   position: relative;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -166,6 +163,8 @@
   color: var(--dfmp-ink-2);
   transition: background 0.15s, color 0.15s;
 }
+
+.dfmp-dock-handle svg { width: 12px; height: 12px; }
 
 .dfmp-dock-handle:hover {
   background: var(--dfmp-hover);
@@ -182,13 +181,13 @@
 
 .dfmp-status-dot {
   position: absolute;
-  right: 4px;
-  bottom: 4px;
-  width: 6px;
-  height: 6px;
+  right: 3px;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--dfmp-warn);
-  border: 1.2px solid var(--dfmp-glass-strong);
+  border: 1px solid var(--dfmp-glass-strong);
   transition: background 0.2s;
 }
 
@@ -198,7 +197,7 @@
 
 .dfmp-dock-sep {
   width: 1px;
-  height: 16px;
+  height: 14px;
   background: var(--dfmp-glass-border);
   margin: 0 2px;
   flex: 0 0 auto;
@@ -207,27 +206,27 @@
 .dfmp-dock-modules {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .dfmp-dock-extra {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
 .dfmp-dock.vertical .dfmp-dock-extra {
   flex-direction: column;
 }
 
-/* Compact Icon-First Tool Button (30x30px — scales cleanly to many plugins!) */
+/* Featherweight Icon Tool Button (26x26px) */
 .dfmp-icon-btn {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 7px;
   background: transparent;
   color: var(--dfmp-ink);
   font-family: inherit;
@@ -250,8 +249,8 @@
 }
 
 .dfmp-icon-btn svg {
-  width: 15px;
-  height: 15px;
+  width: 13.5px;
+  height: 13.5px;
   flex: 0 0 auto;
 }
 
@@ -785,12 +784,13 @@
 }
 
 .dfmp-modal {
-  width: 840px;
-  max-width: 94vw;
-  max-height: 88vh;
+  position: relative;
+  width: 600px;
+  max-width: 92vw;
+  max-height: 76vh;
   display: flex;
   flex-direction: column;
-  border-radius: 14px;
+  border-radius: 13px;
   background: var(--dfmp-surface);
   color: var(--dfmp-ink);
   border: 1px solid var(--dfmp-border-light);
@@ -802,19 +802,155 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 16px;
-  background: var(--dfmp-surface-2);
+  padding: 8px 12px;
+  min-height: 42px;
+  background: var(--dfmp-surface);
   border-bottom: 1px solid var(--dfmp-border-light);
 }
 
 .dfmp-modal-title {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 14px;
+  gap: 10px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--dfmp-ink);
 }
+
+/* Compact 2-item segmented switcher inside modal header (low entropy!) */
+.dfmp-seg-nav {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--dfmp-surface-subtle);
+  border: 1px solid var(--dfmp-border-light);
+  gap: 2px;
+}
+
+.dfmp-seg-btn {
+  height: 24px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dfmp-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.14s, color 0.14s, box-shadow 0.14s;
+}
+
+.dfmp-seg-btn:hover { color: var(--dfmp-ink); }
+.dfmp-seg-btn.active {
+  background: var(--dfmp-surface);
+  color: var(--dfmp-ink);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+}
+
+.dfmp-seg-cnt {
+  font-family: var(--dfmp-mono);
+  font-size: 10px;
+  opacity: 0.65;
+}
+.dfmp-seg-cnt.warn { color: #ea580c; opacity: 1; font-weight: 700; }
+
+.dfmp-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  position: relative;
+}
+
+.dfmp-head-ico-btn {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dfmp-ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.14s, color 0.14s;
+}
+.dfmp-head-ico-btn:hover,
+.dfmp-head-ico-btn.active {
+  background: var(--dfmp-hover);
+  color: var(--dfmp-ink);
+}
+.dfmp-head-ico-btn svg { width: 14px; height: 14px; }
+
+/* Secondary Menu Dropdown (mounted on root with position:fixed so never clipped by modal overflow!) */
+.dfmp-mgr-menu {
+  position: fixed;
+  z-index: 99999;
+  pointer-events: auto;
+  width: 204px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--dfmp-surface);
+  border: 1px solid var(--dfmp-border-strong);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16), 0 3px 8px rgba(0, 0, 0, 0.08);
+  display: none;
+  flex-direction: column;
+  gap: 1px;
+  user-select: none;
+}
+#dfm-platform-root.theme-dark .dfmp-mgr-menu {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+}
+.dfmp-mgr-menu.open { display: flex; }
+
+.dfmp-menu-item {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dfmp-ink);
+  font-size: 11.5px;
+  font-family: inherit;
+  cursor: pointer;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  transition: background 0.12s;
+}
+.dfmp-menu-item:hover { background: var(--dfmp-hover); }
+.dfmp-menu-item-l { display: inline-flex; align-items: center; gap: 7px; }
+.dfmp-menu-sep { height: 1px; background: var(--dfmp-border-light); margin: 3px 4px; }
+.dfmp-menu-meta {
+  padding: 3px 8px;
+  font-size: 10px;
+  color: var(--dfmp-ink-3);
+  line-height: 1.4;
+  font-family: var(--dfmp-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dfmp-menu-meta.ok { color: var(--dfmp-ok); }
+.dfmp-menu-meta.err { color: var(--dfmp-danger); }
+
+/* Collapsible Search & Filter Strip (hidden by default so first page stays serene!) */
+.dfmp-search-drawer {
+  display: none;
+  flex-direction: column;
+  gap: 7px;
+  padding-bottom: 4px;
+}
+.dfmp-search-drawer.open { display: flex; }
 
 .dfmp-tag {
   display: inline-flex;
@@ -1136,19 +1272,17 @@
   border-radius: 10px;
 }
 
-/* ===== 3D Trophy Showcase Wall Marketplace — Dieter Rams Architectural Gallery Plinth (v2.1.0) ===== */
+/* ===== 3D Trophy Showcase Wall Marketplace — Compact Minimalist Gallery (v2.2.0) ===== */
 .dfmp-trophy-wall {
   position: relative;
-  border-radius: 12px;
-  padding: 26px 22px 24px;
-  min-height: 290px;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 10px;
+  padding: 20px 14px 18px;
+  min-height: 210px;
   background: linear-gradient(180deg, #ffffff 0%, #f8f8f7 100%);
   overflow: hidden;
 }
 
 #dfm-platform-root.theme-dark .dfmp-trophy-wall {
-  border-color: rgba(255, 255, 255, 0.08);
   background: linear-gradient(180deg, #14161b 0%, #0e1014 100%);
 }
 
@@ -1156,13 +1290,13 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(226px, 1fr));
-  gap: 28px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(166px, 1fr));
+  gap: 18px 12px;
 }
 
 .dfmp-trophy-slot {
-  --ped-depth: 48px;
-  --ped-thickness: 18px;
+  --ped-depth: 44px;
+  --ped-thickness: 15px;
   --ped-top: linear-gradient(180deg, #ebebea 0%, #f9f9f8 52%, #ffffff 100%);
   --ped-front: linear-gradient(180deg, #f7f7f6 0%, #eaeae8 100%);
   --ped-side: #dedede;
@@ -1171,26 +1305,25 @@
   --ped-glow: rgba(0, 0, 0, 0.08);
   --ped-ink: #111113;
   position: relative;
-  height: 224px;
-  border-radius: 12px;
+  height: 168px;
+  border-radius: 10px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 16px 8px 6px;
+  padding: 12px 4px 4px;
   outline: none;
   user-select: none;
 }
 
-/* Soft overhead gallery light (zero color tint) */
 .dfmp-trophy-spotlight {
   position: absolute;
-  top: 4px;
+  top: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 160px;
-  height: 92px;
+  width: 130px;
+  height: 76px;
   border-radius: 50%;
   background: radial-gradient(ellipse at 50% 35%, rgba(0, 0, 0, 0.03) 0%, transparent 72%);
   opacity: 0;
@@ -1203,59 +1336,27 @@
   opacity: 1;
 }
 
-/* Quiet status dot pinned delicately at top-right */
-.dfmp-trophy-status {
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
-  border-radius: 99px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.2px;
-  background: transparent;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  color: var(--dfmp-ink-2);
-}
-.dfmp-trophy-status.installed {
-  color: var(--dfmp-ink);
-  border-color: rgba(0, 0, 0, 0.16);
-  background: var(--dfmp-surface);
-}
-.dfmp-trophy-status.has-update {
-  color: #ffffff;
-  border-color: #111113;
-  background: #111113;
-}
-#dfm-platform-root.theme-dark .dfmp-trophy-status { border-color: rgba(255, 255, 255, 0.12); }
-#dfm-platform-root.theme-dark .dfmp-trophy-status.has-update { color: #111113; background: #f8fafc; border-color: #f8fafc; }
-
-/* Sculpted Freestanding Porcelain Trophy Token resting ON the architectural shelf */
 .dfmp-trophy-hero {
   position: relative;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-top: 8px;
-  margin-bottom: -16px;
+  margin-top: 4px;
+  margin-bottom: -14px;
   transform: translateY(0);
-  transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dfmp-trophy-slot:hover .dfmp-trophy-hero,
 .dfmp-trophy-slot:focus-visible .dfmp-trophy-hero {
-  transform: translateY(-7px);
+  transform: translateY(-6px);
 }
 
 .dfmp-trophy-emblem {
-  width: 60px;
-  height: 64px;
-  border-radius: 15px;
+  width: 48px;
+  height: 50px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1263,8 +1364,8 @@
   border: 1px solid rgba(0, 0, 0, 0.10);
   color: var(--ped-accent);
   box-shadow:
-    0 10px 20px rgba(0, 0, 0, 0.13),
-    0 2px 5px rgba(0, 0, 0, 0.08),
+    0 9px 18px rgba(0, 0, 0, 0.13),
+    0 2px 4px rgba(0, 0, 0, 0.08),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
@@ -1272,23 +1373,23 @@
   background: linear-gradient(180deg, #272a32 0%, #1b1e25 100%);
   border-color: rgba(255, 255, 255, 0.12);
   box-shadow:
-    0 14px 26px rgba(0, 0, 0, 0.65),
+    0 12px 22px rgba(0, 0, 0, 0.65),
     0 3px 6px rgba(0, 0, 0, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .dfmp-trophy-emblem svg {
-  width: 26px;
-  height: 26px;
+  width: 21px;
+  height: 21px;
 }
 
 .dfmp-trophy-contact-shadow {
-  width: 54px;
-  height: 9px;
-  margin-top: 4px;
+  width: 44px;
+  height: 7px;
+  margin-top: 3px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.09) 52%, transparent 74%);
-  transition: transform 0.30s ease, opacity 0.30s ease;
+  transition: transform 0.28s ease, opacity 0.28s ease;
 }
 
 .dfmp-trophy-slot:hover .dfmp-trophy-contact-shadow {
@@ -1296,49 +1397,48 @@
   opacity: 0.52;
 }
 
-/* True 1-Point Perspective Sleek Architectural Wall Shelf */
+/* Compact 1-Point Perspective White Architectural Shelf */
 .dfmp-ped-scene {
   position: relative;
-  width: 204px;
-  height: 54px;
-  perspective: 420px;
+  width: 156px;
+  height: 46px;
+  perspective: 360px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
   z-index: 2;
 }
 
-/* Multi-tier Realistic Black Cast Shadow falling down the white wall */
 .dfmp-ped-wall-shadow {
   position: absolute;
-  left: 10px;
-  right: 10px;
-  bottom: -18px;
-  height: 28px;
+  left: 8px;
+  right: 8px;
+  bottom: -14px;
+  height: 22px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.13) 48%, transparent 76%);
-  filter: blur(8px);
+  background: radial-gradient(ellipse at 50% 25%, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.12) 48%, transparent 76%);
+  filter: blur(7px);
   pointer-events: none;
-  transition: transform 0.30s ease, opacity 0.30s ease;
+  transition: transform 0.28s ease, opacity 0.28s ease;
 }
 
 .dfmp-trophy-slot:hover .dfmp-ped-wall-shadow {
-  transform: translateY(5px) scaleX(1.06);
+  transform: translateY(4px) scaleX(1.06);
   opacity: 0.96;
 }
 
 .dfmp-ped-box {
   position: relative;
-  width: 204px;
+  width: 156px;
   height: var(--ped-thickness);
   transform-style: preserve-3d;
   transform: rotateX(-24deg) rotateY(0deg) translateZ(0px);
-  transition: transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .dfmp-trophy-slot:hover .dfmp-ped-box,
 .dfmp-trophy-slot:focus-visible .dfmp-ped-box {
-  transform: rotateX(-20deg) rotateY(0deg) translateZ(10px);
+  transform: rotateX(-20deg) rotateY(0deg) translateZ(9px);
 }
 
 .dfmp-ped-face {
@@ -1350,21 +1450,19 @@
   box-sizing: border-box;
 }
 
-/* Wide sunlit perspective top plane protruding out of the wall */
 .dfmp-ped-top {
-  width: 204px;
+  width: 156px;
   height: var(--ped-depth);
   top: calc(var(--ped-depth) / -2);
   background: var(--ped-top);
   transform: rotateX(90deg);
   border-radius: 2px;
   overflow: hidden;
-  box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.98);
+  box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.98);
 }
 
-/* Razor-clean architectural front lip (pure sculpture, NO cramped text!) */
 .dfmp-ped-front {
-  width: 204px;
+  width: 156px;
   height: var(--ped-thickness);
   background: var(--ped-front);
   transform: translateZ(calc(var(--ped-depth) / 2));
@@ -1372,14 +1470,14 @@
   overflow: hidden;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 8px 16px rgba(0, 0, 0, 0.14),
-    0 2px 4px rgba(0, 0, 0, 0.09);
+    0 7px 14px rgba(0, 0, 0, 0.14),
+    0 2px 4px rgba(0, 0, 0, 0.08);
 }
 
 #dfm-platform-root.theme-dark .dfmp-ped-front {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 12px 22px rgba(0, 0, 0, 0.65),
+    0 10px 18px rgba(0, 0, 0, 0.65),
     0 3px 6px rgba(0, 0, 0, 0.48);
 }
 
@@ -1395,14 +1493,14 @@
 .dfmp-ped-right {
   width: var(--ped-depth);
   height: var(--ped-thickness);
-  left: calc(204px - var(--ped-depth) / 2);
+  left: calc(156px - var(--ped-depth) / 2);
   background: var(--ped-side);
   transform: rotateY(90deg);
   filter: brightness(0.86);
 }
 
 .dfmp-ped-bottom {
-  width: 204px;
+  width: 156px;
   height: var(--ped-depth);
   top: calc(var(--ped-thickness) - var(--ped-depth) / 2);
   background: var(--ped-side);
@@ -1410,44 +1508,36 @@
   filter: brightness(0.68);
 }
 
-/* Museum Placard Typography cleanly below the cast shadow (zero text crammed onto shelf!) */
+/* First-screen minimalist caption: ONLY Plugin Name + quiet status dot (zero noise!) */
 .dfmp-ped-caption {
   position: relative;
   z-index: 3;
-  margin-top: 18px;
-  display: flex;
-  flex-direction: column;
+  margin-top: 15px;
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 5px;
   text-align: center;
 }
 
-.dfmp-ped-serial {
-  font-family: var(--dfmp-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: 1.2px;
-  color: var(--dfmp-ink-3);
-  text-transform: uppercase;
+.dfmp-ped-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--dfmp-ok);
 }
+.dfmp-ped-dot.upd { background: #ea580c; }
 
 .dfmp-ped-name {
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 12.5px;
+  font-weight: 600;
   line-height: 1.25;
   color: var(--dfmp-ink);
-  max-width: 196px;
+  max-width: 154px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.dfmp-ped-plaque {
-  font-family: var(--dfmp-mono);
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--dfmp-ink-2);
-  white-space: nowrap;
 }
 
 /* Subtle Monochrome Surface Micro-Patterns on Top Plane */
@@ -1641,29 +1731,27 @@
 
 .dfmp-detail-hero {
   display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 18px;
-  padding: 16px;
-  border-radius: 12px;
+  grid-template-columns: 196px 1fr;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 10px;
   border: 1px solid var(--dfmp-border-light);
   background: var(--dfmp-surface);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
   align-items: center;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 600px) {
   .dfmp-detail-hero { grid-template-columns: 1fr; }
 }
 
 .dfmp-detail-stage {
-  border-radius: 10px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  background: linear-gradient(180deg, #ffffff 0%, #f4f5f7 100%);
-  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.04);
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: linear-gradient(180deg, #ffffff 0%, #f6f6f5 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 214px;
+  min-height: 176px;
   overflow: hidden;
 }
 
@@ -1811,15 +1899,15 @@
   gap: 5px;
   max-width: calc(100vw - 24px);
   overflow-x: auto;
-  padding: 5px 9px;
-  border-radius: 10px;
+  padding: 4px 8px;
+  border-radius: 9px;
   background: var(--dfmp-glass-strong);
   border: 1px solid var(--dfmp-glass-border);
   box-shadow: var(--dfmp-glass-shadow-lg);
   backdrop-filter: blur(12px) saturate(140%);
   -webkit-backdrop-filter: blur(12px) saturate(140%);
   color: var(--dfmp-ink);
-  font-size: 11.5px;
+  font-size: 11px;
   white-space: nowrap;
   user-select: none;
 }
@@ -1827,11 +1915,11 @@
 
 .dfmp-m-title { font-weight: 700; color: #ea580c; display: inline-flex; align-items: center; gap: 5px; }
 #dfm-platform-root.theme-dark .dfmp-m-title { color: #fb923c; }
-.dfmp-m-swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; border: 1.4px solid var(--dfmp-surface); box-shadow: 0 0 0 1px var(--dfmp-glass-border); }
-.dfmp-m-readout { font-family: var(--dfmp-mono); font-size: 11.5px; color: var(--dfmp-ink-2); white-space: nowrap; }
+.dfmp-m-swatch { width: 7px; height: 7px; border-radius: 50%; display: inline-block; border: 1.2px solid var(--dfmp-surface); box-shadow: 0 0 0 1px var(--dfmp-glass-border); }
+.dfmp-m-readout { font-family: var(--dfmp-mono); font-size: 11px; color: var(--dfmp-ink-2); white-space: nowrap; }
 .dfmp-m-val { color: var(--dfmp-ink); font-weight: 700; }
 
-.dfmp-m-snap { display: none; padding: 1px 5px; border-radius: 4px; font-size: 10.5px; font-weight: 700; }
+.dfmp-m-snap { display: none; padding: 1px 5px; border-radius: 4px; font-size: 10px; font-weight: 700; }
 .dfmp-m-snap.show { display: inline-block; }
 .dfmp-m-snap.snap-h { background: rgba(16, 185, 129, 0.16); color: #059669; border: 1px solid rgba(16, 185, 129, 0.45); }
 .dfmp-m-snap.snap-v { background: rgba(14, 165, 233, 0.16); color: #0284c7; border: 1px solid rgba(14, 165, 233, 0.45); }
@@ -1842,13 +1930,13 @@
 
 #dfmp-mgr-engine-state { display: inline-flex; align-items: center; gap: 5px; }
 .dfmp-m-btn {
-  height: 23px;
-  padding: 0 7px;
+  height: 21px;
+  padding: 0 6px;
   border-radius: 5px;
   border: 1px solid var(--dfmp-border-strong);
   background: var(--dfmp-btn-bg);
   color: var(--dfmp-ink);
-  font-size: 11px;
+  font-size: 10.5px;
   font-family: inherit;
   cursor: pointer;
   white-space: nowrap;
@@ -1862,12 +1950,12 @@
 .dfmp-m-btn.ruler-on { background: #2563eb; border-color: #3b82f6; color: #ffffff; font-weight: 600; }
 .dfmp-m-btn.danger:hover { background: rgba(239, 68, 68, 0.16); border-color: #f87171; color: #dc2626; }
 
-/* Subtle semi-transparent measurement records card (syncs with Light/Dark Glass Theme!) */
+/* Compact measurement records card */
 .dfmp-measure-list-card {
   position: fixed;
-  bottom: 58px;
-  left: 14px;
-  width: 286px;
+  bottom: 52px;
+  left: 12px;
+  width: 248px;
   max-height: 40vh;
   z-index: 99993;
   pointer-events: auto;

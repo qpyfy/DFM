@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.1.0",
+  "platformVersion": "2.2.0",
   "updatedAt": "2026-12-24",
-  "changelog": "极简建筑展墙重设计 v2.1.0：采用 Dieter Rams / 建筑画廊美学，去除外框与蓝红杂色，纯白 1 点透视立体浮雕展台直接从白墙伸出，配合三层柔和黑色投影与画廊铭牌排版，GitHub Wiki 与 ERP 网页市场视觉完全统一。",
+  "changelog": "降熵瘦身版 v2.2.0：1) 整体缩小插件体量（悬浮条缩至 26px 轻图标、市场弹窗从 840px 缩至 600px、测距条与列表同步紧凑化）；2) 第一屏极度降噪，仅保留「展墙 / 已装」与纯白 3D 展台（图标 + 名称），将搜索筛选、刷新、深浅主题、更新源设置、Wiki 外链与版本状态全部收纳进右上角二级菜单。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },
