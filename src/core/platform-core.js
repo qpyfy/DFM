@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.0";
+  const CORE_VERSION = "2.2.1";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -39,7 +39,10 @@
     search: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>`,
     moreH: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.4"></circle><circle cx="5" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>`,
     refresh: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>`,
-    resetPos: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg>`
+    resetPos: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="15" y1="3" x2="15" y2="21"></line></svg>`,
+    toastOk: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><polyline points="8.5 12.5 11 15 16 9.5"></polyline></svg>`,
+    toastWarn: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="7.5" x2="12" y2="13"></line><circle cx="12" cy="16.5" r="0.8" fill="currentColor"></circle></svg>`,
+    toastInfo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"></circle><line x1="12" y1="11" x2="12" y2="16.5"></line><circle cx="12" cy="7.5" r="0.8" fill="currentColor"></circle></svg>`
   };
 
   // Built-in 3D Trophy Pedestal Material Presets (minimalist architectural white + black shadow by default!)
@@ -1787,14 +1790,24 @@
         : "等待 ERP 3D 引擎加载...";
     }
 
-    toast(msg, durationMs = 2800) {
+    toast(msg, durationMs = 3400, tone) {
       if (!this.toastEl) return;
-      this.toastEl.textContent = msg;
+      const text = String(msg == null ? "" : msg);
+      let kind = tone;
+      if (!kind) {
+        if (/未检测|暂无|失败|错误|异常|请先|最多|无法|停用|忽略/.test(text)) kind = "warn";
+        else if (/已复制|已隐藏|已恢复|已安装|已更新|已升级|已启用|已切换|已重置|已清空|已置顶|成功|完成/.test(text)) kind = "ok";
+        else kind = "info";
+      }
+      const ico = kind === "warn" ? ICONS.toastWarn : (kind === "ok" ? ICONS.toastOk : ICONS.toastInfo);
+      this.toastEl.innerHTML = `<span class="dfmp-toast-ico is-${kind}">${ico}</span><span class="dfmp-toast-msg">${this._esc(text)}</span>`;
+      this.toastEl.classList.remove("show");
+      void this.toastEl.offsetWidth;
       this.toastEl.classList.add("show");
       clearTimeout(this.toastTimer);
       this.toastTimer = setTimeout(() => {
         this.toastEl.classList.remove("show");
-      }, durationMs);
+      }, Math.max(1800, Number(durationMs) || 3400));
     }
 
     getConfiguredRegistryUrl() {

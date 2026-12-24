@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.2.0",
+  "platformVersion": "2.2.1",
   "updatedAt": "2026-12-24",
-  "changelog": "降熵瘦身版 v2.2.0：1) 整体缩小插件体量（悬浮条缩至 26px 轻图标、市场弹窗从 840px 缩至 600px、测距条与列表同步紧凑化）；2) 第一屏极度降噪，仅保留「展墙 / 已装」与纯白 3D 展台（图标 + 名称），将搜索筛选、刷新、深浅主题、更新源设置、Wiki 外链与版本状态全部收纳进右上角二级菜单。",
+  "changelog": "高辨识度 Toast 提示升级 v2.2.1：Toast 移至 ERP 2D/3D 按钮栏下方画布中上部（避开白色页眉遮挡），采用高对比反色大号胶囊卡片（14px 加粗 + 语义 SVG 图标 + 弹性弹出动画 + 3.4s 停留），一眼可见不再被忽略。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.2.0",
+    "version": "2.2.1",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },
