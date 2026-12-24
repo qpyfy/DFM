@@ -106,10 +106,11 @@ dfm-plugin-platform/
 ├── chrome-extension/                   # Chrome / Edge MV3 扩展
 ├── dist/                               # 构建产出的扩展发布 ZIP 包
 ├── build.py                            # 一键构建、打包扩展、语法校验与 Wiki 生成
-└── publish_wiki.py                     # 生成并同步推送至 GitHub Wiki
+├── publish_wiki.py                     # 生成并同步推送至 GitHub Wiki
+└── publish_all.py                      # 一键同步提交并推送至 GitHub + 内网双仓库
 ```
 
 ### 上架新插件或单独更新插件
 1. 先在本地 UI 完成开发与验证，再按 `DFMPlatform.definePlugin(spec)` 规范写入 `src/modules/<id>/index.js`（全量手绘 SVG，禁止 Emoji）。
 2. 在 `src/marketplace/registry.json` 中登记或递增该插件版本号。
-3. 运行 `python build.py` 构建并校验，再执行 `git push origin main` 与 `python publish_wiki.py --push` 同步上线。
+3. 运行 `python publish_all.py --build -m "描述" --wiki` 一键构建并同时推送 GitHub、内网仓库与 Wiki。
