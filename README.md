@@ -22,10 +22,10 @@
 
 | 安装方式 | 适合人群 | 优点 | 入口 |
 |---|---|---|---|
-| **方式 A：油猴脚本（独立开箱版 · 推荐）** | 绝大多数同事 | 点一下链接即可安装、内置离线兜底、自动检测更新 | [一键安装独立版](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js) |
-| **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、随更随用 | 仅 6 KB，主程序与市场插件全量自动缓存与热更新 | [一键安装轻壳版](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js) |
-| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压加载即用，自带扩展管理弹窗 | [下载 v2.1.0 扩展包 (.zip)](https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.1.0.zip) |
-| **在线插件展示墙（GitHub Wiki）** | 浏览全部可选功能 | 3D 纯白展台浏览全部插件、详情页与独立版本日志 | [进入插件展示墙 (Registry)](https://github.com/qpyfy/DFM/wiki/Registry) |
+| **方式 A：油猴脚本（独立开箱版 · 推荐）** | 绝大多数同事 | 点一下链接即可安装、内置离线兜底、自动检测更新 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js" target="_blank" rel="noopener noreferrer">一键安装独立版</a> |
+| **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、随更随用 | 仅 6 KB，主程序与市场插件全量自动缓存与热更新 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js" target="_blank" rel="noopener noreferrer">一键安装轻壳版</a> |
+| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压加载即用，自带扩展管理弹窗 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.1.0.zip" target="_blank" rel="noopener noreferrer">下载 v2.1.0 扩展包 (.zip)</a> |
+| **在线插件展示墙（GitHub Wiki）** | 浏览全部可选功能 | 3D 纯白展台浏览全部插件、详情页与独立版本日志 | <a href="https://github.com/qpyfy/DFM/wiki/Registry" target="_blank" rel="noopener noreferrer">进入插件展示墙 (Registry)</a> |
 
 ---
 
@@ -33,8 +33,8 @@
 
 ### 第 1 步：安装 Tampermonkey（篡改猴）扩展
 如果浏览器尚未安装油猴，请先在对应扩展商店获取 **Tampermonkey（篡改猴）**：
-- **Microsoft Edge**：打开 [Edge 加载项商店 - 篡改猴](https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd) 点击「获取」。
-- **Google Chrome**：打开 [Chrome 应用商店 - Tampermonkey](https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo) 点击「添加至 Chrome」。
+- **Microsoft Edge**：打开 <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener noreferrer">Edge 加载项商店 - 篡改猴</a> 点击「获取」。
+- **Google Chrome**：打开 <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener noreferrer">Chrome 应用商店 - Tampermonkey</a> 点击「添加至 Chrome」。
 
 ---
 
@@ -63,7 +63,7 @@
 ### 第 3 步：一键安装本插件脚本
 
 1. 在已完成上述设置的浏览器中，点击下方安装链接：
-   - **独立开箱版（推荐）**：https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js
+   - **独立开箱版（推荐）**：<a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js" target="_blank" rel="noopener noreferrer">https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js</a>
    - **离线备选**：若内网无法直连 GitHub，可将仓库内 `tampermonkey/smt-dfm-platform-standalone.user.js` 文件直接拖入浏览器标签页安装。
 2. 在弹出的篡改猴确认页点击 **「安装」**（更新覆盖时点击「重新安装」）。
 3. 回到嘉立创内网 ERP 3D 预览页，按 **`F5` 刷新**（已打开的页面必须刷新才会生效）。
@@ -75,7 +75,7 @@
 
 如果不想安装油猴，可直接加载原生浏览器扩展：
 
-1. 下载并解压 [smt-dfm-chrome-extension-v2.1.0.zip](https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.1.0.zip)（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
+1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.1.0.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.1.0.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
 2. 地址栏输入 `edge://extensions/`（或 `chrome://extensions/`）回车，开启 **「开发人员模式」**（参考上方第 2.1 步截图）。
 3. 点击页面上方的 **「加载解压缩的扩展」**，选择刚刚解压出的文件夹。
 4. 确认 **「SMT DFM ERP 增强插件平台」** 开关为开启状态，回到 ERP 3D 页面按 **`F5` 刷新** 即可。
@@ -84,7 +84,7 @@
 
 ## 四、已上架功能插件一览
 
-所有功能均先在本地 UI 完整实测通过后再独立上架至 [GitHub Wiki 插件展示墙](https://github.com/qpyfy/DFM/wiki/Registry)，可在 ERP 页面的「插件市场」自由安装与独立升级：
+所有功能均先在本地 UI 完整实测通过后再独立上架至 <a href="https://github.com/qpyfy/DFM/wiki/Registry" target="_blank" rel="noopener noreferrer">GitHub Wiki 插件展示墙</a>，可在 ERP 页面的「插件市场」自由安装与独立升级：
 
 | 插件 | 版本 | 快捷键 | 核心功能 |
 |---|---|---|---|
@@ -122,10 +122,10 @@
 
 平台为后续插件开发提供了统一契约与 **3D 展示底座自定义接口（`pedestal`）**：
 
-- [插件开发与 3D 底座自定义指南（sdk/PLUGIN_DEV_GUIDE.md）](sdk/PLUGIN_DEV_GUIDE.md)
-- [TypeScript 完整接口定义（sdk/dfm-plugin-sdk.d.ts）](sdk/dfm-plugin-sdk.d.ts)
-- [标准插件起步模板（sdk/plugin-template.js）](sdk/plugin-template.js)
-- [项目开发规范（AGENTS.md）](AGENTS.md)
+- <a href="https://github.com/qpyfy/DFM/blob/main/sdk/PLUGIN_DEV_GUIDE.md" target="_blank" rel="noopener noreferrer">插件开发与 3D 底座自定义指南（sdk/PLUGIN_DEV_GUIDE.md）</a>
+- <a href="https://github.com/qpyfy/DFM/blob/main/sdk/dfm-plugin-sdk.d.ts" target="_blank" rel="noopener noreferrer">TypeScript 完整接口定义（sdk/dfm-plugin-sdk.d.ts）</a>
+- <a href="https://github.com/qpyfy/DFM/blob/main/sdk/plugin-template.js" target="_blank" rel="noopener noreferrer">标准插件起步模板（sdk/plugin-template.js）</a>
+- <a href="https://github.com/qpyfy/DFM/blob/main/AGENTS.md" target="_blank" rel="noopener noreferrer">项目开发规范（AGENTS.md）</a>
 
 ### 目录结构
 ```text
