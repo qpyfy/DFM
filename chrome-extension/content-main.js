@@ -99,7 +99,9 @@
       const res = await callExt("GET_STATE", {});
       if (res && res.ok) {
         if (res.coreVersion) coreVersionHint = res.coreVersion;
-        if (res.coreCss) {
+        // Only apply hot CSS when its version matches the currently running Core JS to avoid CSS/DOM skew!
+        const runningVer = global.DFMPlatform && global.DFMPlatform.version;
+        if (res.coreCss && runningVer && res.coreVersion === runningVer) {
           let st = document.getElementById("dfmp-hot-style");
           if (!st) {
             st = document.createElement("style");

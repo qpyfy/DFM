@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.1";
+  const CORE_VERSION = "2.2.2";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -2099,7 +2099,7 @@
         if (this.updateCardEl && this.pendingPluginUpdates.length === 0) {
           this.updateCardEl.classList.remove("open");
         }
-        this.toast(`主插件已更新至 v${cu.remoteVersion}（刷新页面生效，已安装功能不受影响）`, 4200);
+        this.toast(`主插件已下载 v${cu.remoteVersion}，请按 F5 刷新页面生效（已装功能不受影响）`, 5200, "ok");
         return res;
       }
       this.toast("主插件更新失败：" + ((res && res.message) || "未知错误"), 3600);

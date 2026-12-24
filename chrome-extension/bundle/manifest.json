@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.2.1",
+  "platformVersion": "2.2.2",
   "updatedAt": "2026-12-24",
-  "changelog": "高辨识度 Toast 提示升级 v2.2.1：Toast 移至 ERP 2D/3D 按钮栏下方画布中上部（避开白色页眉遮挡），采用高对比反色大号胶囊卡片（14px 加粗 + 语义 SVG 图标 + 弹性弹出动画 + 3.4s 停留），一眼可见不再被忽略。",
+  "changelog": "修复油猴轻壳版热更新时 CSS/JS 版本错位导致展台底部文字横排截断的问题（v2.2.2）：更新主程序时不再对旧版 DOM 单独注入新版 CSS，同时为旧版 DOM 增加向后兼容样式，刷新 F5 后新版 JS 与 CSS 原子同步生效。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.2.1",
+    "version": "2.2.2",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

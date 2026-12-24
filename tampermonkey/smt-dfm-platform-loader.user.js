@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SMT DFM ERP 增强插件平台（GitHub Wiki 插件市场 · 轻壳版）
 // @namespace    https://github.com/qpyfy/DFM
-// @version      2.2.1
+// @version      2.2.2
 // @description  嘉立创内网 ERP 增强插件平台：主程序与功能彻底分离，内置 GitHub Wiki 插件市场（qpyfy/DFM/wiki），按需自由安装/卸载/单独升级各功能插件。
 // @author       SMT DFM Team
 // @match        https://nw.jlcerp.com/*
@@ -119,10 +119,10 @@
     if (!pageWin.DFMPlatform || !pageWin.DFMPlatform.__initialized) {
       injectCss(css);
       execInPage(coreJs, `core/platform-core@${coreCache.version}.js`);
-    } else if (css) {
-      injectCss(css);
     }
-    return { ok: true, version: coreCache.version };
+    // Note: when Core is already running on the current page, do NOT hot-swap CSS alone
+    // (mixing new CSS with old JS/DOM breaks layout); both new JS & CSS activate atomically on F5 reload!
+    return { ok: true, version: coreCache.version, needsReload: Boolean(pageWin.DFMPlatform && pageWin.DFMPlatform.__initialized) };
   }
 
   pageWin.__DFM_PLATFORM_HOST__ = {
@@ -164,10 +164,10 @@
   };
 
   if (typeof GM_registerMenuCommand === "function") {
-    GM_registerMenuCommand("🛒 打开 GitHub Wiki 插件市场", () => {
+    GM_registerMenuCommand("打开 GitHub Wiki 插件市场", () => {
       pageWin.DFMPlatform && pageWin.DFMPlatform.openManager && pageWin.DFMPlatform.openManager("market");
     });
-    GM_registerMenuCommand("🔄 检测已装功能与主程序更新", () => {
+    GM_registerMenuCommand("检测已装功能与主程序更新", () => {
       if (!pageWin.DFMPlatform) return;
       pageWin.DFMPlatform.refreshMarketplace({ silent: false, forcePrompt: true });
       pageWin.DFMPlatform.probeCoreUpdate({ silent: false, forceShowPrompt: true });

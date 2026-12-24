@@ -1543,6 +1543,26 @@
   text-align: center;
 }
 
+/* Backwards-compatible vertical fallback if an older v2.1.0 loader hot-injects CSS before F5 */
+.dfmp-ped-caption:has(.dfmp-ped-serial),
+.dfmp-ped-caption:has(.dfmp-ped-ver) {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dfmp-ped-serial {
+  font-family: var(--dfmp-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--dfmp-ink-3);
+  text-transform: uppercase;
+}
+.dfmp-ped-ver {
+  font-family: var(--dfmp-mono);
+  font-size: 10px;
+  color: var(--dfmp-ink-2);
+}
+
 .dfmp-ped-dot {
   width: 5px;
   height: 5px;
