@@ -1,5 +1,22 @@
 # 更新日志 (Changelog)
 
+## v2.0.0 (2026-12-24)
+
+### 3D 奖杯展示墙插件市场 + 统一插件 SDK（v1）+ 2 款全新独立插件
+- **全新 3D 奖杯展示墙插件市场**：
+  - 每个插件以「奖杯陈列」形态展示：下方为从背景墙立体伸出的 3D 长方体底座（真实顶面/正面/左右侧面/墙面投影），上方托举纯手绘矢量 SVG 图标与铭牌名称，支持鼠标跟随微倾交互与浅色/深色展馆墙双主题同步。
+  - 鼠标悬停底座即浮现玻璃质感**详情预览面板**（简介、核心特性、标签、安装状态与快捷键），点击底座进入**专属插件详情页**（大型可交互 3D 底座预览、核心特性、使用方式、版本说明、安装/升级/置顶/卸载与 SDK 底座规格）。
+- **开放插件自定义 3D 长方体底座接口（`pedestal`）**：
+  - 支持在 `registry.json` 与 `definePlugin()` 中声明式配置 `preset`（8 种材质预设）、`topColor` / `frontColor` / `sideColor` / `borderColor` / `accentColor` / `glowColor` / `textColor`、`depth`（伸出深度）、`thickness`（正面厚度）、`plaqueText`（铭牌文字）与 `pattern`（`grid` / `stripes` / `circuit` / `bevel`）。
+  - 同时开放运行时 `renderPedestal(faces, ctx)` 钩子，允许已安装插件向底座各面注入自定义 SVG 浮雕或动态指示器。
+- **发布统一插件制作接口（DFMPluginSDK v1）**：
+  - 核心层提供 `DFMPlatform.definePlugin(spec)` 标准化注册与校验器，并在 `mount(ctx)` 中注入自动资源回收的 `ctx.on`、`ctx.onDispose`、`ctx.ui.getTheme` / `onThemeChange` / `registerShortcut` 与 `ctx.bridge.getComponents` / `setModelsVisible`。
+  - 新增完整开发者规范套件：[sdk/dfm-plugin-sdk.d.ts](sdk/dfm-plugin-sdk.d.ts)、[sdk/PLUGIN_DEV_GUIDE.md](sdk/PLUGIN_DEV_GUIDE.md) 与 [sdk/plugin-template.js](sdk/plugin-template.js)。
+- **新增 2 款已先在本地 UI 验证通过的独立功能插件**：
+  - **仅隐藏插件（`hide-tht` v1.0.0）**：琥珀斜纹 3D 底座，一键仅隐藏 THT / 波峰焊 / 插装插件器件（快捷键 `H`），完整保留 SMT 贴片显示。
+  - **BOM C编号快查（`bom-lcsc` v1.0.0）**：翡翠电路 3D 底座，BOM 表格 C 编号单击静默复制、双击直达立创商城对应器件页，零侵入兼容 ERP 虚拟滚动表格。
+  - **2D 多次测量标尺（`measure` v1.1.0）**：升级接入 `DFMPluginSDK v1` 与钴蓝网格 3D 底座。
+
 ## v1.2.2 (2026-12-23)
 
 ### 深度适配 ERP 2D ↔ 3D 切换逻辑（配合 `measure v1.0.3`）

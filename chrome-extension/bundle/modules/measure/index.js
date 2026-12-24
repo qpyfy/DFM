@@ -1,5 +1,5 @@
 /**
- * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.0.3)
+ * SMT DFM Platform Module: 2D Multi-Measurement Ruler (v1.1.0 · SDK v1)
  * - Supports unlimited simultaneous measurements on 2D / Gerber PCB view
  * - Assigns a distinct high-contrast color to each measurement automatically
  * - Smart horizontal / vertical auto-snap, Shift 0°/45°/90° lock, Alt free angle
@@ -125,14 +125,35 @@
   }
 
   const measureModuleDef = {
+    apiVersion: 1,
     id: "measure",
     name: "2D 多次测量标尺",
     shortName: "测距",
-    version: "1.0.3",
+    version: "1.1.0",
+    category: "测量工具",
+    author: "SMT DFM Team",
     shortcut: "R",
     defaultEnabled: true,
     description: "支持连续多次 2D 测量并同时保留不同颜色标注、正交自动吸附、mm/mil 切换、画布标尺与一键复制。",
+    highlights: [
+      "支持同时保留多条不同高对比色彩的 2D 测量线，不再覆盖上一次测量",
+      "自动水平/垂直正交吸附（Shift 锁 0°/45°/90°，Alt 临时自由角度）",
+      "切至 3D 自动暂停清理并关闭 WebGL 标尺，切回 2D 按 PCB 毫米坐标无损恢复"
+    ],
+    usage: [
+      "1. 点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D）",
+      "2. 左键依次点击起点与终点留存标注，继续点击直接测下一条",
+      "3. 按 Esc 结束取点但保留彩色标注，悬停列表可高亮并单条复制/删除"
+    ],
+    tags: ["2D", "多次测量", "多色区分", "正交吸附", "mm/mil"],
     icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>`,
+    pedestal: {
+      preset: "gallery-white",
+      depth: 52,
+      thickness: 38,
+      plaqueText: "CAD RULER",
+      pattern: "grid"
+    },
 
     mount(ctx) {
       const { bridge, bus, ui, storage } = ctx;
@@ -1110,7 +1131,9 @@
     }
   };
 
-  if (global.DFMPlatform && typeof global.DFMPlatform.registerModule === "function") {
+  if (global.DFMPlatform && typeof global.DFMPlatform.definePlugin === "function") {
+    global.DFMPlatform.definePlugin(measureModuleDef);
+  } else if (global.DFMPlatform && typeof global.DFMPlatform.registerModule === "function") {
     global.DFMPlatform.registerModule(measureModuleDef);
   } else {
     global.__DFM_PENDING_MODULES__ = global.__DFM_PENDING_MODULES__ || [];

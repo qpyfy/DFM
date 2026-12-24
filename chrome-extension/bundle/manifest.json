@@ -1,13 +1,13 @@
 {
-  "platformVersion": "1.2.2",
-  "updatedAt": "2026-12-23",
-  "changelog": "ERP 2D/3D 切换深度修复 v1.2.2：1) 3D 模式下零 /engine/camera/getBBox RPC 异常风暴；2) 监听 ERP 原生 2D/3D/简图/Gerber 按钮与快捷键 2/3/4/5 及 canvas-mode-3D 容器状态；3) 精准匹配 2D(2) 与 2D ( 2 ) 按钮，消除 ERP React 状态不同步。",
+  "platformVersion": "2.0.0",
+  "updatedAt": "2026-12-24",
+  "changelog": "奖杯展示墙插件市场 & 统一插件 SDK v2.0.0：1) 全新 3D 奖杯展示墙市场（长方体底座从背景墙立体伸出，托举自定义 SVG 图标与名称，悬停浮现详情面板，点击进入专属插件详情页）；2) 开放插件自定义 3D 底座接口（材质预设/颜色/纹理/伸出深度/铭牌/renderPedestal 钩子）；3) 发布统一插件制作接口 DFMPlatform.definePlugin(spec) 与完整 SDK 类型/文档/模板；4) 上架「仅隐藏插件」与「BOM C编号快查」两款全新独立插件。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "1.2.2",
+    "version": "2.0.0",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

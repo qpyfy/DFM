@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SMT DFM ERP 增强插件平台（GitHub Wiki 插件市场 · 轻壳版）
 // @namespace    https://github.com/qpyfy/DFM
-// @version      1.2.2
+// @version      2.0.0
 // @description  嘉立创内网 ERP 增强插件平台：主程序与功能彻底分离，内置 GitHub Wiki 插件市场（qpyfy/DFM/wiki），按需自由安装/卸载/单独升级各功能插件。
 // @author       SMT DFM Team
 // @match        https://nw.jlcerp.com/*

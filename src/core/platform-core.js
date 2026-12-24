@@ -10,7 +10,8 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "1.2.2";
+  const CORE_VERSION = "2.0.0";
+  const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
   // Hand-crafted inline SVG icon library (zero Emoji policy!)
@@ -28,8 +29,128 @@
     pinFill: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>`,
     check: `<svg class="dfmp-ico dfmp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
     dotOn: `<svg class="dfmp-ico dfmp-ico-xs" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="currentColor"></circle></svg>`,
-    dotOff: `<svg class="dfmp-ico dfmp-ico-xs" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg>`
+    dotOff: `<svg class="dfmp-ico dfmp-ico-xs" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.8"></circle></svg>`,
+    arrowLeft: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>`,
+    arrowRight: `<svg class="dfmp-ico dfmp-ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`,
+    layers: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
+    guide: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>`,
+    code: `<svg class="dfmp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`,
+    defaultPlugin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>`
   };
+
+  // Built-in 3D Trophy Pedestal Material Presets (minimalist architectural white + black shadow by default!)
+  const PEDESTAL_PRESETS = {
+    "gallery-white": {
+      topColor: "linear-gradient(180deg, #ffffff 0%, #f3f4f6 100%)",
+      frontColor: "linear-gradient(180deg, #ffffff 0%, #f5f6f7 100%)",
+      sideColor: "#e5e7eb",
+      borderColor: "rgba(0, 0, 0, 0.12)",
+      accentColor: "#111827",
+      glowColor: "rgba(0, 0, 0, 0.08)",
+      textColor: "#111827"
+    },
+    "gallery-dark": {
+      topColor: "linear-gradient(180deg, #272c36 0%, #1c2028 100%)",
+      frontColor: "linear-gradient(180deg, #20252f 0%, #161a22 100%)",
+      sideColor: "#0e1116",
+      borderColor: "rgba(255, 255, 255, 0.14)",
+      accentColor: "#f8fafc",
+      glowColor: "rgba(0, 0, 0, 0.45)",
+      textColor: "#f8fafc"
+    },
+    alabaster: {
+      topColor: "linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)",
+      frontColor: "linear-gradient(180deg, #f8fafc 0%, #e5e7eb 100%)",
+      sideColor: "#d1d5db",
+      borderColor: "rgba(0, 0, 0, 0.12)",
+      accentColor: "#1f2937",
+      glowColor: "rgba(0, 0, 0, 0.08)",
+      textColor: "#111827"
+    },
+    stone: {
+      topColor: "linear-gradient(180deg, #f5f5f4 0%, #e7e5e4 100%)",
+      frontColor: "linear-gradient(180deg, #e7e5e4 0%, #d6d3d1 100%)",
+      sideColor: "#a8a29e",
+      borderColor: "rgba(0, 0, 0, 0.14)",
+      accentColor: "#1c1917",
+      glowColor: "rgba(0, 0, 0, 0.10)",
+      textColor: "#1c1917"
+    },
+    obsidian: {
+      topColor: "linear-gradient(180deg, #262626 0%, #171717 100%)",
+      frontColor: "linear-gradient(180deg, #171717 0%, #0a0a0a 100%)",
+      sideColor: "#000000",
+      borderColor: "rgba(255, 255, 255, 0.16)",
+      accentColor: "#ffffff",
+      glowColor: "rgba(0, 0, 0, 0.42)",
+      textColor: "#fafafa"
+    },
+    titanium: {
+      topColor: "linear-gradient(180deg, #e5e7eb 0%, #cbd5e1 100%)",
+      frontColor: "linear-gradient(180deg, #9ca3af 0%, #6b7280 100%)",
+      sideColor: "#4b5563",
+      borderColor: "rgba(0, 0, 0, 0.18)",
+      accentColor: "#111827",
+      glowColor: "rgba(0, 0, 0, 0.14)",
+      textColor: "#ffffff"
+    }
+  };
+
+  function safeCssVal(v, fallback) {
+    if (typeof v !== "string") return fallback;
+    const s = v.trim();
+    if (!s || /[;{}<>]|url\s*\(|expression\s*\(/i.test(s)) return fallback;
+    return s;
+  }
+
+  function resolvePedestalConfig(rawCfg, theme) {
+    const cfg = (rawCfg && typeof rawCfg === "object") ? rawCfg : {};
+    const defaultPreset = theme === "dark" ? "gallery-dark" : "gallery-white";
+    // Auto-adapt gallery-white <-> gallery-dark when switching glass themes unless custom preset chosen
+    let presetName = defaultPreset;
+    if (typeof cfg.preset === "string" && PEDESTAL_PRESETS[cfg.preset]) {
+      if (cfg.preset === "gallery-white" && theme === "dark") presetName = "gallery-dark";
+      else presetName = cfg.preset;
+    }
+    const base = PEDESTAL_PRESETS[presetName];
+    const depth = Math.max(30, Math.min(76, Number(cfg.depth) || 48));
+    const thickness = Math.max(28, Math.min(56, Number(cfg.thickness) || 38));
+    const validPatterns = ["none", "grid", "stripes", "circuit", "bevel"];
+    const pattern = validPatterns.includes(cfg.pattern) ? cfg.pattern : "bevel";
+    return {
+      preset: typeof cfg.preset === "string" ? cfg.preset : presetName,
+      topColor: safeCssVal(cfg.topColor, base.topColor),
+      frontColor: safeCssVal(cfg.frontColor, base.frontColor),
+      sideColor: safeCssVal(cfg.sideColor, base.sideColor),
+      borderColor: safeCssVal(cfg.borderColor, base.borderColor),
+      accentColor: safeCssVal(cfg.accentColor, base.accentColor),
+      glowColor: safeCssVal(cfg.glowColor, base.glowColor),
+      textColor: safeCssVal(cfg.textColor, base.textColor),
+      depth,
+      thickness,
+      plaqueText: typeof cfg.plaqueText === "string" ? cfg.plaqueText.trim().slice(0, 22) : "",
+      pattern,
+      renderPedestal: typeof cfg.renderPedestal === "function" ? cfg.renderPedestal : null
+    };
+  }
+
+  function sanitizeSvgMarkup(rawSvg) {
+    if (typeof rawSvg !== "string") return ICONS.defaultPlugin;
+    const s = rawSvg.trim();
+    if (!/^<svg[\s>]/i.test(s) || /<script|on\w+\s*=|javascript:/i.test(s)) {
+      return ICONS.defaultPlugin;
+    }
+    return s;
+  }
+
+  function isPluginAssembly(mode, proc) {
+    const m = String(mode || "").trim();
+    const p = String(proc || "").trim().toUpperCase();
+    if (["thtWeld", "manualWeld", "waveWeld", "plug", "tht", "dip", "manual"].includes(m)) return true;
+    if (["THT", "DIP", "PLUG", "MANUAL"].includes(p)) return true;
+    if (["smtWeld", "furnaceWeld", "smt"].includes(m) || p === "SMT") return false;
+    return /插装|插件|波峰焊|手焊|THT|DIP/i.test(`${m} ${p}`);
+  }
   const DEFAULT_CORE_UPDATE_BASE = "https://raw.githubusercontent.com/qpyfy/DFM/main/src";
   const DEFAULT_WIKI_PAGE_URL = "https://github.com/qpyfy/DFM/wiki";
   const DEFAULT_REGISTRY_SOURCES = [
@@ -636,6 +757,123 @@
       const camId = await this.resolveCameraId();
       await this.rpc("/engine/camera/setNeedRender", [camId, true], 800).catch(() => {});
     }
+
+    _extractErpReactAllIds() {
+      try {
+        const roots = [
+          document.getElementById("root"),
+          document.getElementById("app"),
+          document.querySelector('[class*="dfm_table"]'),
+          document.getElementById("smt-engine-canvas")?.parentElement,
+          document.body
+        ].filter(Boolean);
+        const visited = new Set();
+        const queue = [];
+        for (const el of roots) {
+          const fk = Object.keys(el).find((k) => k.startsWith("__reactFiber$") || k.startsWith("__reactInternalInstance$"));
+          if (fk && el[fk]) queue.push(el[fk]);
+        }
+        let steps = 0;
+        while (queue.length > 0 && steps < 600) {
+          steps++;
+          const node = queue.shift();
+          if (!node || visited.has(node)) continue;
+          visited.add(node);
+          const ctxVal = node.memoizedProps && node.memoizedProps.value;
+          if (ctxVal && typeof ctxVal === "object" && Array.isArray(ctxVal.allIdsData) && ctxVal.allIdsData.length > 0) {
+            return ctxVal.allIdsData;
+          }
+          const st = node.memoizedState;
+          if (st && st.memoizedState && typeof st.memoizedState === "object" && Array.isArray(st.memoizedState.allIdsData)) {
+            return st.memoizedState.allIdsData;
+          }
+          if (node.child) queue.push(node.child);
+          if (node.sibling) queue.push(node.sibling);
+          if (node.return && !visited.has(node.return)) queue.push(node.return);
+        }
+      } catch {}
+      return null;
+    }
+
+    getComponents() {
+      // 1. ERP React Context allIdsData (exact ground truth on JLC ERP!)
+      const erpAll = this._extractErpReactAllIds();
+      if (Array.isArray(erpAll) && erpAll.length > 0) {
+        return erpAll.map((c) => ({
+          uniqueId: String(c.UniqueID || c.uniqueId || ""),
+          designator: String(c.Designator || ""),
+          code: String(c.LCSC_Component_Code || c.Component_Code || ""),
+          footprint: String(c.LCSC_Package || c.Customer_Footprint_Name || ""),
+          layer: String(c.Layer || "T"),
+          assemblyMode: String(c.Assembly_Mode || c.Assembly_Process || ""),
+          mount: c.Mount !== false,
+          isPlugin: isPluginAssembly(c.Assembly_Mode, c.Assembly_Process)
+        })).filter((c) => c.uniqueId);
+      }
+
+      // 2. Fallback: parse captured /engine/loadData COMPONENT records + cross-match BOM DOM rows
+      const pluginDesSet = new Set();
+      try {
+        const rows = document.querySelectorAll('[class*="dfm_table_body"] tr, #dfm-tbody tr, table tr');
+        for (const tr of rows) {
+          const text = tr.textContent || "";
+          if (/THT|波峰焊|插装|插件|手焊|DIP/i.test(text)) {
+            const cells = tr.querySelectorAll("td");
+            for (const td of cells) {
+              const t = (td.textContent || "").trim();
+              if (/^[A-Za-z]{1,4}\d+[A-Za-z0-9_-]*$/.test(t) && !/^C\d{4,}$/i.test(t)) {
+                pluginDesSet.add(t);
+              }
+            }
+          }
+        }
+      } catch {}
+
+      const out = [];
+      if (typeof this.captured.webText === "string" && this.captured.webText.includes('"COMPONENT"')) {
+        const lines = this.captured.webText.split(/\r?\n/);
+        for (const line of lines) {
+          if (!line.startsWith('["COMPONENT"')) continue;
+          try {
+            const arr = JSON.parse(line);
+            const uid = String(arr[1] || "");
+            const meta = (arr[7] && typeof arr[7] === "object") ? arr[7] : {};
+            const des = String(meta.Designator || "");
+            if (!uid) continue;
+            out.push({
+              uniqueId: uid,
+              designator: des,
+              code: String(meta.Code || ""),
+              footprint: String(meta.Footprint || ""),
+              layer: arr[3] === 10 ? "B" : "T",
+              assemblyMode: pluginDesSet.has(des) ? "thtWeld" : "smtWeld",
+              mount: true,
+              isPlugin: pluginDesSet.has(des)
+            });
+          } catch {}
+        }
+      }
+      return out;
+    }
+
+    async setModelsVisible(uniqueIds, visible) {
+      if (!Array.isArray(uniqueIds) || uniqueIds.length === 0) return 0;
+      const flag = Boolean(visible);
+      let ok = 0;
+      const BATCH = 40;
+      for (let i = 0; i < uniqueIds.length; i += BATCH) {
+        const chunk = uniqueIds.slice(i, i + BATCH);
+        await Promise.all(
+          chunk.map((uid) =>
+            this.rpc("/engine/model/setVisible", [uid, flag], 800)
+              .then(() => { ok++; })
+              .catch(() => {})
+          )
+        );
+      }
+      await this.requestRender();
+      return ok;
+    }
   }
 
   /* =========================================================================
@@ -644,11 +882,12 @@
   class DFMPlatformRuntime {
     constructor() {
       this.version = CORE_VERSION;
+      this.SDK_VERSION = SDK_VERSION;
       this.mmToMil = MM_TO_MIL;
       this.bus = new MiniEmitter();
       this.bridge = new ERPBridge(this.bus);
 
-      // Runtime mounted modules: id -> { def, enabled, instance, btnEl, badgeEl }
+      // Runtime mounted modules: id -> { def, enabled, instance, btnEl, badgeEl, disposers }
       this.modules = new Map();
       // Installed plugin records (independent of core): id -> { id, version, name, shortName, entryUrl, code, enabled, installedAt }
       this.installedStore = {};
@@ -660,6 +899,7 @@
       this.marketSearch = "";
       this.marketCategory = "全部";
       this.activeTab = "market";
+      this.selectedDetailPluginId = null;
 
       // Independent update states (Core vs Individual Installed Plugins!)
       this.pendingCoreUpdate = null;      // { localVersion, remoteVersion, changelog, updatedAt, resolvedBaseUrl, manifest }
@@ -671,6 +911,7 @@
       this.statusDotEl = null;
       this.updateDotEl = null;
       this.popoverEl = null;
+      this.hoverPanelEl = null;
       this.cmdEl = null;
       this.sideSlotEl = null;
       this.activeSidePanelId = null;
@@ -970,15 +1211,20 @@
           </div>
 
           <div class="dfmp-modal-body">
-            <!-- Tab 1: Marketplace -->
+            <!-- Tab 1: 3D Trophy Showcase Marketplace + Dedicated Plugin Detail View -->
             <div class="dfmp-tab-pane active" id="dfmp-pane-market">
-              <div class="dfmp-market-toolbar">
-                <input type="text" class="dfmp-input" id="dfmp-market-search" placeholder="搜索功能名称、标签或简介（如 测量 / DFM / 钢网）..." />
-                <button class="dfmp-btn" id="dfmp-btn-refresh-market">刷新市场</button>
+              <div id="dfmp-market-wall-view" style="display:flex;flex-direction:column;gap:11px;">
+                <div class="dfmp-market-toolbar">
+                  <input type="text" class="dfmp-input" id="dfmp-market-search" placeholder="搜索奖杯展示墙插件（如 测距 / 插件 / BOM / C编号）..." />
+                  <button class="dfmp-btn" id="dfmp-btn-refresh-market">刷新市场</button>
+                </div>
+                <div class="dfmp-cat-pills" id="dfmp-cat-pills"></div>
+                <div class="dfmp-update-msg" id="dfmp-market-status">正在读取 GitHub Wiki 插件市场...</div>
+                <div class="dfmp-trophy-wall">
+                  <div class="dfmp-trophy-grid" id="dfmp-market-list"></div>
+                </div>
               </div>
-              <div class="dfmp-cat-pills" id="dfmp-cat-pills"></div>
-              <div class="dfmp-update-msg" id="dfmp-market-status">正在读取 GitHub Wiki 插件市场...</div>
-              <div class="dfmp-module-list" id="dfmp-market-list"></div>
+              <div class="dfmp-detail-view" id="dfmp-market-detail-view"></div>
             </div>
 
             <!-- Tab 2: Installed Plugins -->
@@ -1045,6 +1291,12 @@
       `;
       root.appendChild(backdrop);
       this.modalEl = backdrop;
+
+      // Floating Hover Detail Panel for Trophy Showcase slots
+      const hoverPanel = document.createElement("div");
+      hoverPanel.className = "dfmp-hover-panel";
+      root.appendChild(hoverPanel);
+      this.hoverPanelEl = hoverPanel;
 
       this._bindModalEvents(dock, backdrop);
     }
@@ -1203,6 +1455,10 @@
           : `${ICONS.moon}<span>切换深色玻璃</span>`;
       }
       if (this.cmdEl && this.cmdEl.classList.contains("open")) this._renderCmdPalette?.();
+      if (this.modalEl && this.modalEl.classList.contains("open")) {
+        this._renderMarketList();
+        if (this.selectedDetailPluginId) this._renderDetailView();
+      }
       this.bus.emit("theme:changed", { theme: this._glassTheme });
       this.toast(this._glassTheme === "dark" ? "已切换为深色磨砂风格" : "已切换为浅色磨砂风格");
     }
@@ -1354,6 +1610,7 @@
 
     _switchTab(tab) {
       this.activeTab = tab || "market";
+      this._hideHoverPanel();
       if (!this.modalEl) return;
       for (const b of this.modalEl.querySelectorAll(".dfmp-tab-btn")) {
         b.classList.toggle("active", b.dataset.tab === this.activeTab);
@@ -1835,7 +2092,25 @@
     }
 
     closeManager() {
+      this._hideHoverPanel();
       if (this.modalEl) this.modalEl.classList.remove("open");
+    }
+
+    openPluginDetail(pluginId) {
+      if (!pluginId) return;
+      this.selectedDetailPluginId = String(pluginId);
+      if (this.modalEl && !this.modalEl.classList.contains("open")) {
+        this.openManager("market");
+      } else {
+        this._switchTab("market");
+      }
+      this._renderDetailView();
+    }
+
+    closePluginDetail() {
+      this.selectedDetailPluginId = null;
+      this._hideHoverPanel();
+      this._renderMarketList();
     }
 
     _syncInstalledAndMarketUI() {
@@ -1883,6 +2158,7 @@
       this._renderMarketStatus();
       this._renderMarketCategories();
       this._renderMarketList();
+      if (this.selectedDetailPluginId) this._renderDetailView();
       this._renderInstalledList();
     }
 
@@ -1927,8 +2203,214 @@
       }
     }
 
+    _getMergedPluginMeta(pluginMeta) {
+      if (!pluginMeta || !pluginMeta.id) return pluginMeta;
+      const modEntry = this.modules.get(pluginMeta.id);
+      const def = modEntry && modEntry.def ? modEntry.def : null;
+      const inst = this.installedStore[pluginMeta.id];
+      const mergedPedestal = {
+        ...(pluginMeta.pedestal || {}),
+        ...(def && def.pedestal ? def.pedestal : {})
+      };
+      if (modEntry && modEntry.instance && typeof modEntry.instance.renderPedestal === "function") {
+        mergedPedestal.renderPedestal = modEntry.instance.renderPedestal;
+      }
+      return {
+        ...pluginMeta,
+        icon: (def && def.icon) || pluginMeta.icon || ICONS.defaultPlugin,
+        highlights: (pluginMeta.highlights && pluginMeta.highlights.length) ? pluginMeta.highlights : (def && def.highlights) || [],
+        usage: (pluginMeta.usage && pluginMeta.usage.length) ? pluginMeta.usage : (def && def.usage) || [],
+        pedestal: mergedPedestal,
+        _installedRec: inst || null,
+        _modEntry: modEntry || null
+      };
+    }
+
+    _buildTrophyPedestalSlot(rawMeta, opts) {
+      const { mode = "wall" } = opts || {};
+      const p = this._getMergedPluginMeta(rawMeta);
+      const inst = p._installedRec;
+      const hasUpd = Boolean(inst && compareSemver(p.version || "1.0.0", inst.version || "0.0.0") > 0);
+      const ped = resolvePedestalConfig(p.pedestal, this._glassTheme);
+      const iconSvg = sanitizeSvgMarkup(p.icon);
+      const plaqueLabel = ped.plaqueText
+        ? `${ped.plaqueText} · v${p.version || "1.0.0"}`
+        : `v${p.version || "1.0.0"}${p.shortcut ? ` · ${p.shortcut}` : ""}`;
+
+      const slot = document.createElement("div");
+      slot.className = "dfmp-trophy-slot";
+      slot.tabIndex = mode === "wall" ? 0 : -1;
+      slot.dataset.pluginId = p.id;
+      slot.style.setProperty("--ped-depth", `${ped.depth}px`);
+      slot.style.setProperty("--ped-thickness", `${ped.thickness}px`);
+      slot.style.setProperty("--ped-top", ped.topColor);
+      slot.style.setProperty("--ped-front", ped.frontColor);
+      slot.style.setProperty("--ped-side", ped.sideColor);
+      slot.style.setProperty("--ped-border", ped.borderColor);
+      slot.style.setProperty("--ped-accent", ped.accentColor);
+      slot.style.setProperty("--ped-glow", ped.glowColor);
+      slot.style.setProperty("--ped-ink", ped.textColor);
+
+      const statusHtml = hasUpd
+        ? `<span class="dfmp-trophy-status has-update">${ICONS.update}<span>可升级</span></span>`
+        : (inst
+          ? `<span class="dfmp-trophy-status installed">${ICONS.check}<span>已安装</span></span>`
+          : (mode === "wall" ? `<span class="dfmp-trophy-status">${this._esc(p.category || "插件")}</span>` : ""));
+
+      slot.innerHTML = `
+        <div class="dfmp-trophy-spotlight"></div>
+        ${statusHtml}
+        <div class="dfmp-trophy-hero">
+          <div class="dfmp-trophy-emblem">${iconSvg}</div>
+          <div class="dfmp-trophy-contact-shadow"></div>
+        </div>
+        <div class="dfmp-ped-scene">
+          <div class="dfmp-ped-wall-shadow"></div>
+          <div class="dfmp-ped-box pat-${this._esc(ped.pattern)}">
+            <div class="dfmp-ped-face dfmp-ped-top"></div>
+            <div class="dfmp-ped-face dfmp-ped-front">
+              <div class="dfmp-ped-name">${this._esc(p.name || p.id)}</div>
+              <div class="dfmp-ped-plaque">${this._esc(plaqueLabel)}</div>
+            </div>
+            <div class="dfmp-ped-face dfmp-ped-left"></div>
+            <div class="dfmp-ped-face dfmp-ped-right"></div>
+            <div class="dfmp-ped-face dfmp-ped-bottom"></div>
+          </div>
+        </div>
+      `;
+
+      // Invoke optional plugin-defined runtime pedestal customization hook!
+      if (typeof ped.renderPedestal === "function") {
+        try {
+          const faces = {
+            slot,
+            stage: slot.querySelector(".dfmp-ped-scene"),
+            box: slot.querySelector(".dfmp-ped-box"),
+            top: slot.querySelector(".dfmp-ped-top"),
+            front: slot.querySelector(".dfmp-ped-front"),
+            left: slot.querySelector(".dfmp-ped-left"),
+            right: slot.querySelector(".dfmp-ped-right"),
+            hero: slot.querySelector(".dfmp-trophy-hero")
+          };
+          ped.renderPedestal(faces, {
+            mode,
+            theme: this._glassTheme,
+            installed: Boolean(inst),
+            hasUpdate: hasUpd,
+            pluginId: p.id,
+            version: p.version || "1.0.0"
+          });
+        } catch (err) {
+          console.warn(`[DFMP] renderPedestal hook error (${p.id}):`, err);
+        }
+      }
+
+      // Subtle interactive 3D tilt when moving cursor across the pedestal!
+      const boxEl = slot.querySelector(".dfmp-ped-box");
+      slot.addEventListener("mousemove", (e) => {
+        const r = slot.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+        const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
+        const rotY = (nx * (mode === "detail" ? 14 : 9)).toFixed(1);
+        const rotX = (-13 - ny * 5).toFixed(1);
+        boxEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(12px)`;
+      });
+      slot.addEventListener("mouseleave", () => {
+        boxEl.style.transform = "";
+      });
+
+      if (mode === "wall") {
+        slot.addEventListener("mouseenter", () => this._showHoverPanel(p, slot));
+        slot.addEventListener("mouseleave", () => this._hideHoverPanel());
+        slot.addEventListener("focus", () => this._showHoverPanel(p, slot));
+        slot.addEventListener("blur", () => this._hideHoverPanel());
+        slot.addEventListener("click", () => {
+          this._hideHoverPanel();
+          this.openPluginDetail(p.id);
+        });
+        slot.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            this._hideHoverPanel();
+            this.openPluginDetail(p.id);
+          }
+        });
+      }
+
+      return slot;
+    }
+
+    _showHoverPanel(p, slotEl) {
+      if (!this.hoverPanelEl || !slotEl) return;
+      const inst = p._installedRec;
+      const hasUpd = Boolean(inst && compareSemver(p.version || "1.0.0", inst.version || "0.0.0") > 0);
+      const ped = resolvePedestalConfig(p.pedestal, this._glassTheme);
+      const iconSvg = sanitizeSvgMarkup(p.icon);
+      const highlightsHtml = (p.highlights || []).slice(0, 3).map((h) =>
+        `<li>${ICONS.check}<span>${this._esc(h)}</span></li>`
+      ).join("");
+      const tagsHtml = (p.tags || []).slice(0, 5).map((t) =>
+        `<span class="dfmp-mc-tag">${this._esc(t)}</span>`
+      ).join("");
+      const statusTxt = hasUpd
+        ? `可升级 v${inst.version} → v${p.version}`
+        : (inst ? `已安装 v${inst.version}` : "未安装 · 点击进入详情安装");
+
+      this.hoverPanelEl.innerHTML = `
+        <div class="dfmp-hp-head">
+          <span class="dfmp-hp-ico">${iconSvg}</span>
+          <div style="min-width:0;flex:1;">
+            <div class="dfmp-hp-title">${this._esc(p.name || p.id)}</div>
+            <div class="dfmp-hp-meta">
+              <span>v${this._esc(p.version || "1.0.0")}</span>
+              ${p.category ? `<span>· ${this._esc(p.category)}</span>` : ""}
+              ${p.shortcut ? `<span>· 快捷键 ${this._esc(p.shortcut)}</span>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="dfmp-hp-desc">${this._esc(p.description || "")}</div>
+        ${highlightsHtml ? `<ul class="dfmp-hp-list">${highlightsHtml}</ul>` : ""}
+        ${tagsHtml ? `<div class="dfmp-mc-tags">${tagsHtml}</div>` : ""}
+        <div class="dfmp-hp-foot">
+          <span style="color:var(--dfmp-ink-2);font-weight:500;">${this._esc(statusTxt)}</span>
+          <span style="display:inline-flex;align-items:center;gap:3px;"><span>查看详情页</span>${ICONS.arrowRight}</span>
+        </div>
+      `;
+
+      // Measure & clamp cleanly inside viewport (prefer right side, fallback left/top)
+      this.hoverPanelEl.classList.add("open");
+      const sr = slotEl.getBoundingClientRect();
+      const pr = this.hoverPanelEl.getBoundingClientRect();
+      const pad = 12;
+      let left = sr.right + 12;
+      if (left + pr.width > window.innerWidth - pad) {
+        left = sr.left - pr.width - 12;
+      }
+      if (left < pad) {
+        left = Math.max(pad, Math.min(window.innerWidth - pr.width - pad, sr.left + (sr.width - pr.width) / 2));
+      }
+      let top = sr.top + (sr.height - pr.height) / 2;
+      top = Math.max(pad, Math.min(window.innerHeight - pr.height - pad, top));
+      this.hoverPanelEl.style.left = `${Math.round(left)}px`;
+      this.hoverPanelEl.style.top = `${Math.round(top)}px`;
+    }
+
+    _hideHoverPanel() {
+      if (this.hoverPanelEl) this.hoverPanelEl.classList.remove("open");
+    }
+
     _renderMarketList() {
       if (!this.modalEl) return;
+      const wallView = this.modalEl.querySelector("#dfmp-market-wall-view");
+      const detailView = this.modalEl.querySelector("#dfmp-market-detail-view");
+      if (this.selectedDetailPluginId) {
+        if (wallView) wallView.style.display = "none";
+        if (detailView) detailView.classList.add("open");
+        return;
+      }
+      if (wallView) wallView.style.display = "flex";
+      if (detailView) detailView.classList.remove("open");
+
       const listEl = this.modalEl.querySelector("#dfmp-market-list");
       const plugins = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins)) ? this.marketRegistry.plugins : [];
       const q = this.marketSearch;
@@ -1943,81 +2425,151 @@
 
       listEl.innerHTML = "";
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="dfmp-empty-state">${this.marketLoading ? "正在加载插件市场..." : "暂无匹配的功能插件"}</div>`;
+        listEl.innerHTML = `<div class="dfmp-empty-state" style="grid-column:1 / -1;">${this.marketLoading ? "正在布置奖杯展示墙..." : "暂无匹配的功能插件"}</div>`;
         return;
       }
 
       for (const p of filtered) {
-        const inst = this.installedStore[p.id];
-        const hasUpd = Boolean(inst && compareSemver(p.version || "1.0.0", inst.version || "0.0.0") > 0);
+        const slotEl = this._buildTrophyPedestalSlot(p, { mode: "wall" });
+        listEl.appendChild(slotEl);
+      }
+    }
 
-        const card = document.createElement("div");
-        card.className = "dfmp-market-card";
-        const tagsHtml = (p.tags || []).map((t) => `<span class="dfmp-mc-tag">${this._esc(t)}</span>`).join("");
-        const scHtml = p.shortcut ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">快捷键 ${this._esc(p.shortcut)}</span>` : "";
-        const docHtml = p.wikiDocUrl
-          ? `<a class="dfmp-wiki-link" href="${this._esc(p.wikiDocUrl)}" target="_blank" rel="noopener noreferrer"><span>Wiki 文档</span>${ICONS.ext}</a>`
-          : "";
+    _renderDetailView() {
+      if (!this.modalEl || !this.selectedDetailPluginId) return;
+      const wallView = this.modalEl.querySelector("#dfmp-market-wall-view");
+      const detailView = this.modalEl.querySelector("#dfmp-market-detail-view");
+      const plugins = (this.marketRegistry && Array.isArray(this.marketRegistry.plugins)) ? this.marketRegistry.plugins : [];
+      const raw = plugins.find((x) => x && x.id === this.selectedDetailPluginId)
+        || this.installedStore[this.selectedDetailPluginId];
+      if (!raw) {
+        this.selectedDetailPluginId = null;
+        this._renderMarketList();
+        return;
+      }
 
-        let actionBtns = "";
-        if (!inst) {
-          actionBtns = `<button class="dfmp-btn primary dfmp-act-install" style="height:28px;">+ 安装</button>`;
-        } else if (hasUpd) {
-          actionBtns =
-            `<button class="dfmp-btn warn dfmp-act-upgrade" style="height:28px;">升级到 v${this._esc(p.version)}</button>` +
-            `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
-        } else {
-          actionBtns =
-            `<button class="dfmp-btn installed" disabled style="height:28px;">${ICONS.check}<span>已安装</span></button>` +
-            `<button class="dfmp-btn danger-outline dfmp-act-uninstall" style="height:28px;">卸载</button>`;
-        }
+      if (wallView) wallView.style.display = "none";
+      detailView.classList.add("open");
 
-        card.innerHTML = `
-          <div class="dfmp-mc-top">
-            <div style="min-width:0;">
-              <div class="dfmp-mc-title-row">
-                <span class="dfmp-mc-title">${this._esc(p.name || p.id)}</span>
-                <span class="dfmp-module-ver">v${this._esc(p.version || "1.0.0")}</span>
-                ${p.category ? `<span class="dfmp-mc-cat">${this._esc(p.category)}</span>` : ""}
-                ${scHtml}
-              </div>
-              <div class="dfmp-mc-desc" style="margin-top:4px;">${this._esc(p.description || "")}</div>
-            </div>
-            <div class="dfmp-mc-actions">${actionBtns}</div>
+      const p = this._getMergedPluginMeta(raw);
+      const inst = p._installedRec;
+      const hasUpd = Boolean(inst && compareSemver(p.version || "1.0.0", inst.version || "0.0.0") > 0);
+      const ped = resolvePedestalConfig(p.pedestal, this._glassTheme);
+      const isPinned = inst ? this._isModulePinned(p.id) : false;
+
+      let actionBtns = "";
+      if (!inst) {
+        actionBtns = `<button class="dfmp-btn primary dfmp-det-install">立即安装到工作台</button>`;
+      } else if (hasUpd) {
+        actionBtns =
+          `<button class="dfmp-btn warn dfmp-det-upgrade">单独升级至 v${this._esc(p.version)}</button>` +
+          `<button class="dfmp-btn danger-outline dfmp-det-uninstall">卸载</button>`;
+      } else {
+        actionBtns =
+          `<button class="dfmp-btn installed" disabled>${ICONS.check}<span>已安装 v${this._esc(inst.version || p.version)}</span></button>` +
+          `<button class="dfmp-btn dfmp-det-pin">${isPinned ? ICONS.pinFill : ICONS.pin}<span>${isPinned ? "已置顶" : "置顶快捷条"}</span></button>` +
+          `<button class="dfmp-btn danger-outline dfmp-det-uninstall">卸载</button>`;
+      }
+
+      const highlightsHtml = (p.highlights && p.highlights.length)
+        ? p.highlights.map((h) => `<li>${ICONS.check}<span>${this._esc(h)}</span></li>`).join("")
+        : `<li>${ICONS.check}<span>${this._esc(p.description || "开箱即用的 SMT DFM 独立增强插件")}</span></li>`;
+
+      const usageHtml = (p.usage && p.usage.length)
+        ? p.usage.map((u) => `<li>${ICONS.arrowRight}<span>${this._esc(u)}</span></li>`).join("")
+        : `<li>${ICONS.arrowRight}<span>安装后从右侧悬浮条图标或 Alt+K 命令面板启用</span></li>`;
+
+      const tagsHtml = (p.tags || []).map((t) => `<span class="dfmp-mc-tag">${this._esc(t)}</span>`).join("");
+      const docLink = p.wikiDocUrl
+        ? `<a class="dfmp-wiki-link" href="${this._esc(p.wikiDocUrl)}" target="_blank" rel="noopener noreferrer">${ICONS.book}<span>Wiki 完整文档</span>${ICONS.ext}</a>`
+        : "";
+
+      detailView.innerHTML = `
+        <div class="dfmp-detail-topbar">
+          <button class="dfmp-btn" id="dfmp-det-back">${ICONS.arrowLeft}<span>返回奖杯展示墙</span></button>
+          <div style="display:inline-flex;align-items:center;gap:10px;">
+            ${docLink}
           </div>
-          ${hasUpd && p.changelog ? `<div class="dfmp-mc-changelog">新版本说明：${this._esc(p.changelog)}</div>` : ""}
-          <div class="dfmp-mc-foot">
-            <div class="dfmp-mc-tags">${tagsHtml}</div>
-            <div style="display:inline-flex;align-items:center;gap:10px;">
-              <span>更新于 ${this._esc(p.updatedAt || "-")}</span>
-              ${docHtml}
+        </div>
+
+        <div class="dfmp-detail-hero">
+          <div class="dfmp-detail-stage" id="dfmp-det-stage"></div>
+          <div class="dfmp-detail-info">
+            <div class="dfmp-detail-title-row">
+              <span class="dfmp-detail-title">${this._esc(p.name || p.id)}</span>
+              <span class="dfmp-tag">v${this._esc(p.version || "1.0.0")}</span>
+              ${p.category ? `<span class="dfmp-mc-cat">${this._esc(p.category)}</span>` : ""}
+              ${p.shortcut ? `<span class="dfmp-tag" style="font-family:var(--dfmp-mono);">快捷键 ${this._esc(p.shortcut)}</span>` : ""}
+            </div>
+            <div class="dfmp-detail-desc">${this._esc(p.description || "")}</div>
+            <div class="dfmp-detail-meta-row">
+              <span>作者：${this._esc(p.author || "SMT DFM Team")}</span>
+              <span>更新日期：${this._esc(p.updatedAt || "-")}</span>
+              <span>最低平台版本：Core v${this._esc(p.minCoreVersion || "2.0.0")}</span>
+            </div>
+            ${tagsHtml ? `<div class="dfmp-mc-tags">${tagsHtml}</div>` : ""}
+            <div class="dfmp-detail-actions">${actionBtns}</div>
+          </div>
+        </div>
+
+        ${p.changelog ? `<div class="dfmp-mc-changelog">版本说明：${this._esc(p.changelog)}</div>` : ""}
+
+        <div class="dfmp-detail-grid">
+          <div class="dfmp-detail-card">
+            <div class="dfmp-detail-card-title">${ICONS.layers}<span>核心特性</span></div>
+            <ul class="dfmp-detail-bullets">${highlightsHtml}</ul>
+          </div>
+          <div class="dfmp-detail-card">
+            <div class="dfmp-detail-card-title">${ICONS.guide}<span>使用方式</span></div>
+            <ul class="dfmp-detail-bullets">${usageHtml}</ul>
+          </div>
+          <div class="dfmp-detail-card" style="grid-column: 1 / -1;">
+            <div class="dfmp-detail-card-title">${ICONS.code}<span>3D 奖杯底座与 SDK 规格（可供其他开发者参考）</span></div>
+            <div class="dfmp-spec-kv">
+              <span>插件 ID / 协议：</span><b>${this._esc(p.id)} · DFMPluginSDK v${SDK_VERSION}</b>
+              <span>底座材质预设：</span><b>${this._esc(ped.preset)} · 纹理 ${this._esc(ped.pattern)}</b>
+              <span>长方体几何：</span><b>伸出深度 ${ped.depth}px × 正面厚度 ${ped.thickness}px${ped.plaqueText ? ` · 铭牌 "${this._esc(ped.plaqueText)}"` : ""}</b>
             </div>
           </div>
-        `;
+        </div>
+      `;
 
-        const btnInst = card.querySelector(".dfmp-act-install");
-        if (btnInst) {
-          btnInst.addEventListener("click", async () => {
-            btnInst.disabled = true;
-            btnInst.textContent = "安装中...";
-            await this.installOrUpdatePlugin(p, { isUpdate: false });
-          });
-        }
-        const btnUpg = card.querySelector(".dfmp-act-upgrade");
-        if (btnUpg) {
-          btnUpg.addEventListener("click", async () => {
-            btnUpg.disabled = true;
-            btnUpg.textContent = "升级中...";
-            await this.installOrUpdatePlugin(p, { isUpdate: true });
-          });
-        }
-        const btnDel = card.querySelector(".dfmp-act-uninstall");
-        if (btnDel) {
-          btnDel.addEventListener("click", async () => {
-            await this.uninstallPlugin(p.id);
-          });
-        }
-        listEl.appendChild(card);
+      // Mount interactive 3D trophy pedestal inside hero stage
+      const stageEl = detailView.querySelector("#dfmp-det-stage");
+      stageEl.appendChild(this._buildTrophyPedestalSlot(p, { mode: "detail" }));
+
+      detailView.querySelector("#dfmp-det-back").addEventListener("click", () => this.closePluginDetail());
+      const btnInst = detailView.querySelector(".dfmp-det-install");
+      if (btnInst) {
+        btnInst.addEventListener("click", async () => {
+          btnInst.disabled = true;
+          btnInst.textContent = "安装中...";
+          await this.installOrUpdatePlugin(raw, { isUpdate: false });
+          this._renderDetailView();
+        });
+      }
+      const btnUpg = detailView.querySelector(".dfmp-det-upgrade");
+      if (btnUpg) {
+        btnUpg.addEventListener("click", async () => {
+          btnUpg.disabled = true;
+          btnUpg.textContent = "升级中...";
+          await this.installOrUpdatePlugin(raw, { isUpdate: true });
+          this._renderDetailView();
+        });
+      }
+      const btnPin = detailView.querySelector(".dfmp-det-pin");
+      if (btnPin) {
+        btnPin.addEventListener("click", () => {
+          this.togglePinModule(p.id);
+          this._renderDetailView();
+        });
+      }
+      const btnDel = detailView.querySelector(".dfmp-det-uninstall");
+      if (btnDel) {
+        btnDel.addEventListener("click", async () => {
+          await this.uninstallPlugin(p.id);
+          this._renderDetailView();
+        });
       }
     }
 
@@ -2049,7 +2601,7 @@
         row.innerHTML = `
           <div style="min-width:0;flex:1;">
             <div class="dfmp-module-name">
-              <span>${this._esc(rec.name || rec.id)}</span>
+              <span class="dfmp-inst-open-det" style="cursor:pointer;" title="点击查看插件详情页">${this._esc(rec.name || rec.id)}</span>
               <span class="dfmp-module-ver">v${this._esc(rec.version || "1.0.0")}</span>
               ${sc}
               ${updInfo ? `<span class="dfmp-uc-badge-upd">可升级 v${this._esc(updInfo.to)}</span>` : ""}
@@ -2066,6 +2618,9 @@
             </label>
           </div>
         `;
+        row.querySelector(".dfmp-inst-open-det").addEventListener("click", () => {
+          this.openPluginDetail(rec.id);
+        });
         row.querySelector(".dfmp-pin-btn").addEventListener("click", () => {
           this.togglePinModule(rec.id);
         });
@@ -2095,7 +2650,38 @@
         .replace(/"/g, "&quot;");
     }
 
-    /* ===== Module Runtime Registration & Lifecycle ===== */
+    /* ===== Unified Plugin Authoring SDK (v1) & Lifecycle ===== */
+    definePlugin(spec) {
+      if (!spec || typeof spec !== "object") {
+        console.error("[DFMP SDK] definePlugin(spec) expects an object.");
+        return false;
+      }
+      const id = String(spec.id || "").trim();
+      if (!id || !/^[a-z0-9][a-z0-9-_]{1,38}$/.test(id)) {
+        console.error("[DFMP SDK] Invalid plugin id (must be lowercase kebab-case):", spec.id);
+        return false;
+      }
+      if (typeof spec.mount !== "function") {
+        console.error(`[DFMP SDK] Plugin "${id}" must implement mount(ctx).`);
+        return false;
+      }
+      if (spec.icon && !/^<svg[\s>]/i.test(String(spec.icon).trim())) {
+        console.warn(`[DFMP SDK] Plugin "${id}" icon should be inline <svg> (zero Emoji policy). Falling back to default SVG.`);
+      }
+      const normalized = {
+        apiVersion: Number(spec.apiVersion) || 1,
+        ...spec,
+        id,
+        name: String(spec.name || id),
+        shortName: String(spec.shortName || spec.name || id),
+        version: String(spec.version || "1.0.0"),
+        icon: sanitizeSvgMarkup(spec.icon),
+        pedestal: spec.pedestal && typeof spec.pedestal === "object" ? { ...spec.pedestal } : {}
+      };
+      this.registerModule(normalized);
+      return true;
+    }
+
     registerModule(def) {
       if (!def || !def.id || typeof def.mount !== "function") {
         console.warn("[DFMP] Invalid module definition:", def);
@@ -2113,7 +2699,8 @@
         enabled,
         instance: null,
         btnEl: null,
-        badgeEl: null
+        badgeEl: null,
+        disposers: []
       };
       this.modules.set(id, rec);
 
@@ -2205,19 +2792,60 @@
       rec.btnEl = btn;
       rec.badgeEl = badge;
 
+      const disposers = [];
+      rec.disposers = disposers;
+      const registerDisposer = (fn) => {
+        if (typeof fn === "function") disposers.push(fn);
+      };
+
       const ctx = {
+        apiVersion: 1,
+        pluginId: id,
         bridge: this.bridge,
         bus: this.bus,
         platform: this,
+        on: (evt, fn) => {
+          const off = this.bus.on(evt, fn);
+          registerDisposer(off);
+          return off;
+        },
+        onDispose: (fn) => registerDisposer(fn),
         storage: {
           get: (k, fb) => storageGet(`mod_${id}_${k}`, fb),
-          set: (k, v) => storageSet(`mod_${id}_${k}`, v)
+          set: (k, v) => storageSet(`mod_${id}_${k}`, v),
+          remove: (k) => storageSet(`mod_${id}_${k}`, undefined)
         },
         ui: {
           root: this.rootEl,
           toast: (m, d) => this.toast(m, d),
           openSidePanel: (opts) => this.openSidePanel({ ...opts, id: (opts && opts.id) || id }),
           closeSidePanel: () => this.closeSidePanel(id),
+          getTheme: () => this._glassTheme,
+          onThemeChange: (fn) => {
+            const off = this.bus.on("theme:changed", (ev) => {
+              if (typeof fn === "function") fn(ev && ev.theme ? ev.theme : this._glassTheme);
+            });
+            registerDisposer(off);
+            return off;
+          },
+          registerShortcut: (key, handler, opts) => {
+            const targetKey = String(key || "").toUpperCase();
+            const wantCtrl = Boolean(opts && opts.ctrl);
+            const wantAlt = Boolean(opts && opts.alt);
+            const wantShift = Boolean(opts && opts.shift);
+            const listener = (e) => {
+              if (!targetKey || String(e.key || "").toUpperCase() !== targetKey) return;
+              if (Boolean(e.ctrlKey || e.metaKey) !== wantCtrl || Boolean(e.altKey) !== wantAlt || Boolean(e.shiftKey) !== wantShift) return;
+              const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+              if (tag === "input" || tag === "textarea" || tag === "select" || (e.target && e.target.isContentEditable)) return;
+              e.preventDefault();
+              handler(e);
+            };
+            window.addEventListener("keydown", listener);
+            const off = () => window.removeEventListener("keydown", listener);
+            registerDisposer(off);
+            return off;
+          },
           setButtonActive: (active) => {
             btn.classList.toggle("active", Boolean(active));
             this._updateDockEngagedState();
@@ -2258,6 +2886,12 @@
         }
       } catch (err) {
         console.error(`[DFMP] Error destroying module "${id}":`, err);
+      }
+      if (Array.isArray(rec.disposers)) {
+        for (const fn of rec.disposers) {
+          try { fn(); } catch {}
+        }
+        rec.disposers = [];
       }
       rec.instance = null;
       if (rec.btnEl && rec.btnEl.parentNode) {
@@ -2328,7 +2962,7 @@
 
   if (Array.isArray(global.__DFM_PENDING_MODULES__)) {
     for (const def of global.__DFM_PENDING_MODULES__) {
-      global.DFMPlatform.registerModule(def);
+      global.DFMPlatform.definePlugin(def);
     }
     global.__DFM_PENDING_MODULES__ = [];
   }

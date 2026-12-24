@@ -1,11 +1,14 @@
-### 🛒 SMT DFM 插件市场
+### SMT DFM 插件展示墙
 
-- [🏠 市场首页](Home)
-- [📡 注册表 (Registry)](Registry)
+- [展示墙首页](Home)
+- [注册表 (Registry)](Registry)
 
-### 📦 可选功能插件
-- [2D 多次测量标尺 (`v1.0.3`)](Plugin-measure)
+### 已上架插件
+- [2D 多次测量标尺 (`v1.1.0`)](Plugin-measure)
+- [仅隐藏插件 (`v1.0.0`)](Plugin-hide-tht)
+- [BOM C编号快查 (`v1.0.0`)](Plugin-bom-lcsc)
 
-### 🔗 相关链接
-- [主仓库 & 图文安装教程](https://github.com/qpyfy/DFM)
+### 开发者与安装
+- [主仓库与安装教程](https://github.com/qpyfy/DFM)
+- [插件 SDK 开发指南](https://github.com/qpyfy/DFM/blob/main/sdk/PLUGIN_DEV_GUIDE.md)
 - [油猴独立版一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js)
