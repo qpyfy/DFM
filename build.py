@@ -282,8 +282,8 @@ def build_standalone_userscript(manifest: dict, registry: dict, offline_bank: di
       coreJs
     }};
     GM_setValue(CORE_CACHE_KEY, coreCache);
-    if (css) injectCss(css);
-    return {{ ok: true, version: coreCache.version }};
+    // Do NOT hot-swap CSS onto already-running older Core JS; both activate together on F5 reload!
+    return {{ ok: true, version: coreCache.version, needsReload: true }};
   }}
 
   pageWin.__DFM_PLATFORM_HOST__ = {{
@@ -325,10 +325,10 @@ def build_standalone_userscript(manifest: dict, registry: dict, offline_bank: di
   }};
 
   if (typeof GM_registerMenuCommand === "function") {{
-    GM_registerMenuCommand("🛒 打开 GitHub Wiki 插件市场", () => {{
+    GM_registerMenuCommand("打开插件市场", () => {{
       pageWin.DFMPlatform && pageWin.DFMPlatform.openManager && pageWin.DFMPlatform.openManager("market");
     }});
-    GM_registerMenuCommand("🔄 检测已装功能与主程序更新", () => {{
+    GM_registerMenuCommand("检测已装功能与主程序更新", () => {{
       if (!pageWin.DFMPlatform) return;
       pageWin.DFMPlatform.refreshMarketplace({{ silent: false, forcePrompt: true }});
       pageWin.DFMPlatform.probeCoreUpdate({{ silent: false, forceShowPrompt: true }});

@@ -184,6 +184,11 @@
       const sub = (ghMatch[4] || "src").replace(/^\/+|\/+$/g, "");
       return `https://raw.githubusercontent.com/${ghMatch[1]}/${ghMatch[2]}/${ghMatch[3] || "main"}/${sub}`;
     }
+    const giteaMatch = s.match(/^(https?:\/\/[^/]+)\/([^/]+)\/([^/]+?)(?:\.git)?(?:\/src\/branch\/([^/]+)(?:\/(.*))?)?$/i);
+    if (giteaMatch && !/github\.com|githubusercontent\.com|jsdelivr\.net/i.test(giteaMatch[1]) && !/\/raw\//i.test(s)) {
+      const sub = (giteaMatch[5] || "src").replace(/^\/+|\/+$/g, "");
+      return `${giteaMatch[1]}/${giteaMatch[2]}/${giteaMatch[3]}/raw/branch/${giteaMatch[4] || "main"}/${sub}`;
+    }
     return s;
   }
 
@@ -195,6 +200,11 @@
     if (wikiMatch) {
       const page = wikiMatch[3] || "Registry";
       return `https://raw.githubusercontent.com/wiki/${wikiMatch[1]}/${wikiMatch[2]}/${page.endsWith(".md") ? page : page + ".md"}`;
+    }
+    // Convert Gitea repo URL -> raw registry.json
+    const giteaRepo = s.match(/^(https?:\/\/[^/]+)\/([^/]+)\/([^/]+?)(?:\.git)?$/i);
+    if (giteaRepo && !/github\.com|githubusercontent\.com|jsdelivr\.net/i.test(giteaRepo[1])) {
+      return `${giteaRepo[1]}/${giteaRepo[2]}/${giteaRepo[3]}/raw/branch/main/src/marketplace/registry.json`;
     }
     return s;
   }
@@ -2352,9 +2362,11 @@
         el.textContent = this.marketError;
         el.className = "dfmp-menu-meta err";
       } else if (this.marketRegistry) {
-        const srcLabel = this.marketSourceUsed.includes("/wiki/")
-          ? "GitHub Wiki"
-          : (this.marketSourceUsed.includes("jsdelivr") ? "jsDelivr 镜像" : this.marketSourceUsed);
+        const srcLabel = /10\.36\.9\.11|Erp-Plugin/i.test(this.marketSourceUsed)
+          ? "内网 Gitea"
+          : (this.marketSourceUsed.includes("/wiki/")
+              ? "GitHub Wiki"
+              : (this.marketSourceUsed.includes("jsdelivr") ? "jsDelivr 镜像" : this.marketSourceUsed));
         el.textContent = `${srcLabel} · ${this.marketRegistry.updatedAt || "-"}`;
         el.className = "dfmp-menu-meta ok";
       }
