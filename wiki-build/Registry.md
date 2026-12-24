@@ -1,7 +1,16 @@
-# 插件市场注册表 (Registry)
+# 插件展示墙与注册表 (Registry)
 
-> 本页面由 `publish_wiki.py` 自动维护，供 ERP 网页端插件市场实时拉取目录、3D 展台底座配置与最新版本信息。  
-> 请勿手工破坏下方 `DFMP_REGISTRY_START` / `DFMP_REGISTRY_END` 标记块。
+点击下方任意立体展台即可进入对应插件详情页；ERP 网页端插件市场同步读取本页机读清单。
+
+<p align="center">
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-measure" title="2D 多次测量标尺 (v1.1.0) — 在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/measure.svg" width="274" alt="2D 多次测量标尺" /></a>
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht" title="仅隐藏插件 (v1.0.0) — 一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="274" alt="仅隐藏插件" /></a>
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc" title="BOM C编号快查 (v1.0.0) — 自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="274" alt="BOM C编号快查" /></a>
+</p>
+
+---
+
+## 已上架插件索引（共 3 款）
 
 | ID | 名称 | 版本 | 分类 | 底座材质 | 更新日期 | 源码 |
 |---|---|---|---|---|---|---|
@@ -9,7 +18,10 @@
 | `hide-tht` | [仅隐藏插件](Plugin-hide-tht) | `1.0.0` | 视图过滤 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js) |
 | `bom-lcsc` | [BOM C编号快查](Plugin-bom-lcsc) | `1.0.0` | BOM 效率 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js) |
 
-## 机读清单 (JSON)
+---
+
+<details>
+<summary>展开机读清单 (JSON · 由 publish_wiki.py 自动维护，请勿破坏标记块)</summary>
 
 <!-- DFMP_REGISTRY_START -->
 ```json
@@ -156,3 +168,5 @@
 }
 ```
 <!-- DFMP_REGISTRY_END -->
+
+</details>

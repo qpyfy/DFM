@@ -252,17 +252,17 @@ def generate_wiki_pages() -> dict:
         if trophy_links else "_暂无已上架插件_"
     )
 
-    home_md = f"""# SMT DFM 插件展墙
+    home_md = f"""# SMT DFM ERP 增强插件平台
 
-主平台核心与各功能模块完全解耦。点击下方任意立体展台进入该插件的详情页；在 ERP 网页端打开插件市场即可按需安装与独立升级。
+主平台核心与各功能模块完全解耦，支持按需安装与独立升级。
 
-{trophy_wall_html}
+- **[进入插件展示墙与注册表（共 {len(plugins)} 款插件） →](Registry)**
 
 ---
 
-### 安装与使用
+### 快速开始
 
-1. **安装主插件平台**：[油猴独立版一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js) ｜ [轻壳热更版](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js) ｜ [Chrome / Edge 扩展包与图文教程](https://github.com/qpyfy/DFM#readme)
+1. **安装主插件平台**：[油猴独立版一键安装](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js) ｜ [轻壳热更版](https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js) ｜ [Chrome / Edge 扩展包与实拍安装教程](https://github.com/qpyfy/DFM#readme)
 2. **自由挑选功能**：打开嘉立创内网 ERP 3D 页 → 点击右侧悬浮条打开 **插件市场** → 悬停展台查看简介，点击进入详情一键安装。
 
 ### 开发者统一接口（SDK v1）
@@ -273,16 +273,21 @@ def generate_wiki_pages() -> dict:
 - [TypeScript 接口定义（dfm-plugin-sdk.d.ts）](https://github.com/qpyfy/DFM/blob/main/sdk/dfm-plugin-sdk.d.ts)
 - [最小起步模板（plugin-template.js）](https://github.com/qpyfy/DFM/blob/main/sdk/plugin-template.js)
 
-<sub>同步日期：{registry.get("updatedAt", "-")} · Registry v{registry.get("registryVersion", "2.0.0")} · [[机读注册表|Registry]]</sub>
+<sub>同步日期：{registry.get("updatedAt", "-")} · Registry v{registry.get("registryVersion", "2.0.0")} · [[插件展示墙与注册表|Registry]]</sub>
 """
     (WIKI_OUT / "Home.md").write_text(home_md, encoding="utf-8")
 
-    # 2. Registry.md — Machine-Readable JSON Registry
+    # 2. Registry.md — Seamless 3D Trophy Showcase Wall + Machine-Readable JSON Registry
     reg_json = json.dumps(registry, ensure_ascii=False, indent=2)
-    registry_md = f"""# 插件市场注册表 (Registry)
+    registry_md = f"""# 插件展示墙与注册表 (Registry)
 
-> 本页面由 `publish_wiki.py` 自动维护，供 ERP 网页端插件市场实时拉取目录、3D 展台底座配置与最新版本信息。  
-> 请勿手工破坏下方 `DFMP_REGISTRY_START` / `DFMP_REGISTRY_END` 标记块。
+点击下方任意立体展台即可进入对应插件详情页；ERP 网页端插件市场同步读取本页机读清单。
+
+{trophy_wall_html}
+
+---
+
+## 已上架插件索引（共 {len(plugins)} 款）
 
 | ID | 名称 | 版本 | 分类 | 底座材质 | 更新日期 | 源码 |
 |---|---|---|---|---|---|---|
@@ -291,13 +296,18 @@ def generate_wiki_pages() -> dict:
         for p in plugins
     ) + f"""
 
-## 机读清单 (JSON)
+---
+
+<details>
+<summary>展开机读清单 (JSON · 由 publish_wiki.py 自动维护，请勿破坏标记块)</summary>
 
 <!-- DFMP_REGISTRY_START -->
 ```json
 {reg_json}
 ```
 <!-- DFMP_REGISTRY_END -->
+
+</details>
 """
     (WIKI_OUT / "Registry.md").write_text(registry_md, encoding="utf-8")
 
@@ -315,7 +325,7 @@ def generate_wiki_pages() -> dict:
         hl_md = "\n".join(f"- {item}" for item in highlights) if highlights else f"- {p.get('description', '')}"
         usage_md = "\n".join(f"{idx}. {item}" for idx, item in enumerate(usage, 1)) if usage else "1. 在 ERP 网页端插件市场中安装启用即可。"
 
-        plugin_md = f"""[← 返回插件展墙](Home)
+        plugin_md = f"""[← 返回插件展示墙](Registry)
 
 # {name}
 
@@ -374,10 +384,10 @@ def generate_wiki_pages() -> dict:
         f"- [{p.get('name', p['id'])} (`v{p.get('version', '1.0.0')}`)](Plugin-{p['id']})"
         for p in plugins
     )
-    sidebar_md = f"""### SMT DFM 插件展墙
+    sidebar_md = f"""### SMT DFM 插件市场
 
-- [展墙首页](Home)
-- [注册表 (Registry)](Registry)
+- [平台首页](Home)
+- [插件展示墙 (Registry)](Registry)
 
 ### 已上架插件
 {sidebar_links}

@@ -1,7 +1,7 @@
-### SMT DFM 插件展墙
+### SMT DFM 插件市场
 
-- [展墙首页](Home)
-- [注册表 (Registry)](Registry)
+- [平台首页](Home)
+- [插件展示墙 (Registry)](Registry)
 
 ### 已上架插件
 - [2D 多次测量标尺 (`v1.1.0`)](Plugin-measure)
