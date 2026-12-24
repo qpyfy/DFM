@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.0.0",
+  "platformVersion": "2.1.0",
   "updatedAt": "2026-12-24",
-  "changelog": "奖杯展示墙插件市场 & 统一插件 SDK v2.0.0：1) 全新 3D 奖杯展示墙市场（长方体底座从背景墙立体伸出，托举自定义 SVG 图标与名称，悬停浮现详情面板，点击进入专属插件详情页）；2) 开放插件自定义 3D 底座接口（材质预设/颜色/纹理/伸出深度/铭牌/renderPedestal 钩子）；3) 发布统一插件制作接口 DFMPlatform.definePlugin(spec) 与完整 SDK 类型/文档/模板；4) 上架「仅隐藏插件」与「BOM C编号快查」两款全新独立插件。",
+  "changelog": "极简建筑展墙重设计 v2.1.0：采用 Dieter Rams / 建筑画廊美学，去除外框与蓝红杂色，纯白 1 点透视立体浮雕展台直接从白墙伸出，配合三层柔和黑色投影与画廊铭牌排版，GitHub Wiki 与 ERP 网页市场视觉完全统一。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.0.0",
+    "version": "2.1.0",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

@@ -1,13 +1,14 @@
-[← 返回插件展示墙](Home)
+[← 返回插件展墙](Home)
 
-# 仅隐藏插件 (`hide-tht`)
+# 仅隐藏插件
 
-<p align="left">
-  <img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="320" alt="仅隐藏插件" />
+<p align="center">
+  <img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="300" alt="仅隐藏插件" />
 </p>
 
 | 属性 | 说明 |
 |---|---|
+| **插件 ID** | `hide-tht` |
 | **当前版本** | `v1.0.0` |
 | **分类** | 视图过滤 |
 | **快捷键** | `H` |
@@ -37,7 +38,7 @@
 
 > v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。
 
-## 3D 展示底座配置（`pedestal`）
+## 3D 展台底座配置（`pedestal`）
 
 ```json
 {
@@ -52,8 +53,8 @@
 ## 安装与单独升级
 
 1. 打开嘉立创内网 ERP 3D 预览页（需已安装主插件平台）。
-2. 点击右侧悬浮条 **「插件市场」** → 在展示墙点击 **「仅隐藏插件」** 底座进入详情页 → 点击 **「立即安装到工作台」**（有新版时可单独升级，不与主程序捆绑）。
+2. 点击右侧悬浮条打开 **插件市场** → 点击 **「仅隐藏插件」** 展台进入详情页 → 点击 **立即安装到工作台**。
 
-## 模块脚本地址
+## 模块源码地址
 
-- 主源：`https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js`
+- `https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js`

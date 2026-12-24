@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.0.0";
+  const CORE_VERSION = "2.1.0";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -2227,22 +2227,22 @@
     }
 
     _buildTrophyPedestalSlot(rawMeta, opts) {
-      const { mode = "wall" } = opts || {};
+      const { mode = "wall", index = 1 } = opts || {};
       const p = this._getMergedPluginMeta(rawMeta);
       const inst = p._installedRec;
       const hasUpd = Boolean(inst && compareSemver(p.version || "1.0.0", inst.version || "0.0.0") > 0);
       const ped = resolvePedestalConfig(p.pedestal, this._glassTheme);
       const iconSvg = sanitizeSvgMarkup(p.icon);
-      const plaqueLabel = ped.plaqueText
-        ? `${ped.plaqueText} · v${p.version || "1.0.0"}`
-        : `v${p.version || "1.0.0"}${p.shortcut ? ` · ${p.shortcut}` : ""}`;
+      const slabThickness = Math.max(14, Math.min(30, Math.round(ped.thickness * 0.48)));
+      const serialLine = `${String(index).padStart(2, "0")} / ${(ped.plaqueText || p.category || "PLUGIN").toUpperCase()}`;
+      const metaLine = `v${p.version || "1.0.0"}${p.shortcut ? ` · Key ${p.shortcut}` : ""}`;
 
       const slot = document.createElement("div");
       slot.className = "dfmp-trophy-slot";
       slot.tabIndex = mode === "wall" ? 0 : -1;
       slot.dataset.pluginId = p.id;
       slot.style.setProperty("--ped-depth", `${ped.depth}px`);
-      slot.style.setProperty("--ped-thickness", `${ped.thickness}px`);
+      slot.style.setProperty("--ped-thickness", `${slabThickness}px`);
       slot.style.setProperty("--ped-top", ped.topColor);
       slot.style.setProperty("--ped-front", ped.frontColor);
       slot.style.setProperty("--ped-side", ped.sideColor);
@@ -2255,7 +2255,7 @@
         ? `<span class="dfmp-trophy-status has-update">${ICONS.update}<span>可升级</span></span>`
         : (inst
           ? `<span class="dfmp-trophy-status installed">${ICONS.check}<span>已安装</span></span>`
-          : (mode === "wall" ? `<span class="dfmp-trophy-status">${this._esc(p.category || "插件")}</span>` : ""));
+          : "");
 
       slot.innerHTML = `
         <div class="dfmp-trophy-spotlight"></div>
@@ -2268,14 +2268,16 @@
           <div class="dfmp-ped-wall-shadow"></div>
           <div class="dfmp-ped-box pat-${this._esc(ped.pattern)}">
             <div class="dfmp-ped-face dfmp-ped-top"></div>
-            <div class="dfmp-ped-face dfmp-ped-front">
-              <div class="dfmp-ped-name">${this._esc(p.name || p.id)}</div>
-              <div class="dfmp-ped-plaque">${this._esc(plaqueLabel)}</div>
-            </div>
+            <div class="dfmp-ped-face dfmp-ped-front"></div>
             <div class="dfmp-ped-face dfmp-ped-left"></div>
             <div class="dfmp-ped-face dfmp-ped-right"></div>
             <div class="dfmp-ped-face dfmp-ped-bottom"></div>
           </div>
+        </div>
+        <div class="dfmp-ped-caption">
+          <span class="dfmp-ped-serial">${this._esc(serialLine)}</span>
+          <span class="dfmp-ped-name">${this._esc(p.name || p.id)}</span>
+          <span class="dfmp-ped-plaque">${this._esc(metaLine)}</span>
         </div>
       `;
 
@@ -2311,9 +2313,9 @@
         const r = slot.getBoundingClientRect();
         const nx = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
         const ny = ((e.clientY - r.top) / Math.max(1, r.height) - 0.5) * 2;
-        const rotY = (nx * (mode === "detail" ? 14 : 9)).toFixed(1);
-        const rotX = (-13 - ny * 5).toFixed(1);
-        boxEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(12px)`;
+        const rotY = (nx * (mode === "detail" ? 12 : 8)).toFixed(1);
+        const rotX = (-21 - ny * 4).toFixed(1);
+        boxEl.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(10px)`;
       });
       slot.addEventListener("mouseleave", () => {
         boxEl.style.transform = "";
@@ -2429,10 +2431,10 @@
         return;
       }
 
-      for (const p of filtered) {
-        const slotEl = this._buildTrophyPedestalSlot(p, { mode: "wall" });
+      filtered.forEach((p, idx) => {
+        const slotEl = this._buildTrophyPedestalSlot(p, { mode: "wall", index: idx + 1 });
         listEl.appendChild(slotEl);
-      }
+      });
     }
 
     _renderDetailView() {

@@ -1,13 +1,14 @@
-[← 返回插件展示墙](Home)
+[← 返回插件展墙](Home)
 
-# BOM C编号快查 (`bom-lcsc`)
+# BOM C编号快查
 
-<p align="left">
-  <img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="320" alt="BOM C编号快查" />
+<p align="center">
+  <img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="300" alt="BOM C编号快查" />
 </p>
 
 | 属性 | 说明 |
 |---|---|
+| **插件 ID** | `bom-lcsc` |
 | **当前版本** | `v1.0.0` |
 | **分类** | BOM 效率 |
 | **快捷键** | `无` |
@@ -37,7 +38,7 @@
 
 > v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。
 
-## 3D 展示底座配置（`pedestal`）
+## 3D 展台底座配置（`pedestal`）
 
 ```json
 {
@@ -52,8 +53,8 @@
 ## 安装与单独升级
 
 1. 打开嘉立创内网 ERP 3D 预览页（需已安装主插件平台）。
-2. 点击右侧悬浮条 **「插件市场」** → 在展示墙点击 **「BOM C编号快查」** 底座进入详情页 → 点击 **「立即安装到工作台」**（有新版时可单独升级，不与主程序捆绑）。
+2. 点击右侧悬浮条打开 **插件市场** → 点击 **「BOM C编号快查」** 展台进入详情页 → 点击 **立即安装到工作台**。
 
-## 模块脚本地址
+## 模块源码地址
 
-- 主源：`https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js`
+- `https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js`

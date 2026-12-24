@@ -1,6 +1,6 @@
-### SMT DFM 插件展示墙
+### SMT DFM 插件展墙
 
-- [展示墙首页](Home)
+- [展墙首页](Home)
 - [注册表 (Registry)](Registry)
 
 ### 已上架插件

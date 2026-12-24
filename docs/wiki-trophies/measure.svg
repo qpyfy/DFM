@@ -1,67 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="320" height="252" viewBox="0 0 320 252" role="img" aria-label="2D 多次测量标尺">
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="244" viewBox="0 0 300 244" role="img" aria-label="2D 多次测量标尺">
   <defs>
-    <linearGradient id="wall-measure" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f7f7f8"/>
-    </linearGradient>
-    <linearGradient id="top-measure" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f3f4f6"/>
+    <linearGradient id="top-measure" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebebea"/>
+      <stop offset="52%" stop-color="#f9f9f8"/>
+      <stop offset="100%" stop-color="#ffffff"/>
     </linearGradient>
     <linearGradient id="front-measure" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7f7f6"/>
+      <stop offset="100%" stop-color="#eaeae8"/>
+    </linearGradient>
+    <linearGradient id="tok-measure" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#f4f5f7"/>
+      <stop offset="100%" stop-color="#f3f3f1"/>
     </linearGradient>
-    <linearGradient id="side-measure" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#e5e7eb"/>
-      <stop offset="100%" stop-color="#d4d4d8"/>
-    </linearGradient>
-    <filter id="wallSh-measure" x="-20%" y="-20%" width="150%" height="180%">
-      <feGaussianBlur stdDeviation="9"/>
+    <filter id="blurFar-measure" x="-25%" y="-30%" width="150%" height="220%">
+      <feGaussianBlur stdDeviation="11"/>
     </filter>
-    <filter id="tightSh-measure" x="-15%" y="-20%" width="130%" height="160%">
-      <feGaussianBlur stdDeviation="3.2"/>
+    <filter id="blurMid-measure" x="-20%" y="-30%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="4.5"/>
     </filter>
-    <filter id="icoSh-measure" x="-30%" y="-25%" width="160%" height="175%">
-      <feDropShadow dx="0" dy="9" stdDeviation="7" flood-color="#000000" flood-opacity="0.16"/>
+    <filter id="blurTight-measure" x="-20%" y="-40%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="2"/>
     </filter>
-    <pattern id="dots-measure" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="10" cy="10" r="0.7" fill="#000000" fill-opacity="0.06"/>
+    <filter id="tokSh-measure" x="-35%" y="-25%" width="170%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.14"/>
+    </filter>
+    <pattern id="p-measure" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="M 14 0 L 0 0 0 14" fill="none" stroke="rgba(0,0,0,0.055)" stroke-width="0.8"/>
     </pattern>
-    <pattern id="pat-measure" width="12" height="12" patternUnits="userSpaceOnUse">
-          <path d="M 12 0 L 0 0 0 12" fill="none" stroke="rgba(0,0,0,0.065)" stroke-width="0.9"/>
-        </pattern>
   </defs>
 
-  <!-- Minimalist Pure White Gallery Wall -->
-  <rect x="4" y="4" width="312" height="244" rx="14" fill="url(#wall-measure)" stroke="#e5e7eb" stroke-width="1"/>
-  <rect x="4" y="4" width="312" height="244" rx="14" fill="url(#dots-measure)"/>
+  <!-- Seamless pure white gallery wall (zero outer box border!) -->
+  <rect width="300" height="244" fill="#ffffff"/>
 
-  <!-- Subtle Monochrome Category Tag -->
-  <rect x="206" y="16" width="98" height="21" rx="10.5" fill="#ffffff" stroke="#e5e7eb" stroke-width="1"/>
-  <text x="255.0" y="30" text-anchor="middle" fill="#4b5563" font-size="10.5" font-weight="600" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">测量工具 · R</text>
+  <!-- Subtle architectural wall seam shadow behind back edge of shelf -->
+  <line x1="58" y1="106" x2="242" y2="106" stroke="#000000" stroke-opacity="0.08" stroke-width="1"/>
 
-  <!-- Layered Realistic Black Cast Shadow onto Background Wall -->
-  <polygon points="52,198 256,198 289,194 81,222" fill="#000000" fill-opacity="0.18" filter="url(#wallSh-measure)"/>
-  <rect x="48" y="196" width="216" height="10" rx="4" fill="#000000" fill-opacity="0.22" filter="url(#tightSh-measure)"/>
+  <!-- 3-Tier Realistic Museum Black Cast Shadow below the protruding shelf -->
+  <polygon points="44,154 256,154 248,182 52,182" fill="#000000" fill-opacity="0.11" filter="url(#blurFar-measure)"/>
+  <polygon points="39,153 261,153 256,168 44,168" fill="#000000" fill-opacity="0.18" filter="url(#blurMid-measure)"/>
+  <rect x="38" y="153" width="224" height="4" rx="2" fill="#000000" fill-opacity="0.24" filter="url(#blurTight-measure)"/>
 
-  <!-- 3D Protruding White Rectangular Pedestal -->
-  <polygon points="44,150 67,128 279,128 256,150" fill="url(#top-measure)" stroke="rgba(0,0,0,0.14)" stroke-width="1" stroke-linejoin="round"/>
-  <polygon points="44,150 67,128 279,128 256,150" fill="url(#pat-measure)"/>
-  <polygon points="256,150 279,128 279,176 256,198" fill="url(#side-measure)" stroke="rgba(0,0,0,0.14)" stroke-width="1" stroke-linejoin="round"/>
-  <rect x="44" y="150" width="212" height="48" rx="2" fill="url(#front-measure)" stroke="rgba(0,0,0,0.14)" stroke-width="1"/>
-  <rect x="45" y="151" width="210" height="2.2" fill="#111827" fill-opacity="0.88"/>
+  <!-- True 1-Point Perspective Protruding White Architectural Shelf -->
+  <polygon points="58,106 242,106 264,136 36,136" fill="url(#top-measure)" stroke="rgba(0,0,0,0.09)" stroke-width="0.9" stroke-linejoin="round"/>
+  <polygon points="58,106 242,106 264,136 36,136" fill="url(#p-measure)"/>
 
-  <!-- Engraved Monochrome Name & Plaque on Front Fascia -->
-  <text x="150.0" y="173.0" text-anchor="middle" fill="#111827" font-size="14.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">2D 多次测量标尺</text>
-  <text x="150.0" y="187.9" text-anchor="middle" fill="#6b7280" font-size="10" font-weight="600" letter-spacing="0.7" font-family="Consolas,Menlo,Monaco,monospace">CAD RULER · v1.1.0</text>
+  <!-- Front extruded vertical slab lip + razor-sharp overhead light bevel -->
+  <rect x="36" y="136" width="228" height="18" rx="2" fill="url(#front-measure)" stroke="rgba(0,0,0,0.09)" stroke-width="0.9"/>
+  <line x1="37" y1="136.6" x2="263" y2="136.6" stroke="#ffffff" stroke-width="1.2"/>
 
-  <!-- Contact Shadow + Floating Monochrome White Trophy Icon -->
-  <ellipse cx="159.7" cy="140.4" rx="26" ry="5.2" fill="#000000" fill-opacity="0.24" filter="url(#tightSh-measure)"/>
-  <g filter="url(#icoSh-measure)">
-    <rect x="128.7" y="65.4" width="62" height="62" rx="15" fill="#ffffff" stroke="rgba(0,0,0,0.13)" stroke-width="1.1"/>
+  <!-- Grounded Contact Shadow of Trophy Token on the Shelf Top Plane -->
+  <ellipse cx="150.0" cy="128.0" rx="31" ry="6.2" fill="#000000" fill-opacity="0.22" filter="url(#blurTight-measure)"/>
+  <ellipse cx="154.0" cy="130.0" rx="34" ry="7.5" fill="#000000" fill-opacity="0.09" filter="url(#blurMid-measure)"/>
+
+  <!-- Sculpted Freestanding Porcelain Trophy Token with Subtle 3D Base Rim -->
+  <g filter="url(#tokSh-measure)">
+    <rect x="118.0" y="62.0" width="64" height="68" rx="16" fill="url(#tok-measure)" stroke="rgba(0,0,0,0.11)" stroke-width="1"/>
+    <rect x="119.5" y="63.5" width="61" height="65" rx="14.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1"/>
   </g>
-  <g transform="translate(145.7, 82.4) scale(1.1667)" fill="none" stroke="#111827" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" color="#111827">
+  <g transform="translate(136.0, 82.0) scale(1.1667)" fill="none" stroke="#111113" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
     <path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path>
   </g>
+
+  <!-- Museum Gallery Placard Typography (clean, quiet, zero clutter) -->
+  <text x="150" y="188" text-anchor="middle" fill="#8e8e93" font-size="9.5" font-weight="600" letter-spacing="1.4" font-family="Consolas,Menlo,Monaco,monospace">01 / CAD RULER</text>
+  <text x="150" y="208" text-anchor="middle" fill="#111113" font-size="14.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">2D 多次测量标尺</text>
+  <text x="150" y="225" text-anchor="middle" fill="#71717a" font-size="10.5" font-weight="500" font-family="Consolas,Menlo,Monaco,monospace">v1.1.0  ·  Key R</text>
 </svg>
