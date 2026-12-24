@@ -1,35 +1,21 @@
 # SMT DFM ERP 模块化增强插件平台
 
 面向嘉立创内网 ERP 3D / 2D 预览页面（`https://nw.jlcerp.com/*`）的**原页面无感叠加插件平台**。  
-直接复用官方页面已加载的 WebGL 画布与引擎总线（`window._MSG_BUS_`），**无需安装 Python、无需本地抓包、无需重新登录**，打开 ERP 3D 预览页即可使用；主平台与各功能插件彻底解耦，内置 **3D 建筑展墙插件市场**，支持按需安装、卸载与独立更新提醒。
+直接复用官方页面已加载的 WebGL 画布与引擎总线（`window._MSG_BUS_`），**无需安装 Python、无需本地抓包、无需重新登录**，打开 ERP 3D 预览页即可使用；内置 **3D 建筑展墙插件市场**（<a href="https://github.com/qpyfy/DFM/wiki/Registry" target="_blank" rel="noopener noreferrer">在线展墙</a>），按需安装、卸载与独立升级。
 
 ![SMT DFM 插件展墙实机界面预览](docs/images/04-marketplace-showcase.png)
 
 ---
 
 ## 目录
-- [一、安装方式对比](#一安装方式对比)
-- [二、方式 A：油猴脚本安装教程（真实网页截图）](#二方式-a油猴脚本安装教程真实网页截图)
-- [三、方式 B：Chrome / Edge 浏览器扩展安装（免油猴）](#三方式-bchrome--edge-浏览器扩展安装免油猴)
-- [四、已上架功能插件一览](#四已上架功能插件一览)
-- [五、插件市场与独立更新机制](#五插件市场与独立更新机制)
-- [六、常见问题排查（FAQ）](#六常见问题排查faq)
-- [七、开发者：统一插件接口（SDK v1）与发版流程](#七开发者统一插件接口sdk-v1与发版流程)
+- [一、油猴脚本安装教程（推荐）](#一油猴脚本安装教程推荐)
+- [二、Chrome / Edge 浏览器扩展安装（免油猴）](#二chrome--edge-浏览器扩展安装免油猴)
+- [三、常见问题排查（FAQ）](#三常见问题排查faq)
+- [四、开发者：统一插件接口（SDK v1）与发版流程](#四开发者统一插件接口sdk-v1与发版流程)
 
 ---
 
-## 一、安装方式对比
-
-| 安装方式 | 适合人群 | 优点 | 入口 |
-|---|---|---|---|
-| **方式 A：油猴脚本（独立开箱版 · 推荐）** | 绝大多数同事 | 点一下链接即可安装、内置离线兜底、自动检测更新 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js" target="_blank" rel="noopener noreferrer">一键安装独立版</a> |
-| **方式 A-2：油猴脚本（轻壳热更新版）** | 网络通畅、随更随用 | 仅 6 KB，主程序与市场插件全量自动缓存与热更新 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js" target="_blank" rel="noopener noreferrer">一键安装轻壳版</a> |
-| **方式 B：Chrome / Edge 浏览器扩展** | 不想装油猴的同事 | 解压加载即用，自带扩展管理弹窗 | <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.2.zip" target="_blank" rel="noopener noreferrer">下载 v2.2.2 扩展包 (.zip)</a> |
-| **在线插件展示墙（GitHub Wiki）** | 浏览全部可选功能 | 3D 纯白展台浏览全部插件、详情页与独立版本日志 | <a href="https://github.com/qpyfy/DFM/wiki/Registry" target="_blank" rel="noopener noreferrer">进入插件展示墙 (Registry)</a> |
-
----
-
-## 二、方式 A：油猴脚本安装教程（真实网页截图）
+## 一、油猴脚本安装教程（推荐）
 
 ### 第 1 步：安装 Tampermonkey（篡改猴）扩展
 如果浏览器尚未安装油猴，请先在对应扩展商店获取 **Tampermonkey（篡改猴）**：
@@ -64,6 +50,7 @@
 
 1. 在已完成上述设置的浏览器中，点击下方安装链接：
    - **独立开箱版（推荐）**：<a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js" target="_blank" rel="noopener noreferrer">https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-standalone.user.js</a>
+   - **轻壳热更新版（6 KB）**：<a href="https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js" target="_blank" rel="noopener noreferrer">https://raw.githubusercontent.com/qpyfy/DFM/main/tampermonkey/smt-dfm-platform-loader.user.js</a>
    - **离线备选**：若内网无法直连 GitHub，可将仓库内 `tampermonkey/smt-dfm-platform-standalone.user.js` 文件直接拖入浏览器标签页安装。
 2. 在弹出的篡改猴确认页点击 **「安装」**（更新覆盖时点击「重新安装」）。
 3. 回到嘉立创内网 ERP 3D 预览页，按 **`F5` 刷新**（已打开的页面必须刷新才会生效）。
@@ -71,42 +58,18 @@
 
 ---
 
-## 三、方式 B：Chrome / Edge 浏览器扩展安装（免油猴）
+## 二、Chrome / Edge 浏览器扩展安装（免油猴）
 
 如果不想安装油猴，可直接加载原生浏览器扩展：
 
-1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.2.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.2.2.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
+1. 下载并解压 <a href="https://raw.githubusercontent.com/qpyfy/DFM/main/dist/smt-dfm-chrome-extension-v2.2.3.zip" target="_blank" rel="noopener noreferrer">smt-dfm-chrome-extension-v2.2.3.zip</a>（如已克隆仓库，直接选用 `chrome-extension/` 目录）。
 2. 地址栏输入 `edge://extensions/`（或 `chrome://extensions/`）回车，开启 **「开发人员模式」**（参考上方第 2.1 步截图）。
 3. 点击页面上方的 **「加载解压缩的扩展」**，选择刚刚解压出的文件夹。
 4. 确认 **「SMT DFM ERP 增强插件平台」** 开关为开启状态，回到 ERP 3D 页面按 **`F5` 刷新** 即可。
 
 ---
 
-## 四、已上架功能插件一览
-
-所有功能均先在本地 UI 完整实测通过后再独立上架至 <a href="https://github.com/qpyfy/DFM/wiki/Registry" target="_blank" rel="noopener noreferrer">GitHub Wiki 插件展示墙</a>，可在 ERP 页面的「插件市场」自由安装与独立升级：
-
-| 插件 | 版本 | 快捷键 | 核心功能 |
-|---|---|---|---|
-| **2D 多次测量标尺** | `v1.1.0` | `R` | 支持同时保留多条不同高对比颜色的 2D 测量线、自动水平/垂直正交吸附（`Shift` 锁 0°/45°/90°、`Alt` 自由角度）、`mm/mil` 切换、画布原生标尺、单条复制/删除；切 3D 自动暂停清理，切回 2D 无损恢复 |
-| **仅隐藏插件** | `v1.0.0` | `H` | 一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片可见，悬浮条角标实时显示已隐藏插件数 |
-| **BOM C编号快查** | `v1.0.0` | 自动生效 | BOM 表格中任意立创 C 编号 **单击静默复制**（带绿色反馈与提示，不误跳网页），**双击直达立创商城对应器件页**；零 DOM 侵入兼容 ERP 虚拟滚动表格 |
-
-### 悬浮工具条快捷操作
-- **低存在感静默态**：默认贴右侧竖排半透明静默，鼠标悬停或启用工具时清晰浮现；单击顶部把手可折叠为 30px 极简小圆钮，拖动到左右屏边自动贴边竖排。
-- **全局命令面板**：任意时候按 **`Alt + K`** 呼出快捷命令搜索（支持切深/浅磨砂主题、直达功能与插件市场）。
-
----
-
-## 五、插件市场与独立更新机制
-
-- **主平台与功能彻底解耦**：主插件只负责悬浮条壳体、ERP 引擎桥接、面板槽与市场管理，不强制捆绑功能。
-- **独立检测与单独升级**：每次打开 ERP 页面，后台分别轻量化检查已装功能（读 Wiki `Registry.md`）与主平台核心（读 `src/manifest.json`）。单个功能发版时仅提醒已装该功能的用户单独升级，不重置其他配置。
-- **多镜像容错**：优先读取 GitHub Wiki (`https://raw.githubusercontent.com/wiki/qpyfy/DFM/Registry.md`)，波动时自动降级主仓库 `registry.json` 与 `jsDelivr` 镜像。
-
----
-
-## 六、常见问题排查（FAQ）
+## 三、常见问题排查（FAQ）
 
 1. **Q：装完油猴脚本，打开 ERP 3D 页面右侧没有任何悬浮条？**
    - **A1（最常见）**：未开启 Edge/Chrome 的 **「开发人员模式」** 或篡改猴详情里的 **「允许用户脚本」**，请对照上方第 2 步三张实拍截图逐项核对。
@@ -114,11 +77,11 @@
 2. **Q：在 2D 测距后切回 3D 会不会异常或丢失标注？**
    - **A**：不会。切至 3D 时会自动暂停取点、关闭 WebGL 2D 标尺、隐藏 2D 浮层并停止 2D 坐标查询；已留存的多条彩色标注会保留在内存中，切回 2D / Gerber 时自动还原到精确焊盘位置。
 3. **Q：公司内网无法访问 GitHub 如何更新？**
-   - **A**：可在局域网任意主机运行 `python server.py`（默认端口 `18900`），并在插件市场的「市场与主程序设置」中填入局域网地址。
+   - **A**：可在局域网任意主机运行 `python server.py`（默认端口 `18900`），并在插件市场的「更新源与主程序设置」中填入局域网地址。
 
 ---
 
-## 七、开发者：统一插件接口（SDK v1）与发版流程
+## 四、开发者：统一插件接口（SDK v1）与发版流程
 
 平台为后续插件开发提供了统一契约与 **3D 展示底座自定义接口（`pedestal`）**：
 

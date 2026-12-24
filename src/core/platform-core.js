@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.2";
+  const CORE_VERSION = "2.2.3";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -911,6 +911,8 @@
       // Independent update states (Core vs Individual Installed Plugins!)
       this.pendingCoreUpdate = null;      // { localVersion, remoteVersion, changelog, updatedAt, resolvedBaseUrl, manifest }
       this.pendingPluginUpdates = [];     // [{ id, name, from, to, changelog, pluginMeta }]
+      this._coreUpdateNeedsReload = false;
+      this._coreUpdatedVersion = "";
 
       this.rootEl = null;
       this.dockEl = null;
@@ -1445,27 +1447,67 @@
         regMsg.className = "dfmp-update-msg " + (res.ok ? "ok" : "err");
       });
 
-      // Settings: Core URL & check core update
+      // Settings: Core URL & one-button Check -> Update -> Reload flow (no need to leave Settings!)
       const inpCore = backdrop.querySelector("#dfmp-inp-core-url");
       const coreMsg = backdrop.querySelector("#dfmp-core-msg");
-      backdrop.querySelector("#dfmp-btn-probe-core").addEventListener("click", async () => {
+      const btnProbeCore = backdrop.querySelector("#dfmp-btn-probe-core");
+      inpCore.addEventListener("input", () => {
+        if (this.pendingCoreUpdate || this._coreUpdateNeedsReload) {
+          this.pendingCoreUpdate = null;
+          this._coreUpdateNeedsReload = false;
+          this._syncCoreActionButton();
+        }
+      });
+      btnProbeCore.addEventListener("click", async () => {
+        if (this._coreUpdateNeedsReload) {
+          location.reload();
+          return;
+        }
+        if (this.pendingCoreUpdate) {
+          btnProbeCore.disabled = true;
+          btnProbeCore.textContent = "更新中...";
+          coreMsg.textContent = `正在下载主插件 v${this.pendingCoreUpdate.remoteVersion}...`;
+          coreMsg.className = "dfmp-update-msg";
+          try {
+            const upRes = await this.applyCoreUpdate();
+            if (upRes && upRes.ok) {
+              coreMsg.textContent = `已更新至 v${this._coreUpdatedVersion || upRes.version}，点击右侧按钮或按 F5 刷新生效`;
+              coreMsg.className = "dfmp-update-msg ok";
+            } else {
+              coreMsg.textContent = (upRes && upRes.message) || "主插件更新失败";
+              coreMsg.className = "dfmp-update-msg err";
+            }
+          } finally {
+            btnProbeCore.disabled = false;
+            this._syncCoreActionButton();
+          }
+          return;
+        }
+
         const clean = normalizeUpdateBaseUrl(inpCore.value) || DEFAULT_CORE_UPDATE_BASE;
         inpCore.value = clean;
         storageSet("core_update_base_url", clean);
         const host = getHost();
         if (typeof host.setCoreBaseUrl === "function") host.setCoreBaseUrl(clean);
+        btnProbeCore.disabled = true;
+        btnProbeCore.textContent = "检测中...";
         coreMsg.textContent = "正在检测主插件核心版本...";
         coreMsg.className = "dfmp-update-msg";
-        const res = await this.probeCoreUpdate({ baseUrl: clean, silent: false, forceShowPrompt: true });
-        if (!res.ok) {
-          coreMsg.textContent = res.message || "检测失败";
-          coreMsg.className = "dfmp-update-msg err";
-        } else if (res.hasUpdate) {
-          coreMsg.textContent = `发现主插件新版本 v${res.remoteVersion}（当前 v${res.localVersion}）`;
-          coreMsg.className = "dfmp-update-msg ok";
-        } else {
-          coreMsg.textContent = `主插件已是最新版本 v${res.localVersion}`;
-          coreMsg.className = "dfmp-update-msg ok";
+        try {
+          const res = await this.probeCoreUpdate({ baseUrl: clean, silent: false, forceShowPrompt: false });
+          if (!res.ok) {
+            coreMsg.textContent = res.message || "检测失败";
+            coreMsg.className = "dfmp-update-msg err";
+          } else if (res.hasUpdate) {
+            coreMsg.textContent = `发现新版本 v${res.remoteVersion}（当前 v${res.localVersion}），点击右侧按钮直接更新`;
+            coreMsg.className = "dfmp-update-msg ok";
+          } else {
+            coreMsg.textContent = `主插件已是最新版本 v${res.localVersion}`;
+            coreMsg.className = "dfmp-update-msg ok";
+          }
+        } finally {
+          btnProbeCore.disabled = false;
+          this._syncCoreActionButton();
         }
       });
 
@@ -2073,9 +2115,9 @@
         : null;
 
       this._syncInstalledAndMarketUI();
-      if (hasUpdate) {
+      if (hasUpdate && (forceShowPrompt || !(this.modalEl && this.modalEl.classList.contains("open")))) {
         this._maybeShowUpdatePrompt({ force: forceShowPrompt });
-      } else if (!silent) {
+      } else if (!hasUpdate && !silent) {
         this.toast(`主插件已是最新版本 v${localVersion}`);
       }
       return { ok: true, hasUpdate, localVersion, remoteVersion };
@@ -2095,6 +2137,8 @@
       const res = await host.applyCoreUpdate(cu.resolvedBaseUrl, cu.manifest);
       if (res && res.ok) {
         this.pendingCoreUpdate = null;
+        this._coreUpdateNeedsReload = true;
+        this._coreUpdatedVersion = cu.remoteVersion;
         this._syncInstalledAndMarketUI();
         if (this.updateCardEl && this.pendingPluginUpdates.length === 0) {
           this.updateCardEl.classList.remove("open");
@@ -2269,6 +2313,7 @@
         this.modalEl.querySelector("#dfmp-core-update-text").textContent =
           `主插件核心发现新版本 v${this.pendingCoreUpdate.localVersion} → v${this.pendingCoreUpdate.remoteVersion}`;
       }
+      this._syncCoreActionButton();
 
       const footInfo = this.mgrMenuEl ? this.mgrMenuEl.querySelector("#dfmp-mgr-foot-info") : null;
       if (footInfo) footInfo.textContent = `Core v${CORE_VERSION} · 已装 ${instCount}/${marketCount}`;
@@ -2278,6 +2323,22 @@
       this._renderMarketList();
       if (this.selectedDetailPluginId) this._renderDetailView();
       this._renderInstalledList();
+    }
+
+    _syncCoreActionButton() {
+      if (!this.modalEl) return;
+      const btn = this.modalEl.querySelector("#dfmp-btn-probe-core");
+      if (!btn || btn.disabled) return;
+      if (this._coreUpdateNeedsReload) {
+        btn.textContent = "刷新生效 (F5)";
+        btn.className = "dfmp-btn primary";
+      } else if (this.pendingCoreUpdate) {
+        btn.textContent = `立即更新 v${this.pendingCoreUpdate.remoteVersion}`;
+        btn.className = "dfmp-btn primary";
+      } else {
+        btn.textContent = "检测主插件更新";
+        btn.className = "dfmp-btn";
+      }
     }
 
     _renderMarketStatus() {
