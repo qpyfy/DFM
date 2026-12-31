@@ -2190,40 +2190,70 @@
 .dfmp-ml-icon-btn:hover { background: var(--dfmp-accent-soft); color: var(--dfmp-accent); }
 .dfmp-ml-icon-btn.del:hover { background: rgba(239, 68, 68, 0.16); color: #ef4444; }
 
-/* ===== ERP Date Guard Floating Quick-Shift Bar & Side Panel (100% --dfmp-* themed) ===== */
-.dfmp-dg-bar {
+/* ===== ERP Date Guard Native Left-Sidebar Shortcuts & Side Panel (Zero Protrusion!) ===== */
+.dfmp-dg-el-group {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #e4e7ed;
+  display: flex;
+  flex-direction: column;
+}
+.dfmp-dg-el-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  line-height: 26px;
+  font-size: 13px;
+  color: #606266;
+  padding: 0 8px 0 12px;
+  text-align: left;
+  outline: none;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: color 0.14s, background 0.14s;
+}
+.dfmp-dg-el-btn:hover {
+  color: #409eff;
+  background: rgba(64, 158, 255, 0.06);
+}
+.dfmp-dg-el-btn.is-clear {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid #ebeef5;
+  color: #909399;
+}
+.dfmp-dg-el-btn.is-clear:hover {
+  color: #f56c6c;
+  background: rgba(245, 108, 108, 0.06);
+}
+
+/* Flush left-docked panel fallback (ONLY shown while a non-sidebar calendar popup is open) */
+.dfmp-dg-left-rail {
   position: fixed;
   z-index: 99996;
   pointer-events: auto;
   display: none;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 6px;
-  border-radius: 9px;
-  background: var(--dfmp-glass-strong);
-  border: 1px solid var(--dfmp-glass-border);
-  box-shadow: var(--dfmp-glass-shadow-lg);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  color: var(--dfmp-ink);
-  font-size: 11px;
-  white-space: nowrap;
+  flex-direction: column;
+  width: 108px;
+  padding: 6px 0;
+  border-radius: 4px 0 0 4px;
+  background: #ffffff;
+  border: 1px solid #e4e7ed;
+  border-right: none;
+  box-shadow: -2px 2px 10px rgba(0, 0, 0, 0.08);
   user-select: none;
 }
-.dfmp-dg-bar.open { display: inline-flex; }
-.dfmp-dg-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 5px 0 3px;
-  font-weight: 700;
-  font-size: 11px;
-  color: var(--dfmp-accent);
-  border-right: 1px solid var(--dfmp-border-light);
-  max-width: 96px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.dfmp-dg-left-rail.open { display: flex; }
+.dfmp-dg-left-rail .dfmp-dg-el-group {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
 }
+
 .dfmp-dg-btn {
   height: 22px;
   padding: 0 7px;
@@ -2250,23 +2280,10 @@
   border-color: var(--dfmp-accent);
   color: var(--dfmp-accent);
 }
-.dfmp-dg-chk {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 4px 0 6px;
-  margin-left: 2px;
-  border-left: 1px solid var(--dfmp-border-light);
-  font-size: 10.5px;
-  color: var(--dfmp-ink-2);
-  cursor: pointer;
-}
-.dfmp-dg-chk input[type="checkbox"] {
-  width: 12px;
-  height: 12px;
-  accent-color: #10b981;
-  margin: 0;
-  cursor: pointer;
+.dfmp-dg-btn.is-danger:hover {
+  border-color: #f87171;
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.12);
 }
 
 .dfmp-dg-panel {

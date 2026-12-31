@@ -1,7 +1,7 @@
 /* SMT DFM Platform — Static Bundled Modules (Microsoft Edge Add-ons MV3 Compliant) */
 (function (g) {
   "use strict";
-  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}, {"id": "erp-date-guard", "name": "ERP 日期防呆快查", "shortName": "日期快查", "version": "1.0.1", "category": "ERP 效率", "tags": ["ERP效率", "日期防呆", "3个月限制", "快捷翻窗", "确认时间", "交期"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.6", "defaultInstalled": false, "description": "解决 ERP 确认时间/交期最多只能查 3 个月反复报错卡顿：修改单边日期超 3 个月自动顺推/拉齐另一边，悬停或聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」一键翻窗条并可自动查询。", "highlights": ["日期防呆自动联动：改开始时间超 3 个月自动顺推结束时间，改结束时间自动拉齐开始时间，点查询前自动兜底对齐不报错", "一键滑动翻窗：悬停/聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」快捷条，支持翻窗后自动点击查询", "自动区分「交期（允许未来日期）」与「确认/创建时间（不超今天）」，零侵入 ERP 原表单排版并全量同步浅/深主题"], "usage": ["安装启用后在 ERP 工程列表页（如提交工厂）自动生效，修改确认时间或交期超 3 个月时自动对齐", "鼠标移到或点击任意日期范围框，使用浮现的「◀ 上3月 / 下3月 ▶ / 近3月」一键翻窗查询", "点击右侧悬浮条日历图标可打开设置面板，随时调节自动对齐、自动搜索及跨度上限（89天/90天/3自然月）"], "changelog": "v1.0.1：修复打开侧边设置面板时 MutationObserver 误监听自身 DOM 导致的循环重绘闪烁问题，改为就地局部更新，点击完全丝滑稳定。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "DATE GUARD", "pattern": "bevel"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard"}], "sourceMode": "microsoft-edge-store-static"};
+  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}, {"id": "erp-date-guard", "name": "ERP 日期防呆快查", "shortName": "日期快查", "version": "1.1.0", "category": "ERP 效率", "tags": ["ERP效率", "日期防呆", "左侧快捷栏", "清除起止时间", "3个月限制"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.6", "defaultInstalled": false, "description": "点击日期框修改时间时，无缝融入原日历弹窗左侧栏提供「上 3 个月 / 下 3 个月 / 近 7 天 / 近 1 个月 / 近 3 个月 / 清除起止时间」，不遮挡上方表单；修改单边超 3 个月自动对齐不卡住。", "highlights": ["零突出、不挡原界面：仅在点击修改时间打开日历时显示在日历弹窗左侧（原生融入「今天 / 昨天 / 一周前」下方），悬停不再误弹窗", "一键「清除起止时间」：同时清空当前日期项的开始时间与结束时间，方便按单号/客户精准检索", "日期防呆自动联动：改开始/结束时间超 3 个月自动对齐另一边，自动区分交期（可查未来）与确认时间（不超今天）"], "usage": ["安装启用后在 ERP 列表页自动生效；修改确认时间或交期超 3 个月时自动对齐另一边", "点击任意日期输入框打开日历后，直接在日历左侧栏点击「上 3 个月 / 下 3 个月 / 近 3 个月 / 清除起止时间」", "点击右侧悬浮条日历图标可打开设置面板，随时开关自动对齐、自动搜索及跨度上限"], "changelog": "v1.1.0：移除悬停浮条（不再遮挡客户编号等原表单），改为仅点击修改时间时原生融入日历弹窗左侧栏，并新增一键「清除起止时间」功能。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "DATE GUARD", "pattern": "bevel"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard"}], "sourceMode": "microsoft-edge-store-static"};
   g.__DFM_OFFLINE_PLUGIN_BANK__ = {"measure": "__DFMP_STATIC__:measure", "hide-tht": "__DFMP_STATIC__:hide-tht", "bom-lcsc": "__DFMP_STATIC__:bom-lcsc", "erp-date-guard": "__DFMP_STATIC__:erp-date-guard"};
   const factories = Object.create(null);
   factories["measure"] = function (window) {
@@ -2892,12 +2892,13 @@
   };
   factories["erp-date-guard"] = function (window) {
 /**
- * SMT DFM Platform Module: ERP Date-Range Auto-Guard & Quick Quarter Shifter (v1.0.0 · SDK v1)
+ * SMT DFM Platform Module: ERP Date-Range Auto-Guard & Native Left-Sidebar Quick Shifter (v1.1.0 · SDK v1)
  * - Auto-aligns date-range search fields (e.g. 确认时间, 交期) whenever span exceeds 3 months (default 89 days)
- *   so users are never blocked by the "只能搜索3个月" popup after editing one side of a date range!
- * - Floating zero-intrusion Quick-Shift Bar on hover/focus: [◀ 上3月] [近7天] [近1月] [近3月] [下3月 ▶] + optional Auto-Search
- * - Supports Vue 2 Element UI, Vue 3 Element Plus, Ant Design / Ant Design Vue, and native dual date inputs
- * - Zero Emoji, pure hand-drawn SVG icons, 100% --dfmp-* light/dark frosted-glass theme sync
+ * - Zero hover clutter / zero protrusion over adjacent ERP controls:
+ *   ONLY appears when the user clicks to edit a date, seamlessly embedded into the LEFT sidebar of Element UI's
+ *   date-picker popup (matching native "今天 / 昨天 / 一周前" typography), or flush on the left edge as fallback!
+ * - Includes one-click "清除起止时间" to clear both start & end inputs together
+ * - Zero Emoji, pure hand-drawn SVG icons, 100% --dfmp-* theme sync for side panel
  */
 (function (global) {
   "use strict";
@@ -2907,9 +2908,9 @@
   // Hand-drawn inline SVG icons (zero Emoji policy!)
   const DG_ICONS = {
     main: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><line x1="16" y1="2.5" x2="16" y2="6.5"></line><line x1="8" y1="2.5" x2="8" y2="6.5"></line><line x1="3" y1="10" x2="21" y2="10"></line><polyline points="9 15.2 11.2 17.4 15.5 13.1"></polyline></svg>`,
-    prev: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>`,
-    next: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
-    cal: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><line x1="16" y1="2.5" x2="16" y2="6.5"></line><line x1="8" y1="2.5" x2="8" y2="6.5"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`
+    prev: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>`,
+    next: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
+    clear: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
   };
 
   function esc(str) {
@@ -3029,7 +3030,6 @@
   function adaptFrameworkDateVal(sampleVal, dateObj, formattedStr) {
     if (sampleVal instanceof Date) return new Date(dateObj.getTime());
     if (sampleVal && typeof sampleVal === "object") {
-      // Moment.js / Day.js object detection
       if (typeof sampleVal.clone === "function" && (sampleVal._isAMomentObject || sampleVal.$d instanceof Date)) {
         try {
           if (typeof sampleVal.year === "function" && typeof sampleVal.month === "function" && typeof sampleVal.date === "function") {
@@ -3123,28 +3123,39 @@
     return null;
   }
 
+  function buildShortcutsGroupHtml() {
+    return `
+      <button type="button" class="dfmp-dg-el-btn" data-dg-act="prev3m" title="起止时间整体往前平移 3 个月">上 3 个月</button>
+      <button type="button" class="dfmp-dg-el-btn" data-dg-act="next3m" title="起止时间整体往后平移 3 个月">下 3 个月</button>
+      <button type="button" class="dfmp-dg-el-btn" data-dg-act="7d" title="最近 7 天">近 7 天</button>
+      <button type="button" class="dfmp-dg-el-btn" data-dg-act="1m" title="最近 1 个月">近 1 个月</button>
+      <button type="button" class="dfmp-dg-el-btn" data-dg-act="3m" title="最近 3 个月（合规满窗）">近 3 个月</button>
+      <button type="button" class="dfmp-dg-el-btn is-clear" data-dg-act="clear" title="同时清空当前项的开始时间和结束时间">清除起止时间</button>
+    `;
+  }
+
   const erpDateGuardPlugin = {
     apiVersion: 1,
     id: "erp-date-guard",
     name: "ERP 日期防呆快查",
     shortName: "日期快查",
-    version: "1.0.1",
+    version: "1.1.0",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
     defaultEnabled: true,
-    description: "优化 ERP 确认时间、交期等 3 个月查询限制：修改单边日期跨度超 3 个月时自动顺推/拉齐另一边不再弹窗卡住；悬停或聚焦日期框浮现「上3月 / 近7天 / 近1月 / 近3月 / 下3月」快捷翻窗条，一键平移并自动查询。",
+    description: "点击日期框修改时间时，无缝融入原日历弹窗左侧栏提供「上 3 个月 / 下 3 个月 / 近 7 天 / 近 1 个月 / 近 3 个月 / 清除起止时间」，绝不遮挡上方表单；修改单边超 3 个月自动对齐不卡住。",
     highlights: [
-      "日期防呆自动联动：改开始时间超 3 个月自动顺推结束时间，改结束时间自动拉齐开始时间，点查询前自动兜底对齐，零报错拦截",
-      "一键滑动翻窗：悬停/聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」极简浮条，支持翻窗后自动点击查询",
-      "自动区分「交期（允许未来日期）」与「确认/创建时间（不超今天）」，零侵入 ERP 原表单排版并 100% 同步浅/深毛玻璃主题"
+      "零突出、不挡原界面：仅在点击修改时间打开日历时显示在日历弹窗左侧（原生融入「今天 / 昨天 / 一周前」下方），悬停不再误弹窗",
+      "一键「清除起止时间」：同时清空当前日期项的开始时间与结束时间，方便按单号/客户精准检索",
+      "日期防呆自动联动：改开始/结束时间超 3 个月自动对齐另一边，自动区分交期（可查未来）与确认时间（不超今天）"
     ],
     usage: [
-      "1. 安装启用后在 ERP 列表页自动生效，修改确认时间或交期超 3 个月时自动对齐",
-      "2. 鼠标移到或点击任意日期范围框，使用浮现的「◀ 上3月 / 下3月 ▶ / 近3月」一键翻窗查询",
-      "3. 点击右侧悬浮条日历图标可打开设置面板，随时切换自动对齐、自动搜索及跨度上限（89天 / 90天 / 3自然月）"
+      "1. 安装启用后在 ERP 列表页自动生效；修改确认时间或交期超 3 个月时自动对齐另一边",
+      "2. 点击任意日期输入框打开日历后，直接在日历左侧栏点击「上 3 个月 / 下 3 个月 / 近 3 个月 / 清除起止时间」",
+      "3. 点击右侧悬浮条日历图标可打开设置面板，随时开关自动对齐、自动搜索及跨度上限"
     ],
-    tags: ["ERP效率", "日期防呆", "3个月限制", "快捷翻窗", "确认时间", "交期"],
+    tags: ["ERP效率", "日期防呆", "左侧快捷栏", "清除起止时间", "3个月限制"],
     icon: DG_ICONS.main,
     pedestal: {
       preset: "gallery-white",
@@ -3160,47 +3171,59 @@
       // Persistent settings
       let autoGuard = storage.get("autoGuard", true) !== false;
       let autoSearch = storage.get("autoSearch", true) !== false;
-      let showFloatBar = storage.get("showFloatBar", true) !== false;
+      let showLeftShortcuts = storage.get("showLeftShortcuts", true) !== false;
       let spanMode = storage.get("spanMode", "89d"); // "89d" | "90d" | "3months"
       if (!["89d", "90d", "3months"].includes(spanMode)) spanMode = "89d";
 
-      // Tracked date-range widgets on current page
-      // Map<HTMLElement, { el, startInp, endInp, kind, label, allowFuture, prevStart, prevEnd, lastAutoAt, templateMeta }>
       const tracked = new Map();
       let activeWidget = null;
-      let hideBarTimer = 0;
+      let activePickerPanel = null;
       let scanTimer = 0;
       let pollTimer = 0;
+      let pickerSyncTimer = 0;
       let sidePanelOpen = false;
       let sideBodyRef = null;
       let sideRenderedListRef = null;
 
-      /* ===== Floating Quick-Shift Bar (Rendered inside #dfm-platform-root, zero ERP DOM mutation!) ===== */
-      const floatBar = document.createElement("div");
-      floatBar.className = "dfmp-dg-bar";
-      floatBar.innerHTML = `
-        <span class="dfmp-dg-label" id="dfmp-dg-bar-lbl">${DG_ICONS.cal}<span id="dfmp-dg-bar-name">日期</span></span>
-        <button class="dfmp-dg-btn" data-act="prev3m" title="起止时间整体往前平移一个 3 个月窗口">${DG_ICONS.prev}<span>上3月</span></button>
-        <button class="dfmp-dg-btn" data-act="7d" title="最近 7 天">近7天</button>
-        <button class="dfmp-dg-btn" data-act="1m" title="最近 1 个月">近1月</button>
-        <button class="dfmp-dg-btn is-primary" data-act="3m" title="最近 3 个月（合规满窗）">近3月</button>
-        <button class="dfmp-dg-btn" data-act="next3m" title="起止时间整体往后平移一个 3 个月窗口"><span>下3月</span>${DG_ICONS.next}</button>
-        <label class="dfmp-dg-chk" title="点击快捷翻窗后自动点击页面「查询/搜索」按钮">
-          <input type="checkbox" id="dfmp-dg-auto-search" ${autoSearch ? "checked" : ""} />
-          <span>自动搜</span>
-        </label>
-      `;
-      ui.root.appendChild(floatBar);
+      /* ===== Self-Contained Native Sidebar CSS (works immediately even on Core v2.2.6!) ===== */
+      let inlineStyleEl = document.getElementById("dfmp-dg-inline-style");
+      if (!inlineStyleEl) {
+        inlineStyleEl = document.createElement("style");
+        inlineStyleEl.id = "dfmp-dg-inline-style";
+        inlineStyleEl.textContent = `
+          .dfmp-dg-el-group{margin-top:6px;padding-top:6px;border-top:1px solid #e4e7ed;display:flex;flex-direction:column;}
+          .dfmp-dg-el-btn{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;line-height:26px;font-size:13px;color:#606266;padding:0 8px 0 12px;text-align:left;outline:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
+          .dfmp-dg-el-btn:hover{color:#409eff;background:rgba(64,158,255,0.06);}
+          .dfmp-dg-el-btn.is-clear{margin-top:5px;padding-top:5px;border-top:1px solid #ebeef5;color:#909399;}
+          .dfmp-dg-el-btn.is-clear:hover{color:#f56c6c;background:rgba(245,108,108,0.06);}
+          .dfmp-dg-left-rail{position:fixed;z-index:99996;pointer-events:auto;display:none;flex-direction:column;width:108px;padding:6px 0;border-radius:4px 0 0 4px;background:#fff;border:1px solid #e4e7ed;border-right:none;box-shadow:-2px 2px 10px rgba(0,0,0,0.08);user-select:none;}
+          .dfmp-dg-left-rail.open{display:flex;}
+          .dfmp-dg-left-rail .dfmp-dg-el-group{margin-top:0;padding-top:0;border-top:none;}
+          .dfmp-dg-btn.is-danger:hover{border-color:#f87171;color:#dc2626;background:rgba(239,68,68,0.12);}
+        `;
+        (document.head || document.documentElement).appendChild(inlineStyleEl);
+      }
 
-      const barNameEl = floatBar.querySelector("#dfmp-dg-bar-name");
-      const barAutoSearchChk = floatBar.querySelector("#dfmp-dg-auto-search");
+      /* ===== Fallback Flush Left Rail (ONLY for calendar popups without a built-in .el-picker-panel__sidebar) ===== */
+      const leftRail = document.createElement("div");
+      leftRail.className = "dfmp-dg-left-rail";
+      leftRail.innerHTML = `<div class="dfmp-dg-el-group">${buildShortcutsGroupHtml()}</div>`;
+      ui.root.appendChild(leftRail);
+
+      leftRail.addEventListener("mousedown", (e) => e.preventDefault());
+      leftRail.addEventListener("click", (e) => {
+        const btn = e.target.closest && e.target.closest("[data-dg-act]");
+        if (!btn || !activeWidget) return;
+        e.stopPropagation();
+        runQuickAction(activeWidget, btn.getAttribute("data-dg-act"), { closePopup: true });
+      });
 
       function updateDockState() {
         ui.setButtonActive(autoGuard || sidePanelOpen);
         ui.setButtonBadge(tracked.size > 0 ? tracked.size : 0);
       }
 
-      /* ===== Widget Value Read / Write ===== */
+      /* ===== Widget Value Read / Write / Clear ===== */
       function readWidgetDates(w) {
         const sVal = String(w.startInp.value || "").trim();
         const eVal = String(w.endInp.value || "").trim();
@@ -3209,6 +3232,26 @@
         if (sp) w.templateMeta = sp;
         else if (ep) w.templateMeta = ep;
         return { sVal, eVal, sp, ep };
+      }
+
+      function closeActiveDatePopup(w) {
+        leftRail.classList.remove("open");
+        try {
+          if (w) {
+            const vms = w.kind === "single-range"
+              ? [findVue2DatePickerVm(w.el)]
+              : [findVue2DatePickerVm(w.startInp), findVue2DatePickerVm(w.endInp)];
+            for (const vm of vms) {
+              if (vm && typeof vm.pickerVisible === "boolean") vm.pickerVisible = false;
+              if (vm && typeof vm.handleClose === "function") {
+                try { vm.handleClose(); } catch {}
+              }
+            }
+            if (document.activeElement === w.startInp) w.startInp.blur();
+            if (document.activeElement === w.endInp) w.endInp.blur();
+          }
+        } catch {}
+        activePickerPanel = null;
       }
 
       function applyWidgetRange(w, startDate, endDate, opts) {
@@ -3226,7 +3269,6 @@
         let frameworkUpdated = false;
 
         if (w.kind === "single-range") {
-          // 1) Vue 2 Element UI / AntD Vue
           const vm2 = findVue2DatePickerVm(w.el);
           if (vm2) {
             const sample = Array.isArray(vm2.value) ? vm2.value[0] : null;
@@ -3241,7 +3283,6 @@
               frameworkUpdated = true;
             } catch {}
           }
-          // 2) Vue 3 Element Plus / AntD Vue 3
           if (!frameworkUpdated) {
             const comp3 = findVue3DatePickerComp(w.el);
             if (comp3) {
@@ -3256,11 +3297,9 @@
               } catch {}
             }
           }
-          // 3) Always sync underlying DOM inputs too (covers React AntD & plain inputs!)
           if (w.startInp.value !== sStr) setNativeInputValue(w.startInp, sStr);
           if (w.endInp.value !== eStr) setNativeInputValue(w.endInp, eStr);
         } else {
-          // Dual separate date inputs
           const vmS = findVue2DatePickerVm(w.startInp);
           const vmE = findVue2DatePickerVm(w.endInp);
           if (vmS && typeof vmS.$emit === "function") {
@@ -3281,6 +3320,7 @@
           if (w.endInp.value !== eStr) setNativeInputValue(w.endInp, eStr);
         }
 
+        if (o.closePopup) closeActiveDatePopup(w);
         if (o.toastText) ui.toast(o.toastText, 2400);
         if (sidePanelOpen) updateSidePanelRangesInPlace();
 
@@ -3290,6 +3330,64 @@
             if (btn) btn.click();
           }, 90);
         }
+      }
+
+      function clearWidgetRange(w, opts) {
+        if (!w) return;
+        const o = opts || {};
+        w.lastAutoAt = Date.now();
+        w.prevStart = "";
+        w.prevEnd = "";
+
+        if (w.kind === "single-range") {
+          const vm2 = findVue2DatePickerVm(w.el);
+          if (vm2) {
+            try {
+              if (vm2.userInput !== undefined) vm2.userInput = null;
+              if (typeof vm2.emitInput === "function") vm2.emitInput(null);
+              else if (typeof vm2.$emit === "function") {
+                vm2.$emit("input", null);
+                vm2.$emit("change", null);
+              }
+            } catch {}
+          } else {
+            const comp3 = findVue3DatePickerComp(w.el);
+            if (comp3) {
+              try {
+                comp3.emit("update:modelValue", null);
+                comp3.emit("change", null);
+              } catch {}
+            }
+          }
+          setNativeInputValue(w.startInp, "");
+          setNativeInputValue(w.endInp, "");
+        } else {
+          for (const inp of [w.startInp, w.endInp]) {
+            const vm = findVue2DatePickerVm(inp);
+            if (vm) {
+              try {
+                if (vm.userInput !== undefined) vm.userInput = null;
+                if (typeof vm.emitInput === "function") vm.emitInput("");
+                else if (typeof vm.$emit === "function") {
+                  vm.$emit("input", "");
+                  vm.$emit("change", "");
+                }
+              } catch {}
+            }
+            const comp3 = findVue3DatePickerComp(inp);
+            if (comp3) {
+              try {
+                comp3.emit("update:modelValue", "");
+                comp3.emit("change", "");
+              } catch {}
+            }
+            setNativeInputValue(inp, "");
+          }
+        }
+
+        if (o.closePopup) closeActiveDatePopup(w);
+        if (sidePanelOpen) updateSidePanelRangesInPlace();
+        ui.toast(`已清空「${w.label}」开始和结束时间`, 2000);
       }
 
       /* ===== Feature 1: Auto-Guard Alignment (<= 3 Months) ===== */
@@ -3309,7 +3407,6 @@
           return false;
         }
 
-        // If user accidentally picked start > end, swap smoothly!
         if (startOfDay(sp.date).getTime() > startOfDay(ep.date).getTime()) {
           applyWidgetRange(w, ep.date, sp.date, {
             toastText: `已自动纠正「${w.label}」起止顺序`
@@ -3323,7 +3420,6 @@
           return false;
         }
 
-        // Exceeded 3-month limit -> auto-align the opposite side smoothly!
         let newStart = sp.date;
         let newEnd = ep.date;
         if (startChanged && !endChanged) {
@@ -3331,7 +3427,6 @@
         } else if (endChanged && !startChanged) {
           newStart = computeAlignedStart(ep.date, spanMode);
         } else {
-          // Both changed together (e.g. calendar range selection > 3 months): keep end, pull start into valid window
           newStart = computeAlignedStart(ep.date, spanMode);
         }
 
@@ -3343,9 +3438,13 @@
         return true;
       }
 
-      /* ===== Feature 2: Sliding 3-Month Window & Quick Presets ===== */
-      function runQuickAction(w, act) {
+      /* ===== Feature 2: Sliding 3-Month Window, Presets & Clear ===== */
+      function runQuickAction(w, act, opts) {
         if (!w) return;
+        if (act === "clear") {
+          clearWidgetRange(w, opts);
+          return;
+        }
         const today = startOfDay(new Date());
         const stepDays = spanMode === "90d" ? 90 : 89;
         const { sp, ep } = readWidgetDates(w);
@@ -3399,64 +3498,95 @@
         const eDisp = `${newEnd.getFullYear()}-${pad2(newEnd.getMonth() + 1)}-${pad2(newEnd.getDate())}`;
         applyWidgetRange(w, newStart, newEnd, {
           triggerSearch: true,
+          closePopup: Boolean(opts && opts.closePopup),
           toastText: `「${w.label}」${actName}：${sDisp} ~ ${eDisp}${autoSearch ? "（已自动查询）" : ""}`
         });
       }
 
-      /* ===== Floating Bar Positioning ===== */
-      function positionFloatBar(w) {
-        if (!w || !isElementVisible(w.el)) {
-          floatBar.classList.remove("open");
+      /* ===== Native Calendar Left-Sidebar Integration (Triggered ONLY on Date Click!) ===== */
+      function findVisibleCalendarPopup() {
+        const panels = document.querySelectorAll(
+          ".el-picker-panel.el-date-picker, .el-picker-panel.el-date-range-picker, .ant-picker-dropdown:not(.ant-picker-dropdown-hidden)"
+        );
+        let best = null;
+        let bestDist = Infinity;
+        const anchorRect = activeWidget && isElementVisible(activeWidget.el)
+          ? activeWidget.el.getBoundingClientRect()
+          : null;
+
+        for (const p of panels) {
+          if (p.closest && p.closest("#dfm-platform-root")) continue;
+          if (!isElementVisible(p)) continue;
+          const r = p.getBoundingClientRect();
+          if (r.width < 180 || r.height < 140) continue;
+          if (!anchorRect) return p;
+          const dist = Math.hypot(r.left - anchorRect.left, r.top - anchorRect.bottom);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = p;
+          }
+        }
+        return best;
+      }
+
+      function removeInjectedSidebarGroups() {
+        document.querySelectorAll(".dfmp-dg-el-group[data-dfmp-injected='1']").forEach((el) => el.remove());
+      }
+
+      function syncCalendarLeftShortcuts() {
+        if (!showLeftShortcuts || !activeWidget) {
+          leftRail.classList.remove("open");
           return;
         }
-        barNameEl.textContent = w.label;
-        barAutoSearchChk.checked = autoSearch;
-        floatBar.classList.add("open");
 
-        const r = w.el.getBoundingClientRect();
-        const barW = floatBar.offsetWidth || 350;
-        const barH = floatBar.offsetHeight || 30;
-        let left = Math.max(8, Math.min(window.innerWidth - barW - 8, r.left));
-        // Prefer directly ABOVE the input so it never covers Element UI's downward calendar popover!
-        let top = r.top - barH - 6;
-        if (top < 8) top = Math.min(window.innerHeight - barH - 8, r.bottom + 6);
-        floatBar.style.left = `${left.toFixed(1)}px`;
-        floatBar.style.top = `${top.toFixed(1)}px`;
-      }
-
-      function showBarForWidget(w) {
-        if (!showFloatBar || !w) return;
-        clearTimeout(hideBarTimer);
-        activeWidget = w;
-        positionFloatBar(w);
-      }
-
-      function scheduleHideBar(delayMs) {
-        clearTimeout(hideBarTimer);
-        hideBarTimer = setTimeout(() => {
-          floatBar.classList.remove("open");
-        }, delayMs || 260);
-      }
-
-      floatBar.addEventListener("mouseenter", () => clearTimeout(hideBarTimer));
-      floatBar.addEventListener("mouseleave", () => scheduleHideBar(260));
-      floatBar.addEventListener("mousedown", (e) => {
-        if (e.target.tagName !== "INPUT") e.preventDefault();
-      });
-      floatBar.addEventListener("click", (e) => {
-        const btn = e.target.closest && e.target.closest("[data-act]");
-        if (!btn || !activeWidget) return;
-        e.stopPropagation();
-        runQuickAction(activeWidget, btn.getAttribute("data-act"));
-      });
-      barAutoSearchChk.addEventListener("change", () => {
-        autoSearch = !!barAutoSearchChk.checked;
-        storage.set("autoSearch", autoSearch);
-        if (sidePanelOpen && sideBodyRef) {
-          const cAuto = sideBodyRef.querySelector("#dfmp-dgp-autosearch");
-          if (cAuto) cAuto.checked = autoSearch;
+        const panel = findVisibleCalendarPopup();
+        if (!panel) {
+          activePickerPanel = null;
+          leftRail.classList.remove("open");
+          return;
         }
-      });
+        activePickerPanel = panel;
+
+        // Case A: Native Element UI sidebar exists (.el-picker-panel__sidebar with "今天/昨天/一周前")!
+        // Embed seamlessly right beneath the native shortcuts — ZERO protrusion over surrounding ERP UI!
+        const sidebar = panel.querySelector(".el-picker-panel__sidebar");
+        if (sidebar) {
+          leftRail.classList.remove("open");
+          let grp = sidebar.querySelector(".dfmp-dg-el-group[data-dfmp-injected='1']");
+          if (!grp) {
+            grp = document.createElement("div");
+            grp.className = "dfmp-dg-el-group";
+            grp.setAttribute("data-dfmp-injected", "1");
+            grp.innerHTML = buildShortcutsGroupHtml();
+            grp.addEventListener("mousedown", (e) => e.preventDefault());
+            grp.addEventListener("click", (e) => {
+              const btn = e.target.closest && e.target.closest("[data-dg-act]");
+              if (!btn || !activeWidget) return;
+              e.stopPropagation();
+              runQuickAction(activeWidget, btn.getAttribute("data-dg-act"), { closePopup: true });
+            });
+            sidebar.appendChild(grp);
+          }
+          return;
+        }
+
+        // Case B: Calendar popup has NO built-in sidebar -> attach flush on its LEFT edge (ONLY while calendar is open!)
+        const pr = panel.getBoundingClientRect();
+        const railW = 108;
+        const left = pr.left >= railW + 4 ? (pr.left - railW + 1) : (pr.right - 1);
+        leftRail.style.left = `${Math.max(4, left).toFixed(1)}px`;
+        leftRail.style.top = `${Math.max(4, pr.top).toFixed(1)}px`;
+        leftRail.style.minHeight = `${Math.min(260, Math.round(pr.height))}px`;
+        leftRail.style.borderRadius = pr.left >= railW + 4 ? "4px 0 0 4px" : "0 4px 4px 0";
+        leftRail.classList.add("open");
+      }
+
+      function schedulePickerSync() {
+        clearTimeout(pickerSyncTimer);
+        pickerSyncTimer = setTimeout(() => {
+          syncCalendarLeftShortcuts();
+        }, 45);
+      }
 
       /* ===== DOM Discovery ===== */
       function registerWidget(el, startInp, endInp, kind) {
@@ -3488,21 +3618,29 @@
         const onTriggerGuard = () => {
           setTimeout(() => checkAndGuardWidget(w), 30);
         };
+        const onUserActivateDate = () => {
+          activeWidget = w;
+          // Sync twice (immediately + after Element UI transition finishes) so left sidebar always appears cleanly
+          schedulePickerSync();
+          setTimeout(syncCalendarLeftShortcuts, 140);
+        };
+
         bind(startInp, "change", onTriggerGuard, false);
         bind(endInp, "change", onTriggerGuard, false);
-        bind(startInp, "blur", onTriggerGuard, false);
-        bind(endInp, "blur", onTriggerGuard, false);
-        bind(el, "mouseenter", () => showBarForWidget(w), false);
-        bind(el, "mouseleave", () => scheduleHideBar(320), false);
-        bind(startInp, "focus", () => showBarForWidget(w), false);
-        bind(endInp, "focus", () => showBarForWidget(w), false);
+        bind(startInp, "blur", () => { onTriggerGuard(); setTimeout(syncCalendarLeftShortcuts, 160); }, false);
+        bind(endInp, "blur", () => { onTriggerGuard(); setTimeout(syncCalendarLeftShortcuts, 160); }, false);
+
+        // ONLY open left-sidebar tools on intentional CLICK / FOCUS to edit the date — NEVER on mouse hover!
+        bind(startInp, "focus", onUserActivateDate, false);
+        bind(endInp, "focus", onUserActivateDate, false);
+        bind(startInp, "mousedown", onUserActivateDate, false);
+        bind(endInp, "mousedown", onUserActivateDate, false);
 
         tracked.set(el, w);
       }
 
       function discoverDateRanges(forceRenderPanel) {
         let changed = false;
-        // Prune detached widgets
         for (const [el, w] of Array.from(tracked.entries())) {
           if (!document.contains(el) || !document.contains(w.startInp) || !document.contains(w.endInp)) {
             for (const [t, ev, fn, cap] of w._handlers) t.removeEventListener(ev, fn, cap);
@@ -3510,7 +3648,7 @@
             changed = true;
             if (activeWidget === w) {
               activeWidget = null;
-              floatBar.classList.remove("open");
+              leftRail.classList.remove("open");
             }
           }
         }
@@ -3521,7 +3659,6 @@
           claimedInputs.add(w.endInp);
         }
 
-        // 1) Element UI / Element Plus & Ant Design unified range pickers
         const rangeHosts = document.querySelectorAll(
           ".el-date-editor.el-range-editor, .el-range-editor, .ant-picker-range, .ant-calendar-range-picker"
         );
@@ -3538,7 +3675,6 @@
           }
         }
 
-        // 2) Dual separate date inputs inside a single form-item container
         const formItems = document.querySelectorAll(".el-form-item, .ant-form-item, [class*='form-item']");
         for (const fi of formItems) {
           if (fi.closest && fi.closest("#dfm-platform-root")) continue;
@@ -3571,8 +3707,11 @@
         }, 220);
       }
 
-      /* ===== Pre-Search Capture Guard (Intercepts Search Click BEFORE ERP Rejects >3m!) ===== */
+      /* ===== Pre-Search Capture Guard ===== */
       function onDocClickCapture(e) {
+        if (activePickerPanel && leftRail.classList.contains("open")) {
+          setTimeout(syncCalendarLeftShortcuts, 120);
+        }
         if (!autoGuard || tracked.size === 0) return;
         const btn = e.target && e.target.closest && e.target.closest("button, .el-button, .ant-btn");
         if (!btn) return;
@@ -3584,7 +3723,7 @@
         }
       }
 
-      /* ===== Side Panel UI (Mutual-Exclusion Slot, Theme-Synced, Zero-Flicker In-Place Updates) ===== */
+      /* ===== Side Panel UI (Zero-Flicker In-Place Updates) ===== */
       function updateSidePanelRangesInPlace() {
         if (!sideBodyRef || !Array.isArray(sideRenderedListRef)) return;
         for (let idx = 0; idx < sideRenderedListRef.length; idx++) {
@@ -3592,7 +3731,7 @@
           const span = sideBodyRef.querySelector(`.dfmp-dg-field-item[data-widx="${idx}"] .dfmp-dg-field-range`);
           if (!span || !w) continue;
           const { sVal, eVal } = readWidgetDates(w);
-          const nextTxt = (sVal || eVal) ? `${sVal || "?"} ~ ${eVal || "?"}` : "未填日期";
+          const nextTxt = (sVal || eVal) ? `${sVal || "?"} ~ ${eVal || "?"}` : "已清空";
           if (span.textContent !== nextTxt) span.textContent = nextTxt;
         }
       }
@@ -3604,7 +3743,7 @@
         const fieldsHtml = list.length
           ? list.map((w, idx) => {
               const { sVal, eVal } = readWidgetDates(w);
-              const rangeStr = (sVal || eVal) ? `${sVal || "?"} ~ ${eVal || "?"}` : "未填日期";
+              const rangeStr = (sVal || eVal) ? `${sVal || "?"} ~ ${eVal || "?"}` : "已清空";
               return `
                 <div class="dfmp-dg-field-item" data-widx="${idx}">
                   <div class="dfmp-dg-field-head">
@@ -3617,6 +3756,7 @@
                     <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="1m">近1月</button>
                     <button class="dfmp-dg-btn is-primary" data-pidx="${idx}" data-pact="3m">近3月</button>
                     <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="next3m"><span>下3月</span>${DG_ICONS.next}</button>
+                    <button class="dfmp-dg-btn is-danger" data-pidx="${idx}" data-pact="clear" title="同时清空开始和结束时间">${DG_ICONS.clear}<span>清除</span></button>
                   </div>
                 </div>
               `;
@@ -3636,8 +3776,8 @@
                 <input type="checkbox" id="dfmp-dgp-autosearch" ${autoSearch ? "checked" : ""} />
               </label>
               <label class="dfmp-dg-row" style="cursor:pointer;">
-                <span>悬停日期框显示快捷翻窗条</span>
-                <input type="checkbox" id="dfmp-dgp-float" ${showFloatBar ? "checked" : ""} />
+                <span>点击日期框时在日历左侧显示快捷项</span>
+                <input type="checkbox" id="dfmp-dgp-left" ${showLeftShortcuts ? "checked" : ""} />
               </label>
               <div class="dfmp-dg-row">
                 <span>最大对齐跨度</span>
@@ -3660,7 +3800,7 @@
 
         const cGuard = sideBodyRef.querySelector("#dfmp-dgp-guard");
         const cAutoS = sideBodyRef.querySelector("#dfmp-dgp-autosearch");
-        const cFloat = sideBodyRef.querySelector("#dfmp-dgp-float");
+        const cLeft = sideBodyRef.querySelector("#dfmp-dgp-left");
         const sSpan = sideBodyRef.querySelector("#dfmp-dgp-span");
         const bRescan = sideBodyRef.querySelector("#dfmp-dgp-rescan");
 
@@ -3672,12 +3812,14 @@
         if (cAutoS) cAutoS.onchange = () => {
           autoSearch = !!cAutoS.checked;
           storage.set("autoSearch", autoSearch);
-          barAutoSearchChk.checked = autoSearch;
         };
-        if (cFloat) cFloat.onchange = () => {
-          showFloatBar = !!cFloat.checked;
-          storage.set("showFloatBar", showFloatBar);
-          if (!showFloatBar) floatBar.classList.remove("open");
+        if (cLeft) cLeft.onchange = () => {
+          showLeftShortcuts = !!cLeft.checked;
+          storage.set("showLeftShortcuts", showLeftShortcuts);
+          if (!showLeftShortcuts) {
+            leftRail.classList.remove("open");
+            removeInjectedSidebarGroups();
+          }
         };
         if (sSpan) sSpan.onchange = () => {
           spanMode = sSpan.value;
@@ -3691,7 +3833,7 @@
           btn.addEventListener("click", () => {
             const idx = Number(btn.getAttribute("data-pidx"));
             const act = btn.getAttribute("data-pact");
-            if (list[idx]) runQuickAction(list[idx], act);
+            if (list[idx]) runQuickAction(list[idx], act, { closePopup: true });
           });
         });
       }
@@ -3710,7 +3852,7 @@
           title: "ERP 日期防呆快查",
           badge: `${tracked.size} 个日期框`,
           contentEl: sideBodyRef,
-          width: 348,
+          width: 356,
           onClose() {
             sidePanelOpen = false;
             sideBodyRef = null;
@@ -3719,30 +3861,41 @@
         });
       }
 
-      /* ===== Observers & Lifecycle ===== */
+      /* ===== Observers & Lifecycle (Strictly Ignores Own UI & Injected Sidebar Nodes!) ===== */
       document.addEventListener("click", onDocClickCapture, true);
       const onScrollOrResize = () => {
-        if (floatBar.classList.contains("open") && activeWidget) positionFloatBar(activeWidget);
+        if (activePickerPanel) syncCalendarLeftShortcuts();
       };
       window.addEventListener("scroll", onScrollOrResize, true);
       window.addEventListener("resize", onScrollOrResize);
       window.addEventListener("hashchange", scheduleDiscover);
 
-      // Ignore mutations inside our own platform UI root so opening/clicking the side panel NEVER triggers a re-render loop!
       const mo = new MutationObserver((records) => {
+        let shouldScanFields = false;
+        let shouldSyncPopup = false;
         for (let i = 0; i < records.length; i++) {
           const t = records[i].target;
-          if (t && t.closest && t.closest("#dfm-platform-root")) continue;
-          if (t && t.id === "dfm-platform-root") continue;
-          scheduleDiscover();
-          return;
+          if (!t) continue;
+          if (t.id === "dfm-platform-root" || (t.closest && t.closest("#dfm-platform-root"))) continue;
+          if (t.closest && t.closest(".dfmp-dg-el-group")) continue;
+          if (t.classList && (t.classList.contains("el-picker-panel") || t.classList.contains("ant-picker-dropdown"))) {
+            shouldSyncPopup = true;
+            continue;
+          }
+          if (t.closest && t.closest(".el-picker-panel, .ant-picker-dropdown")) {
+            shouldSyncPopup = true;
+            continue;
+          }
+          shouldScanFields = true;
+          if (activeWidget) shouldSyncPopup = true;
         }
+        if (shouldScanFields) scheduleDiscover();
+        if (shouldSyncPopup && activeWidget) schedulePickerSync();
       });
       if (document.body) {
-        mo.observe(document.body, { childList: true, subtree: true });
+        mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
       }
 
-      // Lightweight 240ms watcher on discovered widgets so Vue/AntD calendar popover clicks trigger auto-guard immediately!
       pollTimer = setInterval(() => {
         if (tracked.size === 0) return;
         if (autoGuard) {
@@ -3751,6 +3904,15 @@
           }
         }
         if (sidePanelOpen) updateSidePanelRangesInPlace();
+        if (activeWidget && showLeftShortcuts) {
+          // Keep left-sidebar visibility cleanly synced when Element UI hides/closes its calendar popover
+          const vis = findVisibleCalendarPopup();
+          if (vis && vis !== activePickerPanel) syncCalendarLeftShortcuts();
+          else if (!vis && (activePickerPanel || leftRail.classList.contains("open"))) {
+            activePickerPanel = null;
+            leftRail.classList.remove("open");
+          }
+        }
       }, 240);
 
       discoverDateRanges();
@@ -3758,11 +3920,11 @@
       return {
         isActive: () => autoGuard || sidePanelOpen,
         toggle: () => toggleSidePanel(),
-        rescan: () => discoverDateRanges(),
+        rescan: () => discoverDateRanges(true),
         getTrackedCount: () => tracked.size,
         destroy() {
-          clearTimeout(hideBarTimer);
           clearTimeout(scanTimer);
+          clearTimeout(pickerSyncTimer);
           if (pollTimer) { clearInterval(pollTimer); pollTimer = 0; }
           mo.disconnect();
           document.removeEventListener("click", onDocClickCapture, true);
@@ -3773,8 +3935,9 @@
             for (const [t, ev, fn, cap] of w._handlers) t.removeEventListener(ev, fn, cap);
           }
           tracked.clear();
+          removeInjectedSidebarGroups();
           if (sidePanelOpen) ui.closeSidePanel();
-          floatBar.remove();
+          leftRail.remove();
         }
       };
     }
