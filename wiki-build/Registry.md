@@ -3,7 +3,7 @@
 点击下方任意立体展台即可进入对应插件详情页；ERP 网页端插件市场同步读取本页机读清单。
 
 <p align="center">
-  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-measure" title="2D 多次测量标尺 (v1.1.0) — 在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/measure.svg" width="274" alt="2D 多次测量标尺" /></a>
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-measure" title="2D 智能测量标尺 (v1.2.0) — 在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/measure.svg" width="274" alt="2D 智能测量标尺" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht" title="仅隐藏插件 (v1.0.0) — 一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="274" alt="仅隐藏插件" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc" title="BOM C编号快查 (v1.0.0) — 自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="274" alt="BOM C编号快查" /></a>
 </p>
@@ -14,7 +14,7 @@
 
 | ID | 名称 | 版本 | 分类 | 底座材质 | 更新日期 | 源码 |
 |---|---|---|---|---|---|---|
-| `measure` | [2D 多次测量标尺](Plugin-measure) | `1.1.0` | 测量工具 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
+| `measure` | [2D 智能测量标尺](Plugin-measure) | `1.2.0` | 测量工具 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
 | `hide-tht` | [仅隐藏插件](Plugin-hide-tht) | `1.0.0` | 视图过滤 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js) |
 | `bom-lcsc` | [BOM C编号快查](Plugin-bom-lcsc) | `1.0.0` | BOM 效率 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js) |
 
@@ -27,7 +27,7 @@
 ```json
 {
   "registryVersion": "2.0.0",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-31",
   "name": "SMT DFM ERP 奖杯展示墙插件市场",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "repoUrl": "https://github.com/qpyfy/DFM",
@@ -35,34 +35,35 @@
   "plugins": [
     {
       "id": "measure",
-      "name": "2D 多次测量标尺",
-      "shortName": "测距",
-      "version": "1.1.0",
+      "name": "2D 智能测量标尺",
+      "shortName": "测量",
+      "version": "1.2.0",
       "category": "测量工具",
       "tags": [
         "2D",
-        "多次测量",
-        "多色区分",
-        "正交吸附",
+        "智能测圆",
+        "同心圆环",
+        "焊盘边缘吸附",
+        "吸附范围可调",
         "mm/mil"
       ],
       "shortcut": "R",
       "author": "SMT DFM Team",
-      "updatedAt": "2026-12-24",
-      "minCoreVersion": "2.0.0",
+      "updatedAt": "2026-12-31",
+      "minCoreVersion": "2.2.5",
       "defaultInstalled": true,
-      "description": "在 ERP 2D/Gerber 视图叠加高精度多次测量，支持同时保留多条不同颜色测距线、自动水平/垂直正交吸附、mm/mil 实时切换、画布原生标尺、单条删改与一键复制全部。",
+      "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。",
       "highlights": [
-        "支持同时保留多条不同高对比色彩的 2D 测量线，不再覆盖上一次测量",
-        "自动水平/垂直正交吸附（Shift 锁 0°/45°/90°，Alt 临时自由角度）",
-        "切至 3D 自动暂停清理并关闭 WebGL 标尺，切回 2D 按 PCB 毫米坐标无损恢复"
+        "智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点",
+        "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠",
+        "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"
       ],
       "usage": [
-        "点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D）",
-        "左键依次点击起点与终点留存标注，继续点击直接测下一条",
-        "按 Esc 结束取点但保留彩色标注，悬停列表可高亮并单条复制或删除"
+        "点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换",
+        "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环",
+        "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"
       ],
-      "changelog": "v1.1.0：接入统一 DFMPluginSDK v1 与自定义钴蓝网格 3D 奖杯底座，延续 2D/3D 无损切换体验。",
+      "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>",
       "pedestal": {
         "preset": "gallery-white",

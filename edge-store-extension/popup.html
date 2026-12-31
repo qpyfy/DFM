@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>SMT DFM ERP 增强助手</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 348px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 12.5px;
+      color: #0f172a;
+      background: #f8fafc;
+    }
+    .head {
+      padding: 12px 14px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .head h1 { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: rgba(37, 99, 235, 0.38);
+      border: 1px solid rgba(96, 165, 250, 0.6);
+      font-size: 11px;
+      color: #bfdbfe;
+      font-family: Consolas, monospace;
+    }
+    .body { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .label { font-size: 12px; font-weight: 700; color: #334155; display: flex; justify-content: space-between; align-items: center; }
+    .hint { font-size: 11px; color: #64748b; line-height: 1.5; }
+    .plugin-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+    }
+    .plugin-ver { font-family: Consolas, monospace; font-size: 11px; color: #64748b; margin-left: 5px; }
+    .row { display: flex; gap: 6px; }
+    a.btn, button {
+      flex: 1;
+      height: 31px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+    }
+    a.btn:hover, button:hover { background: #f1f5f9; }
+    a.btn.primary, button.primary { background: #2563eb; border-color: #2563eb; color: #ffffff; }
+    a.btn.primary:hover, button.primary:hover { background: #1d4ed8; }
+    .status { font-size: 11.5px; color: #475569; min-height: 16px; }
+    .status.ok { color: #059669; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h1>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="4"></rect>
+        <line x1="7" y1="8" x2="17" y2="8"></line>
+        <line x1="7" y1="12" x2="15" y2="12"></line>
+        <line x1="7" y1="16" x2="17" y2="16"></line>
+      </svg>
+      <span>SMT DFM ERP 增强助手</span>
+    </h1>
+    <span class="badge" id="ver-badge">v2.2.5</span>
+  </div>
+  <div class="body">
+    <div class="card">
+      <div class="label">
+        <span>已启用功能模块</span>
+        <span class="hint" id="inst-count">0 个</span>
+      </div>
+      <div id="inst-list" style="display:flex;flex-direction:column;gap:5px;">
+        <div class="hint">首次打开 ERP 3D 页面将自动启用默认测量标尺，可在右侧悬浮条自由增减功能。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">快捷操作</div>
+      <div class="hint">本扩展通过 Microsoft Edge 商店自动托管更新，仅在嘉立创内网 ERP（nw.jlcerp.com）生效。</div>
+      <div class="row">
+        <a class="btn primary" href="https://nw.jlcerp.com/" target="_blank" rel="noopener noreferrer">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <line x1="10" y1="14" x2="21" y2="3"></line>
+          </svg>
+          <span>打开嘉立创 ERP</span>
+        </a>
+        <button id="btn-clear">重置模块</button>
+      </div>
+      <div class="status" id="status-msg">就绪</div>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

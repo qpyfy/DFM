@@ -1,0 +1,2894 @@
+/* SMT DFM Platform — Static Bundled Modules (Microsoft Edge Add-ons MV3 Compliant) */
+(function (g) {
+  "use strict";
+  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}], "sourceMode": "microsoft-edge-store-static"};
+  g.__DFM_OFFLINE_PLUGIN_BANK__ = {"measure": "__DFMP_STATIC__:measure", "hide-tht": "__DFMP_STATIC__:hide-tht", "bom-lcsc": "__DFMP_STATIC__:bom-lcsc"};
+  const factories = Object.create(null);
+  factories["measure"] = function (window) {
+/**
+ * SMT DFM Platform Module: 2D Smart Measurement Ruler (v1.2.0 · SDK v1)
+ * - Multi-color 2D distance measurements + Unified Smart Circle mode (Inside auto-pick + Wheel concentric ring / Edge auto 3-point / Non-circle auto-switch to distance)
+ * - Automatic concentric annular ring calculation (wall thickness, min wall, eccentricity) whenever 2+ pinned circles are concentric
+ * - Copper-first continuous pad-edge projection snap + adjustable pixel snap range (default 8px) & circle-center range (default 14px), zero pad highlight box
+ * - Smart 12-angle x 4-tier label collision avoidance, right-click step-by-step undo, strict ERP 2D <-> 3D handoff safety
+ */
+(function (global) {
+  "use strict";
+
+  const MM_TO_MIL = 1 / 0.0254;
+  const GERBER_UNIT_MM = 0.254; // web.json 10-mil units -> mm
+
+  // Hand-drawn inline SVG icons (zero Emoji policy!)
+  const M_ICONS = {
+    dist: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path></svg>`,
+    circle: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"></circle><line x1="6" y1="18" x2="18" y2="6"></line><circle cx="12" cy="12" r="1.5" fill="currentColor"></circle></svg>`,
+    snap: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line></svg>`,
+    chevDown: `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+    del: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+  };
+
+  // 10 distinct high-contrast CAD colors for consecutive distance measurements
+  const MEASURE_PALETTE = [
+    { name: "橙", stroke: "#f97316", soft: "rgba(249,115,22,0.22)", guide: "rgba(249,115,22,0.50)", badgeBg: "#ea580c" },
+    { name: "青", stroke: "#06b6d4", soft: "rgba(6,182,212,0.22)",  guide: "rgba(6,182,212,0.50)",  badgeBg: "#0891b2" },
+    { name: "紫", stroke: "#a855f7", soft: "rgba(168,85,247,0.22)", guide: "rgba(168,85,247,0.50)", badgeBg: "#9333ea" },
+    { name: "绿", stroke: "#10b981", soft: "rgba(16,185,129,0.22)", guide: "rgba(16,185,129,0.50)", badgeBg: "#059669" },
+    { name: "粉", stroke: "#ec4899", soft: "rgba(236,72,153,0.22)", guide: "rgba(236,72,153,0.50)", badgeBg: "#db2777" },
+    { name: "金", stroke: "#eab308", soft: "rgba(234,179,8,0.22)",  guide: "rgba(234,179,8,0.50)",  badgeBg: "#ca8a04" },
+    { name: "蓝", stroke: "#3b82f6", soft: "rgba(59,130,246,0.22)", guide: "rgba(59,130,246,0.50)", badgeBg: "#2563eb" },
+    { name: "红", stroke: "#ef4444", soft: "rgba(239,68,68,0.22)",  guide: "rgba(239,68,68,0.50)",  badgeBg: "#dc2626" },
+    { name: "柠", stroke: "#84cc16", soft: "rgba(132,204,22,0.22)", guide: "rgba(132,204,22,0.50)", badgeBg: "#65a30d" },
+    { name: "靛", stroke: "#6366f1", soft: "rgba(99,102,241,0.22)", guide: "rgba(99,102,241,0.50)", badgeBg: "#4f46e5" }
+  ];
+
+  const CIRCLE_PALETTE = ["#06b6d4", "#f97316", "#a855f7", "#10b981", "#ec4899", "#eab308", "#38bdf8"];
+
+  const CIRCLE_LAYER_META = {
+    HOLE_NPTH:       { label: "非金属孔", side: "ALL", prio: 10 },
+    HOLE_PTH:        { label: "金属孔",   side: "ALL", prio: 9 },
+    HOLE:            { label: "钻孔",     side: "ALL", prio: 8 },
+    TOP:             { label: "顶层铜盘", side: "T",   prio: 7 },
+    BOTTOM:          { label: "底层铜盘", side: "B",   prio: 7 },
+    MULTI:           { label: "多层焊盘", side: "ALL", prio: 6 },
+    TOP_SOLDER_MASK: { label: "顶层阻焊", side: "T",   prio: 5 },
+    BOT_SOLDER_MASK: { label: "底层阻焊", side: "B",   prio: 5 },
+    TOP_DFM_PASTE:   { label: "顶层钢网", side: "T",   prio: 4 },
+    BOT_DFM_PASTE:   { label: "底层钢网", side: "B",   prio: 4 },
+    TOP_PASTE_MASK:  { label: "顶层钢网", side: "T",   prio: 4 },
+    BOT_PASTE_MASK:  { label: "底层钢网", side: "B",   prio: 4 },
+    OUTLINE:         { label: "板框圆",   side: "ALL", prio: 3 },
+    TOP_SILK:        { label: "顶层丝印", side: "T",   prio: 2 },
+    BOT_SILK:        { label: "底层丝印", side: "B",   prio: 2 }
+  };
+
+  // Copper-first priority so pad edges align 1:1 with visible metallic pads (not oversized solder-mask openings!)
+  const PAD_LAYER_META = {
+    HOLE_NPTH:       { side: "ALL", prio: 11, isHole: true },
+    HOLE_PTH:        { side: "ALL", prio: 11, isHole: true },
+    HOLE:            { side: "ALL", prio: 10, isHole: true },
+    MULTI:           { side: "ALL", prio: 10, isHole: false },
+    TOP:             { side: "T",   prio: 9,  isHole: false },
+    BOTTOM:          { side: "B",   prio: 9,  isHole: false },
+    TOP_DFM_PASTE:   { side: "T",   prio: 8,  isHole: false },
+    BOT_DFM_PASTE:   { side: "B",   prio: 8,  isHole: false },
+    TOP_PASTE_MASK:  { side: "T",   prio: 7,  isHole: false },
+    BOT_PASTE_MASK:  { side: "B",   prio: 7,  isHole: false },
+    TOP_SOLDER_MASK: { side: "T",   prio: 5,  isHole: false },
+    BOT_SOLDER_MASK: { side: "B",   prio: 5,  isHole: false }
+  };
+
+  // 12 staggered angles for smart collision-avoided badge placement
+  const CIRCLE_STAGGER_ANGLES = [
+    -Math.PI / 4,
+    (3 * Math.PI) / 4,
+    Math.PI / 4,
+    (-3 * Math.PI) / 4,
+    -Math.PI / 6,
+    (5 * Math.PI) / 6,
+    Math.PI / 6,
+    (-5 * Math.PI) / 6,
+    -Math.PI / 3,
+    (2 * Math.PI) / 3,
+    Math.PI / 3,
+    (-2 * Math.PI) / 3
+  ];
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatDiaVal(valMm, unit) {
+    if (unit === "mil") return `${(valMm * MM_TO_MIL).toFixed(1)} mil`;
+    return `${valMm.toFixed(valMm < 2.0 ? 3 : 2)} mm`;
+  }
+
+  function formatCoordData(ptMm, originMm, unit) {
+    const mul = unit === "mil" ? MM_TO_MIL : 1;
+    const dec = unit === "mil" ? 1 : 2;
+    const fmt = (v) => (v * mul).toFixed(dec);
+    const fmtSigned = (v) => (v >= 0 ? "+" : "") + (v * mul).toFixed(dec);
+    const res = {
+      unit,
+      xStr: ptMm ? fmt(ptMm.x) : "--",
+      yStr: ptMm ? fmt(ptMm.y) : "--",
+      hasDelta: false,
+      dxStr: "",
+      dyStr: "",
+      distStr: "",
+      angStr: ""
+    };
+    if (ptMm && originMm) {
+      const dx = ptMm.x - originMm.x;
+      const dy = ptMm.y - originMm.y;
+      const dist = Math.hypot(dx, dy);
+      const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+      res.hasDelta = true;
+      res.dxStr = fmtSigned(dx);
+      res.dyStr = fmtSigned(dy);
+      res.distStr = fmt(dist);
+      res.angStr = ang.toFixed(1) + "°";
+    }
+    return res;
+  }
+
+  function snapMeasurePointMm(originMm, rawMm, pxPerMm, opts) {
+    if (!originMm || !rawMm) return { x: rawMm ? rawMm.x : 0, y: rawMm ? rawMm.y : 0, snap: "none" };
+    const { autoSnap = true, shiftKey = false, altKey = false, rangePx = 8 } = opts || {};
+    if (altKey || (!autoSnap && !shiftKey)) {
+      return { x: rawMm.x, y: rawMm.y, snap: "none" };
+    }
+    const dx = rawMm.x - originMm.x;
+    const dy = rawMm.y - originMm.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 1e-4) return { x: rawMm.x, y: rawMm.y, snap: "none" };
+
+    // Shift held: strict 0° / 45° / 90° lock
+    if (shiftKey) {
+      const rawDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+      const lockedDeg = Math.round(rawDeg / 45) * 45;
+      const mod = ((lockedDeg % 180) + 180) % 180;
+      if (mod === 0) return { x: rawMm.x, y: originMm.y, snap: "H" };
+      if (mod === 90) return { x: originMm.x, y: rawMm.y, snap: "V" };
+      const rad = (lockedDeg * Math.PI) / 180;
+      const proj = dx * Math.cos(rad) + dy * Math.sin(rad);
+      return {
+        x: originMm.x + proj * Math.cos(rad),
+        y: originMm.y + proj * Math.sin(rad),
+        snap: "D45"
+      };
+    }
+
+    const scale = Math.max(0.1, Number(pxPerMm) || 10);
+    const tolPx = Math.max(4, Math.min(24, Number(rangePx) || 8));
+    const absDx = Math.abs(dx);
+    const absDy = Math.abs(dy);
+    const degH = (Math.atan2(absDy, absDx) * 180) / Math.PI;
+    const degV = (Math.atan2(absDx, absDy) * 180) / Math.PI;
+    const perpHPx = absDy * scale;
+    const perpVPx = absDx * scale;
+
+    if (absDx >= absDy && (degH <= 5.0 || perpHPx <= tolPx)) {
+      return { x: rawMm.x, y: originMm.y, snap: "H" };
+    }
+    if (absDy > absDx && (degV <= 5.0 || perpVPx <= tolPx)) {
+      return { x: originMm.x, y: rawMm.y, snap: "V" };
+    }
+    return { x: rawMm.x, y: rawMm.y, snap: "none" };
+  }
+
+  function pcbMmToScreenPx(xMm, yMm, bbox, rect, xInv) {
+    const spanX = bbox.maxX - bbox.minX;
+    const spanY = bbox.maxY - bbox.minY;
+    const xMil = xMm * MM_TO_MIL;
+    const yMil = yMm * MM_TO_MIL;
+    const nx = xInv ? (bbox.maxX - xMil) / spanX : (xMil - bbox.minX) / spanX;
+    const ny = (bbox.maxY - yMil) / spanY;
+    return { x: nx * rect.width, y: ny * rect.height };
+  }
+
+  function computeCircumcircleMm(p1, p2, p3) {
+    if (!p1 || !p2 || !p3) return null;
+    const ax = p2.x - p1.x, ay = p2.y - p1.y;
+    const bx = p3.x - p1.x, by = p3.y - p1.y;
+    const d = 2 * (ax * by - ay * bx);
+    if (Math.abs(d) < 1e-7) return null;
+    const a2 = ax * ax + ay * ay;
+    const b2 = bx * bx + by * by;
+    const ux = (by * a2 - ay * b2) / d;
+    const uy = (ax * b2 - bx * a2) / d;
+    const r = Math.hypot(ux, uy);
+    if (!Number.isFinite(r) || r < 0.01 || r > 500) return null;
+    return { cx: p1.x + ux, cy: p1.y + uy, r };
+  }
+
+  function computeAnnularRingMetrics(cA, cB) {
+    if (!cA || !cB) return null;
+    const inner = cA.r <= cB.r ? cA : cB;
+    const outer = cA.r <= cB.r ? cB : cA;
+    const radialAvg = outer.r - inner.r;
+    if (radialAvg <= 0.002) return null;
+    const ecc = Math.hypot(outer.cx - inner.cx, outer.cy - inner.cy);
+    const minWall = Math.max(0, radialAvg - ecc);
+    const maxWall = radialAvg + ecc;
+    return {
+      inner, outer,
+      innerDia: inner.r * 2,
+      outerDia: outer.r * 2,
+      wallAvg: radialAvg,
+      wallMin: minWall,
+      wallMax: maxWall,
+      ecc
+    };
+  }
+
+  function computeAutoConcentricRings(circles) {
+    if (!Array.isArray(circles) || circles.length < 2) return [];
+    const sorted = circles.map((c, idx) => ({ ...c, _origIdx: idx })).sort((a, b) => a.r - b.r);
+    const rings = [];
+    const usedPairs = new Set();
+    for (let i = 0; i < sorted.length; i++) {
+      const inner = sorted[i];
+      let bestOuter = null;
+      for (let j = i + 1; j < sorted.length; j++) {
+        const outer = sorted[j];
+        const dr = outer.r - inner.r;
+        if (dr < 0.012) continue;
+        const ecc = Math.hypot(outer.cx - inner.cx, outer.cy - inner.cy);
+        if (ecc + inner.r <= outer.r + Math.max(0.08, inner.r * 0.12)) {
+          bestOuter = outer;
+          break;
+        }
+      }
+      if (bestOuter) {
+        const pk = `${inner._origIdx}::${bestOuter._origIdx}`;
+        if (!usedPairs.has(pk)) {
+          usedPairs.add(pk);
+          const metrics = computeAnnularRingMetrics(inner, bestOuter);
+          if (metrics) rings.push({ inner, outer: bestOuter, metrics, color: "#10b981" });
+        }
+      }
+    }
+    return rings;
+  }
+
+  function boxesOverlap(a, b) {
+    return !(a.x1 <= b.x0 || a.x0 >= b.x1 || a.y1 <= b.y0 || a.y0 >= b.y1);
+  }
+
+  function placeAvoidedBadgeBox(cPx, rPx, boxW, boxH, W, H, placedBoxes, prefOrderIdx) {
+    const pad = 4;
+    const radialSteps = [12, 34, 58, 84];
+    const angCount = CIRCLE_STAGGER_ANGLES.length;
+    const pIdx = Number(prefOrderIdx) || 0;
+
+    for (let ri = 0; ri < radialSteps.length; ri++) {
+      const extra = radialSteps[ri];
+      for (let ai = 0; ai < angCount; ai++) {
+        const ang = CIRCLE_STAGGER_ANGLES[(ai + pIdx) % angCount];
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        const ax = cPx.x + rPx * cosA;
+        const ay = cPx.y + rPx * sinA;
+        const tipX = cPx.x + (rPx + extra) * cosA;
+        const tipY = cPx.y + (rPx + extra) * sinA;
+        const lx = cosA >= 0 ? tipX : tipX - boxW;
+        const ly = sinA <= 0 ? tipY : tipY + boxH;
+        if (lx < 8 || lx + boxW > W - 8 || ly - boxH < 8 || ly > H - 8) continue;
+        const cand = { x0: lx - pad, y0: ly - boxH - pad, x1: lx + boxW + pad, y1: ly + pad };
+        let hit = false;
+        for (let bi = 0; bi < placedBoxes.length; bi++) {
+          if (boxesOverlap(cand, placedBoxes[bi])) { hit = true; break; }
+        }
+        if (!hit) {
+          placedBoxes.push(cand);
+          return { lx, ly, anchorX: ax, anchorY: ay, attachX: cosA >= 0 ? lx : lx + boxW, attachY: ly - boxH / 2, ang };
+        }
+      }
+    }
+
+    const baseAng = CIRCLE_STAGGER_ANGLES[pIdx % angCount];
+    const cosA = Math.cos(baseAng), sinA = Math.sin(baseAng);
+    let lx = Math.max(8, Math.min(W - boxW - 8, cPx.x + Math.min(rPx * 0.72 + 12, 140)));
+    let ly = Math.max(boxH + 8, Math.min(H - 8, cPx.y - Math.min(rPx * 0.72 + 12, 120)));
+    for (let step = 0; step < 12; step++) {
+      const tryLy = ly + (step % 2 === 0 ? 1 : -1) * Math.ceil(step / 2) * (boxH + 8);
+      if (tryLy - boxH < 8 || tryLy > H - 8) continue;
+      const cand = { x0: lx - pad, y0: tryLy - boxH - pad, x1: lx + boxW + pad, y1: tryLy + pad };
+      let hit = false;
+      for (let bi = 0; bi < placedBoxes.length; bi++) {
+        if (boxesOverlap(cand, placedBoxes[bi])) { hit = true; break; }
+      }
+      if (!hit) { ly = tryLy; break; }
+    }
+    placedBoxes.push({ x0: lx - pad, y0: ly - boxH - pad, x1: lx + boxW + pad, y1: ly + pad });
+    return {
+      lx, ly,
+      anchorX: cPx.x + rPx * cosA,
+      anchorY: cPx.y + rPx * sinA,
+      attachX: lx >= cPx.x ? lx : lx + boxW,
+      attachY: ly - boxH / 2,
+      ang: baseAng
+    };
+  }
+
+  /* ===== Gerber Circle & Pad Spatial Indexes (from bridge.captured.webText) ===== */
+  function buildCircleIndex(webText) {
+    if (!webText || typeof webText !== "string") return null;
+    const S = GERBER_UNIT_MM;
+    const layerNames = {};
+    const rawCircles = [];
+    const lines = webText.split("\n");
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li].trim();
+      if (!line || line[0] !== "[") continue;
+      const isLayer = line.startsWith('["LAYER"');
+      const isFillCircle = line.startsWith('["FILL"') && line.includes('"CIRCLE"');
+      const isPolyArc = line.startsWith('["POLY"') && line.includes('"ARC"');
+      if (!isLayer && !isFillCircle && !isPolyArc) continue;
+      let arr;
+      try { arr = JSON.parse(line); } catch { continue; }
+      if (!Array.isArray(arr) || !arr.length) continue;
+
+      if (isLayer && arr.length >= 3) {
+        layerNames[arr[1]] = String(arr[2] || "").trim().toUpperCase();
+      } else if (isFillCircle && arr.length >= 8 && Array.isArray(arr[7])) {
+        const lname = layerNames[arr[4]] || "";
+        const meta = CIRCLE_LAYER_META[lname];
+        if (!meta) continue;
+        const shapes = arr[7];
+        for (let si = 0; si < shapes.length; si++) {
+          const sh = shapes[si];
+          if (!Array.isArray(sh) || sh[0] !== "CIRCLE" || sh.length < 4) continue;
+          const cx = Number(sh[1]) * S;
+          const cy = Number(sh[2]) * S;
+          const r = Math.abs(Number(sh[3])) * S;
+          if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(r) || r < 0.03 || r > 200) continue;
+          rawCircles.push({ cx, cy, r, layer: lname, label: meta.label, side: meta.side, prio: meta.prio, isArc: false });
+        }
+      } else if (isPolyArc && arr.length >= 7 && Array.isArray(arr[6])) {
+        const lname = layerNames[arr[4]] || "";
+        const meta = CIRCLE_LAYER_META[lname];
+        if (!meta) continue;
+        const pts = arr[6];
+        for (let pi = 2; pi < pts.length - 3; pi++) {
+          if (pts[pi] !== "ARC") continue;
+          const x1 = Number(pts[pi - 2]) * S, y1 = Number(pts[pi - 1]) * S;
+          const angDeg = Number(pts[pi + 1]);
+          const x2 = Number(pts[pi + 2]) * S, y2 = Number(pts[pi + 3]) * S;
+          if (!Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(x2) || !Number.isFinite(y2) || !Number.isFinite(angDeg)) continue;
+          const absAng = Math.abs(angDeg);
+          if (absAng < 10 || absAng > 359.5) continue;
+          const dx = x2 - x1, dy = y2 - y1;
+          const chord = Math.hypot(dx, dy);
+          if (chord < 0.03) continue;
+          const halfRad = (absAng * Math.PI) / 360;
+          const sinH = Math.sin(halfRad);
+          if (sinH < 1e-4) continue;
+          const r = chord / (2 * sinH);
+          if (!Number.isFinite(r) || r < 0.04 || r > 200) continue;
+          const h = Math.sqrt(Math.max(0, r * r - (chord * chord) / 4));
+          const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5;
+          const nx = -dy / chord, ny = dx / chord;
+          const sign = (angDeg > 0 ? 1 : -1) * (absAng <= 180 ? 1 : -1);
+          const cx = mx + sign * h * nx;
+          const cy = my + sign * h * ny;
+          const startAng = Math.atan2(y1 - cy, x1 - cx);
+          const sweepRad = (angDeg * Math.PI) / 180;
+          rawCircles.push({
+            cx, cy, r,
+            layer: lname,
+            label: meta.label + "(弧)",
+            side: meta.side,
+            prio: meta.prio - 0.5,
+            isArc: true,
+            startAng,
+            sweepRad
+          });
+        }
+      }
+    }
+
+    const dedup = new Map();
+    for (let i = 0; i < rawCircles.length; i++) {
+      const c = rawCircles[i];
+      const key = `${Math.round(c.cx * 40)},${Math.round(c.cy * 40)},${Math.round(c.r * 40)},${c.side}`;
+      const prev = dedup.get(key);
+      if (!prev || c.prio > prev.prio) dedup.set(key, c);
+    }
+
+    const cell = 3.0;
+    const grid = new Map();
+    const large = [];
+    const all = Array.from(dedup.values());
+    for (let i = 0; i < all.length; i++) {
+      const c = all[i];
+      if (c.r > 8.0) {
+        large.push(c);
+      } else {
+        const gx0 = Math.floor((c.cx - c.r) / cell);
+        const gx1 = Math.floor((c.cx + c.r) / cell);
+        const gy0 = Math.floor((c.cy - c.r) / cell);
+        const gy1 = Math.floor((c.cy + c.r) / cell);
+        for (let gx = gx0; gx <= gx1; gx++) {
+          for (let gy = gy0; gy <= gy1; gy++) {
+            const gk = `${gx},${gy}`;
+            let bucket = grid.get(gk);
+            if (!bucket) { bucket = []; grid.set(gk, bucket); }
+            bucket.push(c);
+          }
+        }
+      }
+    }
+    return { cell, grid, large, count: all.length };
+  }
+
+  function queryNearbyCircles(idx, x, y, searchPadMm, side) {
+    if (!idx) return [];
+    const out = [];
+    const seen = new Set();
+    const pad = Math.min(8.0, Math.max(0.5, searchPadMm));
+    const gx0 = Math.floor((x - pad) / idx.cell);
+    const gx1 = Math.floor((x + pad) / idx.cell);
+    const gy0 = Math.floor((y - pad) / idx.cell);
+    const gy1 = Math.floor((y + pad) / idx.cell);
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gy = gy0; gy <= gy1; gy++) {
+        const bucket = idx.grid.get(`${gx},${gy}`);
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const c = bucket[i];
+          if (seen.has(c)) continue;
+          if (c.side !== "ALL" && c.side !== side) continue;
+          seen.add(c);
+          out.push(c);
+        }
+      }
+    }
+    for (let i = 0; i < idx.large.length; i++) {
+      const c = idx.large[i];
+      if (c.side !== "ALL" && c.side !== side) continue;
+      out.push(c);
+    }
+    return out;
+  }
+
+  function findCircleRingsAtMm(idx, x, y, side, pxPerMm) {
+    if (!idx || !idx.count) return [];
+    const scale = Math.max(0.2, Number(pxPerMm) || 10);
+    const insideTolMm = Math.min(0.32, 9 / scale);
+    const edgeTolMm = Math.min(1.5, 14 / scale);
+    const cands = queryNearbyCircles(idx, x, y, Math.max(2.0, edgeTolMm + 1.0), side);
+    if (!cands.length) return [];
+
+    let base = null;
+    let bestScore = Infinity;
+    for (let i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      if (c.isArc && c.layer !== "OUTLINE") continue;
+      const d = Math.hypot(x - c.cx, y - c.cy);
+      if (d <= c.r + insideTolMm) {
+        const sc = c.r * 10 + d;
+        if (sc < bestScore) { bestScore = sc; base = c; }
+      }
+    }
+    if (!base) {
+      let bestEdgeD = edgeTolMm;
+      for (let i = 0; i < cands.length; i++) {
+        const c = cands[i];
+        const edgeD = Math.abs(Math.hypot(x - c.cx, y - c.cy) - c.r);
+        if (edgeD < bestEdgeD) { bestEdgeD = edgeD; base = c; }
+      }
+    }
+    if (!base) return [];
+
+    const rawStack = [];
+    const concTol = Math.max(0.18, base.r * 0.18);
+    for (let i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      if (c.isArc && c.layer !== "OUTLINE" && c !== base) continue;
+      const cd = Math.hypot(c.cx - base.cx, c.cy - base.cy);
+      const isConcentric = cd <= concTol;
+      const isEnclosing = (!c.isArc || c.layer === "OUTLINE") && c.r > base.r + 0.015 && (cd + base.r <= c.r + 0.35);
+      if (isConcentric || isEnclosing) {
+        rawStack.push({ ...c, _cd: cd });
+      }
+    }
+    rawStack.sort((a, b) => (a.r - b.r) || (a._cd - b._cd) || (b.prio - a.prio));
+
+    const stack = [];
+    for (let i = 0; i < rawStack.length; i++) {
+      const c = rawStack[i];
+      const prev = stack.length ? stack[stack.length - 1] : null;
+      if (prev && Math.abs(c.r - prev.r) < 0.012 && Math.hypot(c.cx - prev.cx, c.cy - prev.cy) < 0.08) {
+        if (c.prio > prev.prio) stack[stack.length - 1] = c;
+        continue;
+      }
+      stack.push(c);
+    }
+    return stack;
+  }
+
+  function snapToCircleEdgeMm(idx, x, y, side, pxPerMm, opts) {
+    const { autoSnap = true, altKey = false, rangePx = 8 } = opts || {};
+    if (altKey || !autoSnap || !idx || !idx.count) return { x, y, snapped: false, circle: null };
+    const scale = Math.max(0.2, Number(pxPerMm) || 10);
+    const snapTolMm = Math.min(1.5, Math.max(3, Number(rangePx) || 8) / scale);
+    const cands = queryNearbyCircles(idx, x, y, snapTolMm + 1.5, side);
+
+    let best = null;
+    let bestDist = snapTolMm;
+    for (let i = 0; i < cands.length; i++) {
+      const c = cands[i];
+      const d = Math.hypot(x - c.cx, y - c.cy);
+      if (d < 1e-5) continue;
+      const edgeD = Math.abs(d - c.r);
+      if (edgeD >= bestDist) continue;
+      if (c.isArc && c.layer !== "OUTLINE" && Number.isFinite(c.startAng) && Number.isFinite(c.sweepRad)) {
+        const ang = Math.atan2(y - c.cy, x - c.cx);
+        let delta = ang - c.startAng;
+        const TWO_PI = Math.PI * 2;
+        if (c.sweepRad > 0) {
+          delta = ((delta % TWO_PI) + TWO_PI) % TWO_PI;
+          if (delta > c.sweepRad + 0.12 && delta < TWO_PI - 0.12) continue;
+        } else {
+          delta = ((delta % TWO_PI) - TWO_PI) % TWO_PI;
+          if (delta < c.sweepRad - 0.12 && delta > -TWO_PI + 0.12) continue;
+        }
+      }
+      bestDist = edgeD;
+      best = {
+        x: c.cx + (c.r * (x - c.cx)) / d,
+        y: c.cy + (c.r * (y - c.cy)) / d,
+        snapped: true,
+        circle: c
+      };
+    }
+    return best || { x, y, snapped: false, circle: null };
+  }
+
+  function buildPadIndex(webText) {
+    if (!webText || typeof webText !== "string") return null;
+    const S = GERBER_UNIT_MM;
+    const layerNames = {};
+    const rawPads = [];
+    const lines = webText.split("\n");
+    for (let li = 0; li < lines.length; li++) {
+      const line = lines[li].trim();
+      if (!line || line[0] !== "[") continue;
+      const isLayer = line.startsWith('["LAYER"');
+      const isFill = line.startsWith('["FILL"');
+      if (!isLayer && !isFill) continue;
+      let arr;
+      try { arr = JSON.parse(line); } catch { continue; }
+      if (!Array.isArray(arr) || !arr.length) continue;
+
+      if (isLayer && arr.length >= 3) {
+        layerNames[arr[1]] = String(arr[2] || "").trim().toUpperCase();
+      } else if (isFill && arr.length >= 8 && Array.isArray(arr[7])) {
+        const lname = layerNames[arr[4]] || "";
+        const meta = PAD_LAYER_META[lname];
+        if (!meta) continue;
+        const shapes = arr[7];
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        let isCircle = false, cr = 0, poly = null;
+        for (let si = 0; si < shapes.length; si++) {
+          const sh = shapes[si];
+          if (!Array.isArray(sh) || !sh.length) continue;
+          if (sh[0] === "CIRCLE" && sh.length >= 4) {
+            const cx = Number(sh[1]) * S, cy = Number(sh[2]) * S, r = Math.abs(Number(sh[3])) * S;
+            if (Number.isFinite(cx) && Number.isFinite(cy) && Number.isFinite(r) && r > 0.02) {
+              if (cx - r < x0) x0 = cx - r; if (cx + r > x1) x1 = cx + r;
+              if (cy - r < y0) y0 = cy - r; if (cy + r > y1) y1 = cy + r;
+              if (shapes.length === 1) { isCircle = true; cr = r; }
+            }
+          } else {
+            const pts = [];
+            let hasArc = false;
+            for (let pi = 0; pi < sh.length; pi++) {
+              if (sh[pi] === "ARC") { hasArc = true; pi++; continue; }
+              if (typeof sh[pi] === "number" && typeof sh[pi + 1] === "number") {
+                const px = sh[pi] * S, py = sh[pi + 1] * S;
+                if (px < x0) x0 = px; if (px > x1) x1 = px;
+                if (py < y0) y0 = py; if (py > y1) y1 = py;
+                pts.push([px, py]);
+                pi++;
+              }
+            }
+            if (si === 0 && !hasArc && pts.length >= 3 && pts.length <= 48) {
+              const first = pts[0], last = pts[pts.length - 1];
+              if (pts.length > 3 && Math.hypot(first[0] - last[0], first[1] - last[1]) < 1e-4) pts.pop();
+              if (pts.length >= 3) poly = pts;
+            }
+          }
+        }
+        if (!Number.isFinite(x0) || !Number.isFinite(x1)) continue;
+        const w = x1 - x0, h = y1 - y0;
+        if (w < 0.06 || h < 0.06 || w > 10.0 || h > 10.0 || (w * h) > 45.0) continue;
+        if ((lname === "TOP" || lname === "BOTTOM") && Math.max(w, h) > 3.0 && Math.max(w / h, h / w) > 8.5) continue;
+        rawPads.push({
+          x0, y0, x1, y1,
+          cx: (x0 + x1) * 0.5, cy: (y0 + y1) * 0.5,
+          w, h, isCircle, r: cr, poly,
+          isHole: !!meta.isHole,
+          side: meta.side, prio: meta.prio
+        });
+      }
+    }
+
+    const dedup = new Map();
+    for (let i = 0; i < rawPads.length; i++) {
+      const p = rawPads[i];
+      const k = `${Math.round(p.cx * 20)},${Math.round(p.cy * 20)},${p.side},${p.isHole ? "H" : "P"}`;
+      const prev = dedup.get(k);
+      if (!prev || p.prio > prev.prio) dedup.set(k, p);
+    }
+
+    const cell = 2.0;
+    const grid = new Map();
+    let count = 0;
+    for (const p of dedup.values()) {
+      count++;
+      const gx0 = Math.floor(p.x0 / cell), gx1 = Math.floor(p.x1 / cell);
+      const gy0 = Math.floor(p.y0 / cell), gy1 = Math.floor(p.y1 / cell);
+      for (let gx = gx0; gx <= gx1; gx++) {
+        for (let gy = gy0; gy <= gy1; gy++) {
+          const gk = `${gx},${gy}`;
+          let b = grid.get(gk);
+          if (!b) { b = []; grid.set(gk, b); }
+          b.push(p);
+        }
+      }
+    }
+    return { cell, grid, count };
+  }
+
+  function snapToPadMm(idx, x, y, side, pxPerMm, opts) {
+    const o = opts || {};
+    const enabled = o.enabled !== undefined ? o.enabled : true;
+    if (!enabled || o.altKey || !idx || !idx.count) return null;
+    const scale = Math.max(0.2, Number(pxPerMm) || 10);
+    const rPxCfg = Math.max(3, Math.min(24, Number(o.rangePx) || 8));
+    const cPxCfg = Math.max(4, Math.min(36, Number(o.centerPx) || 14));
+    const edgeTolMm = Math.min(1.4, rPxCfg / scale);
+    const centerTolMm = Math.min(2.0, cPxCfg / scale);
+    const cornerTolMm = Math.min(0.22, Math.max(3, rPxCfg * 0.5) / scale);
+    const orthoTolMm = Math.min(0.35, rPxCfg / scale);
+    const originMm = o.originMm || null;
+    const useOrtho = !!o.snapOrtho;
+
+    const padSearch = Math.max(edgeTolMm, centerTolMm) + 1.0;
+    const gx0 = Math.floor((x - padSearch) / idx.cell), gx1 = Math.floor((x + padSearch) / idx.cell);
+    const gy0 = Math.floor((y - padSearch) / idx.cell), gy1 = Math.floor((y + padSearch) / idx.cell);
+    const seen = new Set();
+
+    let best = null;
+    let bestScore = Infinity;
+    const consider = (px, py, kind, pad, rawDist, score) => {
+      if (score < bestScore) {
+        bestScore = score;
+        best = { x: px, y: py, kind, pad, dist: rawDist };
+      }
+    };
+
+    for (let gx = gx0; gx <= gx1; gx++) {
+      for (let gy = gy0; gy <= gy1; gy++) {
+        const bucket = idx.grid.get(`${gx},${gy}`);
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i++) {
+          const p = bucket[i];
+          if (seen.has(p)) continue;
+          seen.add(p);
+          if (p.side !== "ALL" && p.side !== side) continue;
+          const cExtra = p.isCircle ? Math.max(edgeTolMm, centerTolMm) : edgeTolMm;
+          if (x < p.x0 - cExtra || x > p.x1 + cExtra || y < p.y0 - cExtra || y > p.y1 + cExtra) continue;
+
+          if (p.isCircle && p.r > 0) {
+            const dx = x - p.cx, dy = y - p.cy;
+            const d = Math.hypot(dx, dy);
+            if (d <= centerTolMm) {
+              const cScore = d * 0.45 - (p.isHole ? 0.025 : 0.015);
+              consider(p.cx, p.cy, p.isHole ? "圆心" : "圆盘中心", p, d, cScore);
+            }
+            const edgeD = Math.abs(d - p.r);
+            if (edgeD <= edgeTolMm && d > 1e-5) {
+              const ex = p.cx + (p.r * dx) / d;
+              const ey = p.cy + (p.r * dy) / d;
+              consider(ex, ey, p.isHole ? "孔边缘" : "焊盘边缘", p, edgeD, edgeD);
+            }
+            continue;
+          }
+
+          const verts = (p.poly && p.poly.length >= 3)
+            ? p.poly
+            : [[p.x0, p.y0], [p.x1, p.y0], [p.x1, p.y1], [p.x0, p.y1]];
+
+          let bestEdge = null;
+          for (let vi = 0; vi < verts.length; vi++) {
+            const a = verts[vi];
+            const b = verts[(vi + 1) % verts.length];
+            const abx = b[0] - a[0], aby = b[1] - a[1];
+            const lenSq = abx * abx + aby * aby;
+            if (lenSq < 1e-10) continue;
+            let t = ((x - a[0]) * abx + (y - a[1]) * aby) / lenSq;
+            t = Math.max(0, Math.min(1, t));
+            let ex = a[0] + t * abx;
+            let ey = a[1] + t * aby;
+
+            if (originMm && useOrtho) {
+              if (Math.abs(abx) < 1e-3 && originMm.y >= Math.min(a[1], b[1]) - 1e-4 && originMm.y <= Math.max(a[1], b[1]) + 1e-4 && Math.abs(y - originMm.y) <= orthoTolMm) {
+                ey = originMm.y;
+              } else if (Math.abs(aby) < 1e-3 && originMm.x >= Math.min(a[0], b[0]) - 1e-4 && originMm.x <= Math.max(a[0], b[0]) + 1e-4 && Math.abs(x - originMm.x) <= orthoTolMm) {
+                ex = originMm.x;
+              }
+            }
+
+            const ed = Math.hypot(x - ex, y - ey);
+            if (ed <= edgeTolMm && (!bestEdge || ed < bestEdge.d)) {
+              bestEdge = { x: ex, y: ey, d: ed, a, b };
+            }
+          }
+
+          if (bestEdge) {
+            const dA = Math.hypot(x - bestEdge.a[0], y - bestEdge.a[1]);
+            const dB = Math.hypot(x - bestEdge.b[0], y - bestEdge.b[1]);
+            const midX = (bestEdge.a[0] + bestEdge.b[0]) * 0.5;
+            const midY = (bestEdge.a[1] + bestEdge.b[1]) * 0.5;
+            const dM = Math.hypot(x - midX, y - midY);
+            const segLen = Math.hypot(bestEdge.b[0] - bestEdge.a[0], bestEdge.b[1] - bestEdge.a[1]);
+            const isTrueCorner = segLen >= 0.14;
+
+            if (isTrueCorner && dA <= cornerTolMm && dA <= dB) {
+              consider(bestEdge.a[0], bestEdge.a[1], "焊盘角点", p, dA, bestEdge.d - 0.005);
+            } else if (isTrueCorner && dB <= cornerTolMm) {
+              consider(bestEdge.b[0], bestEdge.b[1], "焊盘角点", p, dB, bestEdge.d - 0.005);
+            } else if (segLen > cornerTolMm * 2.6 && dM <= cornerTolMm * 0.7) {
+              consider(midX, midY, "焊盘中点", p, dM, bestEdge.d - 0.002);
+            } else {
+              consider(bestEdge.x, bestEdge.y, "焊盘边缘", p, bestEdge.d, bestEdge.d);
+            }
+          }
+
+          const dc = Math.hypot(x - p.cx, y - p.cy);
+          if (dc <= edgeTolMm) {
+            consider(p.cx, p.cy, "焊盘中心", p, dc, dc - Math.min(0.06, 2.5 / scale));
+          }
+        }
+      }
+    }
+    return best;
+  }
+
+  const measureModuleDef = {
+    apiVersion: 1,
+    id: "measure",
+    name: "2D 智能测量标尺",
+    shortName: "测量",
+    version: "1.2.0",
+    category: "测量工具",
+    author: "SMT DFM Team",
+    shortcut: "R",
+    defaultEnabled: true,
+    description: "支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边 3 点定圆 / 非圆自动切测距）、同心圆自动算圆环、铜盘全边缘连续吸附与下拉可调吸附范围/圆心范围。",
+    highlights: [
+      "智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点",
+      "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠",
+      "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"
+    ],
+    usage: [
+      "1. 点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 切换测距/测圆",
+      "2. 测圆模式：点圆内吸圆（滚轮扩环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环",
+      "3. 点击「吸附」下拉菜单可开关吸附并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"
+    ],
+    tags: ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"],
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z"></path><path d="m14.5 12.5 2-2"></path><path d="m11.5 9.5 2-2"></path><path d="m8.5 6.5 2-2"></path><path d="m17.5 15.5 2-2"></path></svg>`,
+    pedestal: {
+      preset: "gallery-white",
+      depth: 52,
+      thickness: 38,
+      plaqueText: "CAD RULER",
+      pattern: "grid"
+    },
+
+    mount(ctx) {
+      const { bridge, bus, ui, storage } = ctx;
+
+      // Persistent preferences (synced with local UI defaults!)
+      let coordUnit = storage.get("unit", "mm") === "mil" ? "mil" : "mm";
+      let snapOrtho = storage.get("snapOrtho", storage.get("autoSnap", true)) !== false;
+      let snapCircleEdge = storage.get("snapCircleEdge", true) !== false;
+      let snapPad = storage.get("snapPad", true) !== false;
+      let snapRangePx = Math.max(3, Math.min(24, Math.round(Number(storage.get("snapRangePx", 8)) || 8)));
+      let snapCircleCenterPx = Math.max(4, Math.min(36, Math.round(Number(storage.get("snapCircleCenterPx", 14)) || 14)));
+
+      // Tool mode & measurement collections
+      let toolMode = "dist";           // "dist" | "circle"
+      let pickingActive = false;       // True when click-to-measure crosshair mode is ON
+      let annotationsVisible = true;   // Saved annotations remain visible after exiting picking mode
+      let measurements = [];           // [{ id, seq, colorIdx, start: {x,y,label?}, end: {x,y,snap,padKind?}, order }]
+      let pinnedCircles = [];          // [{ id, seq, cx, cy, r, color, mode, label, pts, order }]
+      let nextSeq = 1;
+      let nextOrder = 1;
+      let draftStartMm = null;         // { x, y, label } while waiting for 2nd click in dist mode
+      let hoverHighlightId = null;
+      let listCollapsed = false;
+
+      // Smart circle & pad snap transient state
+      let circleIndexCache = { textRef: null, data: null };
+      let padIndexCache = { textRef: null, data: null };
+      let hoverCircleStack = [];
+      let hoverCircleIdx = 0;
+      let hoverCircleAnchor = null;
+      let circleHoverIntent = "none";  // "inside" | "edge" | "3pt" | "none"
+      let circle3Pts = [];
+      let lastCircleEdgeSnap = null;
+      let lastPadSnap = null;
+
+      let shiftDown = false;
+      let altDown = false;
+      let cachedCamBBox = null;
+      let lastXInverted = false;
+      let isIn3DView = Boolean(bridge.is2DHint === false || (typeof bridge.isErpDomIn3D === "function" && bridge.isErpDomIn3D()));
+      let renderRaf = 0;
+      let bboxRaf = 0;
+      let drawSeq = 0;
+      let modeSettleTimers = [];
+      let pointerDownPos = null;
+      let rightDownPos = null;
+      let boundCanvas = null;
+      let resizeObserver = null;
+
+      function getCircleIndex() {
+        const txt = bridge.captured && typeof bridge.captured.webText === "string" ? bridge.captured.webText : null;
+        if (!txt) return null;
+        if (circleIndexCache.textRef === txt && circleIndexCache.data) return circleIndexCache.data;
+        const data = buildCircleIndex(txt);
+        circleIndexCache = { textRef: txt, data };
+        return data;
+      }
+
+      function getPadIndex() {
+        const txt = bridge.captured && typeof bridge.captured.webText === "string" ? bridge.captured.webText : null;
+        if (!txt) return null;
+        if (padIndexCache.textRef === txt && padIndexCache.data) return padIndexCache.data;
+        const data = buildPadIndex(txt);
+        padIndexCache = { textRef: txt, data };
+        return data;
+      }
+
+      function isCurrently3D() {
+        return Boolean(
+          isIn3DView ||
+          bridge.is2DHint === false ||
+          (typeof bridge.isErpDomIn3D === "function" && bridge.isErpDomIn3D())
+        );
+      }
+
+      function clearModeSettleTimers() {
+        for (const t of modeSettleTimers) clearTimeout(t);
+        modeSettleTimers = [];
+      }
+
+      function getNextPalette() {
+        return MEASURE_PALETTE[(nextSeq - 1) % MEASURE_PALETTE.length];
+      }
+
+      function getPaletteByIdx(idx) {
+        return MEASURE_PALETTE[((idx % MEASURE_PALETTE.length) + MEASURE_PALETTE.length) % MEASURE_PALETTE.length];
+      }
+
+      function totalSavedCount() {
+        return measurements.length + pinnedCircles.length;
+      }
+
+      /* ===== DOM Creation (100% --dfmp-* themed, zero Emoji, pure SVG) ===== */
+      const svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svgEl.setAttribute("class", "dfmp-measure-svg");
+      ui.root.appendChild(svgEl);
+
+      const hudEl = document.createElement("div");
+      hudEl.className = "dfmp-measure-hud";
+      hudEl.innerHTML = `
+        <div class="dfmp-m-mode-seg" role="group" aria-label="测量模式">
+          <button class="dfmp-m-mode-btn mode-on" id="dfmp-m-mode-dist" title="两点测距（支持正交与焊盘边缘吸附，快捷键 D 切换）">${M_ICONS.dist}<span>测距</span></button>
+          <button class="dfmp-m-mode-btn" id="dfmp-m-mode-circle" title="智能测圆：点圆内吸圆(滚轮扩环)、点圆边 3 点定圆、点非圆自动切测距，测两同心圆自动算圆环 (D)">${M_ICONS.circle}<span>测圆</span></button>
+        </div>
+        <span class="dfmp-m-swatch" id="dfmp-m-next-swatch"></span>
+        <span class="dfmp-m-readout" id="dfmp-m-readout">点击板面定起点</span>
+        <span class="dfmp-m-snap" id="dfmp-m-snap"></span>
+        <button class="dfmp-m-btn" id="dfmp-m-unit" title="切换单位 (mm / mil)">mm</button>
+        <div class="dfmp-m-snap-wrap" id="dfmp-m-snap-wrap">
+          <button class="dfmp-m-btn active" id="dfmp-m-snap-btn" title="展开吸附开关与吸附范围设置">${M_ICONS.snap}<span id="dfmp-m-snap-lbl">吸附 (3)</span>${M_ICONS.chevDown}</button>
+          <div class="dfmp-m-snap-menu" id="dfmp-m-snap-menu">
+            <label class="dfmp-m-snap-item" title="测距时自动吸附水平 0° / 垂直 90°（Shift 锁 45°）">
+              <span class="dfmp-m-snap-item-l"><input type="checkbox" id="dfmp-chk-ortho" checked /><span>正交吸附</span></span>
+              <span class="dfmp-m-snap-item-sub">0°/90°</span>
+            </label>
+            <label class="dfmp-m-snap-item" title="测圆时靠近圆/圆弧边缘自动磁吸圆周并触发 3 点测圆">
+              <span class="dfmp-m-snap-item-l"><input type="checkbox" id="dfmp-chk-circle" checked /><span>圆边吸附</span></span>
+              <span class="dfmp-m-snap-item-sub">3点定圆</span>
+            </label>
+            <label class="dfmp-m-snap-item" title="沿焊盘任意边缘连续吸附，同时支持角点、中点与圆心吸附（无高亮框）">
+              <span class="dfmp-m-snap-item-l"><input type="checkbox" id="dfmp-chk-pad" checked /><span>焊盘吸附</span></span>
+              <span class="dfmp-m-snap-item-sub">边缘/角/圆心</span>
+            </label>
+            <div class="dfmp-m-snap-divider"></div>
+            <div class="dfmp-m-snap-slider-row" title="调节焊盘边缘、角点、圆边及正交的屏幕吸附半径（像素）">
+              <div class="dfmp-m-snap-slider-head">
+                <span>吸附范围</span>
+                <span class="dfmp-m-snap-slider-val" id="dfmp-snap-range-val">8 px</span>
+              </div>
+              <input type="range" id="dfmp-rng-snap-range" min="3" max="24" step="1" value="8" />
+            </div>
+            <div class="dfmp-m-snap-slider-row" title="调节圆心 / 圆盘中心的屏幕捕获半径（像素）">
+              <div class="dfmp-m-snap-slider-head">
+                <span>圆心范围</span>
+                <span class="dfmp-m-snap-slider-val" id="dfmp-snap-center-val">14 px</span>
+              </div>
+              <input type="range" id="dfmp-rng-snap-center" min="4" max="36" step="1" value="14" />
+            </div>
+          </div>
+        </div>
+        <button class="dfmp-m-btn" id="dfmp-m-undo" title="撤销当前取点或撤回上一条标注 (右键 / Ctrl+Z)">撤回</button>
+        <button class="dfmp-m-btn danger" id="dfmp-m-clear" title="清空全部测量标注">清空</button>
+        <button class="dfmp-m-btn" id="dfmp-m-exit" title="停止取点但保留画布标注 (Esc)">结束取点</button>
+      `;
+      ui.root.appendChild(hudEl);
+
+      const listCardEl = document.createElement("div");
+      listCardEl.className = "dfmp-measure-list-card";
+      listCardEl.innerHTML = `
+        <div class="dfmp-ml-head">
+          <span id="dfmp-ml-title">已保留测量 (0)</span>
+          <div class="dfmp-ml-head-actions">
+            <button class="dfmp-m-btn" id="dfmp-ml-toggle-vis" style="height:21px;padding:0 6px;font-size:11px;" title="显示或隐藏画布上的测量标注">隐藏</button>
+            <button class="dfmp-m-btn" id="dfmp-ml-collapse" style="height:21px;padding:0 6px;font-size:11px;" title="折叠/展开记录列表">收起</button>
+            <button class="dfmp-m-btn danger" id="dfmp-ml-clear-all" style="height:21px;padding:0 6px;font-size:11px;" title="清空全部测量记录">清空</button>
+          </div>
+        </div>
+        <div class="dfmp-ml-body" id="dfmp-ml-body"></div>
+      `;
+      ui.root.appendChild(listCardEl);
+
+      const btnModeDist = hudEl.querySelector("#dfmp-m-mode-dist");
+      const btnModeCircle = hudEl.querySelector("#dfmp-m-mode-circle");
+      const swatchEl = hudEl.querySelector("#dfmp-m-next-swatch");
+      const readoutEl = hudEl.querySelector("#dfmp-m-readout");
+      const snapBadgeEl = hudEl.querySelector("#dfmp-m-snap");
+      const btnUnit = hudEl.querySelector("#dfmp-m-unit");
+      const snapWrap = hudEl.querySelector("#dfmp-m-snap-wrap");
+      const btnSnap = hudEl.querySelector("#dfmp-m-snap-btn");
+      const snapBtnLbl = hudEl.querySelector("#dfmp-m-snap-lbl");
+      const snapMenu = hudEl.querySelector("#dfmp-m-snap-menu");
+      const chkOrtho = hudEl.querySelector("#dfmp-chk-ortho");
+      const chkCircle = hudEl.querySelector("#dfmp-chk-circle");
+      const chkPad = hudEl.querySelector("#dfmp-chk-pad");
+      const rngSnapRange = hudEl.querySelector("#dfmp-rng-snap-range");
+      const snapRangeVal = hudEl.querySelector("#dfmp-snap-range-val");
+      const rngSnapCenter = hudEl.querySelector("#dfmp-rng-snap-center");
+      const snapCenterVal = hudEl.querySelector("#dfmp-snap-center-val");
+      const btnUndo = hudEl.querySelector("#dfmp-m-undo");
+      const btnClear = hudEl.querySelector("#dfmp-m-clear");
+      const btnExit = hudEl.querySelector("#dfmp-m-exit");
+
+      const mlTitleEl = listCardEl.querySelector("#dfmp-ml-title");
+      const mlBodyEl = listCardEl.querySelector("#dfmp-ml-body");
+      const btnMlVis = listCardEl.querySelector("#dfmp-ml-toggle-vis");
+      const btnMlCollapse = listCardEl.querySelector("#dfmp-ml-collapse");
+      const btnMlClearAll = listCardEl.querySelector("#dfmp-ml-clear-all");
+
+      function syncSnapDropdownUi() {
+        chkOrtho.checked = snapOrtho;
+        chkCircle.checked = snapCircleEdge;
+        chkPad.checked = snapPad;
+        rngSnapRange.value = String(snapRangePx);
+        snapRangeVal.textContent = `${snapRangePx} px`;
+        rngSnapCenter.value = String(snapCircleCenterPx);
+        snapCenterVal.textContent = `${snapCircleCenterPx} px`;
+        const cnt = (snapOrtho ? 1 : 0) + (snapCircleEdge ? 1 : 0) + (snapPad ? 1 : 0);
+        btnSnap.classList.toggle("active", cnt > 0);
+        snapBtnLbl.textContent = cnt > 0 ? `吸附 (${cnt})` : "吸附 (关)";
+      }
+
+      function syncModeButtons() {
+        btnModeDist.classList.toggle("mode-on", toolMode === "dist");
+        btnModeCircle.classList.toggle("mode-on", toolMode === "circle");
+        swatchEl.style.display = toolMode === "dist" ? "inline-block" : "none";
+        syncSnapDropdownUi();
+      }
+
+      function setToolMode(mode, silent) {
+        if (mode !== "dist" && mode !== "circle") return;
+        toolMode = mode;
+        circle3Pts = [];
+        hoverCircleStack = [];
+        hoverCircleIdx = 0;
+        hoverCircleAnchor = null;
+        circleHoverIntent = "none";
+        lastCircleEdgeSnap = null;
+        if (mode !== "dist") {
+          draftStartMm = null;
+        }
+        syncModeButtons();
+        if (pickingActive && !isCurrently3D()) {
+          scheduleDraw(false);
+          if (!silent) {
+            ui.toast(
+              mode === "circle"
+                ? "智能测圆：点圆内吸圆(滚轮扩环) · 点圆边 3 点测圆 · 点非圆自动切测距"
+                : "两点测距：支持焊盘边缘与正交吸附，右键可逐级撤回"
+            );
+          }
+        }
+      }
+
+      /* ===== Canvas Alignment & Coordinate Helpers ===== */
+      function syncSvgRect() {
+        const canvas = bridge.getCanvas();
+        if (!canvas) return null;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return null;
+        svgEl.style.left = rect.left + "px";
+        svgEl.style.top = rect.top + "px";
+        svgEl.style.width = rect.width + "px";
+        svgEl.style.height = rect.height + "px";
+        svgEl.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+        return rect;
+      }
+
+      function getPxPerMm(rect) {
+        if (!cachedCamBBox || !rect || rect.width <= 0) return 10;
+        const spanMm = Math.abs(cachedCamBBox.maxX - cachedCamBBox.minX) * 0.0254;
+        return spanMm > 0.01 ? rect.width / spanMm : 10;
+      }
+
+      function shouldRenderOverlay() {
+        if (isCurrently3D()) return false;
+        if (pickingActive) return true;
+        return annotationsVisible && totalSavedCount() > 0;
+      }
+
+      function updateDockBadge() {
+        ui.setButtonActive(pickingActive);
+        const cnt = totalSavedCount();
+        ui.setButtonBadge(cnt > 0 ? cnt : 0);
+      }
+
+      function collectObstacleBoxes(canvasRect) {
+        const boxes = [];
+        const addEl = (el, pad) => {
+          if (!el) return;
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden" || Number(st.opacity) === 0) return;
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          const p = pad || 6;
+          boxes.push({
+            x0: r.left - canvasRect.left - p,
+            y0: r.top - canvasRect.top - p,
+            x1: r.right - canvasRect.left + p,
+            y1: r.bottom - canvasRect.top + p
+          });
+        };
+        addEl(hudEl, 8);
+        addEl(listCardEl, 6);
+        return boxes;
+      }
+
+      function syncListCard() {
+        const count = totalSavedCount();
+        const autoRings = computeAutoConcentricRings(pinnedCircles);
+        listCardEl.classList.toggle("open", count > 0 && !isCurrently3D());
+        mlTitleEl.textContent = `已保留测量 (${count}${autoRings.length ? ` · ${autoRings.length}环` : ""})`;
+        btnMlVis.textContent = annotationsVisible ? "隐藏" : "显示";
+        btnMlVis.classList.toggle("active", !annotationsVisible);
+        btnMlCollapse.textContent = listCollapsed ? "展开" : "收起";
+        mlBodyEl.classList.toggle("collapsed", listCollapsed);
+
+        if (count === 0) {
+          mlBodyEl.innerHTML = "";
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+
+        // Distance records
+        for (const m of measurements) {
+          const pal = getPaletteByIdx(m.colorIdx);
+          const d = formatCoordData(m.end, m.start, coordUnit);
+          const snapTxt = m.end.snap === "PAD"
+            ? (m.end.padKind || "焊盘")
+            : (m.end.snap === "H" ? "水平" : (m.end.snap === "V" ? "垂直" : (m.end.snap === "D45" ? "45°" : d.angStr)));
+          const row = document.createElement("div");
+          row.className = "dfmp-ml-row";
+          row.innerHTML = `
+            <div class="dfmp-ml-left">
+              <span class="dfmp-ml-idx" style="background:${pal.badgeBg};">#${m.seq}</span>
+              <div class="dfmp-ml-info">
+                <div class="dfmp-ml-dist">${esc(d.distStr)} ${esc(d.unit)} <span style="font-size:10px;color:var(--dfmp-ink-2);font-weight:500;">${esc(snapTxt)}</span></div>
+                <div class="dfmp-ml-sub">ΔX ${esc(d.dxStr)} · ΔY ${esc(d.dyStr)}</div>
+              </div>
+            </div>
+            <div class="dfmp-ml-ops">
+              <button class="dfmp-ml-icon-btn del" title="删除此条测量">${M_ICONS.del}</button>
+            </div>
+          `;
+          row.addEventListener("mouseenter", () => { hoverHighlightId = m.id; scheduleDraw(false); });
+          row.addEventListener("mouseleave", () => { if (hoverHighlightId === m.id) { hoverHighlightId = null; scheduleDraw(false); } });
+          row.querySelector(".del").addEventListener("click", (e) => { e.stopPropagation(); removeMeasurement(m.id); });
+          frag.appendChild(row);
+        }
+
+        // Circle records
+        for (const c of pinnedCircles) {
+          const row = document.createElement("div");
+          row.className = "dfmp-ml-row";
+          row.innerHTML = `
+            <div class="dfmp-ml-left">
+              <span class="dfmp-ml-idx" style="background:${c.color};">Ø</span>
+              <div class="dfmp-ml-info">
+                <div class="dfmp-ml-dist">Ø ${esc(formatDiaVal(c.r * 2, coordUnit))}</div>
+                <div class="dfmp-ml-sub">R ${esc(formatDiaVal(c.r, coordUnit))}${c.label ? ` · ${esc(c.label)}` : ""}</div>
+              </div>
+            </div>
+            <div class="dfmp-ml-ops">
+              <button class="dfmp-ml-icon-btn del" title="删除此圆标注">${M_ICONS.del}</button>
+            </div>
+          `;
+          row.addEventListener("mouseenter", () => { hoverHighlightId = c.id; scheduleDraw(false); });
+          row.addEventListener("mouseleave", () => { if (hoverHighlightId === c.id) { hoverHighlightId = null; scheduleDraw(false); } });
+          row.querySelector(".del").addEventListener("click", (e) => { e.stopPropagation(); removeCircle(c.id); });
+          frag.appendChild(row);
+        }
+
+        // Auto concentric ring summaries
+        for (const ar of autoRings) {
+          const rm = ar.metrics;
+          const row = document.createElement("div");
+          row.className = "dfmp-ml-row";
+          row.innerHTML = `
+            <div class="dfmp-ml-left">
+              <span class="dfmp-ml-idx" style="background:#059669;">环</span>
+              <div class="dfmp-ml-info">
+                <div class="dfmp-ml-dist">环宽 ${esc(formatDiaVal(rm.wallAvg, coordUnit))}</div>
+                <div class="dfmp-ml-sub">内Ø${esc(formatDiaVal(rm.innerDia, coordUnit))} / 外Ø${esc(formatDiaVal(rm.outerDia, coordUnit))}</div>
+              </div>
+            </div>
+          `;
+          frag.appendChild(row);
+        }
+
+        mlBodyEl.innerHTML = "";
+        mlBodyEl.appendChild(frag);
+      }
+
+      function renderHud(rect) {
+        if (!pickingActive) {
+          hudEl.classList.remove("open");
+          snapMenu.classList.remove("open");
+          return;
+        }
+        hudEl.classList.add("open");
+        syncModeButtons();
+        const nextPal = getNextPalette();
+        swatchEl.style.background = nextPal.stroke;
+        btnUnit.textContent = coordUnit;
+        const hasAny = Boolean(draftStartMm || circle3Pts.length > 0 || totalSavedCount() > 0);
+        btnUndo.disabled = !hasAny;
+        btnClear.disabled = !hasAny;
+
+        if (isIn3DView) {
+          snapBadgeEl.className = "dfmp-m-snap";
+          snapBadgeEl.textContent = "";
+          readoutEl.innerHTML = `<span style="color:var(--dfmp-warn);font-weight:600;">当前为 3D 视图</span> · 请切回 2D / Gerber 视图测量`;
+          return;
+        }
+
+        const cursor = bridge.lastCursorMm;
+
+        // Unified Smart Circle Mode HUD
+        if (toolMode === "circle") {
+          if (circle3Pts.length > 0) {
+            if (lastCircleEdgeSnap && lastCircleEdgeSnap.snapped && lastCircleEdgeSnap.circle) {
+              snapBadgeEl.className = "dfmp-m-snap show snap-circle";
+              snapBadgeEl.textContent = `圆边 · ${lastCircleEdgeSnap.circle.label}`;
+            } else if (lastPadSnap) {
+              snapBadgeEl.className = "dfmp-m-snap show snap-pad";
+              snapBadgeEl.textContent = lastPadSnap.kind;
+            } else {
+              snapBadgeEl.className = "dfmp-m-snap";
+              snapBadgeEl.textContent = "";
+            }
+            const livePt = (lastCircleEdgeSnap && lastCircleEdgeSnap.snapped) ? lastCircleEdgeSnap : (lastPadSnap || cursor);
+            if (circle3Pts.length === 2 && livePt) {
+              const cc = computeCircumcircleMm(circle3Pts[0], circle3Pts[1], livePt);
+              if (cc) {
+                readoutEl.innerHTML =
+                  `<span style="color:#d97706;font-weight:700;">3点测圆(第3点)</span> ` +
+                  `Ø <span class="dfmp-m-val">${esc(formatDiaVal(cc.r * 2, coordUnit))}</span> · ` +
+                  `R <span class="dfmp-m-val">${esc(formatDiaVal(cc.r, coordUnit))}</span>`;
+              } else {
+                readoutEl.innerHTML = `<span style="color:#ef4444;font-weight:600;">三点共线</span> · 请沿圆周移开点第 3 点`;
+              }
+            } else {
+              readoutEl.innerHTML = `<span style="color:var(--dfmp-accent);font-weight:700;">3点测圆 (1/3)</span> · 请点圆周第 2 点（右键撤回）`;
+            }
+            return;
+          }
+
+          if (circleHoverIntent === "edge" && lastCircleEdgeSnap && lastCircleEdgeSnap.circle) {
+            snapBadgeEl.className = "dfmp-m-snap show snap-circle";
+            snapBadgeEl.textContent = "圆边 · 点此3点测圆";
+            const sc = lastCircleEdgeSnap.circle;
+            readoutEl.innerHTML =
+              `<span style="color:#d97706;font-weight:700;">圆边吸附</span> ${esc(sc.label)} ` +
+              `Ø <span class="dfmp-m-val">${esc(formatDiaVal(sc.r * 2, coordUnit))}</span>`;
+            return;
+          }
+
+          if (circleHoverIntent === "inside" && hoverCircleStack.length) {
+            const curRing = hoverCircleStack[Math.min(hoverCircleIdx, hoverCircleStack.length - 1)];
+            snapBadgeEl.className = "dfmp-m-snap show snap-circle";
+            snapBadgeEl.textContent = hoverCircleStack.length > 1
+              ? `吸圆 ${hoverCircleIdx + 1}/${hoverCircleStack.length} · 滚轮扩环`
+              : `吸圆 · ${curRing.label}`;
+            readoutEl.innerHTML =
+              `<span style="color:#0891b2;font-weight:700;">${esc(curRing.label)}</span> ` +
+              `Ø <span class="dfmp-m-val">${esc(formatDiaVal(curRing.r * 2, coordUnit))}</span> · ` +
+              `R <span class="dfmp-m-val">${esc(formatDiaVal(curRing.r, coordUnit))}</span>`;
+            return;
+          }
+
+          const autoRings = computeAutoConcentricRings(pinnedCircles);
+          if (lastPadSnap) {
+            snapBadgeEl.className = "dfmp-m-snap show snap-pad";
+            snapBadgeEl.textContent = `${lastPadSnap.kind} · 点此切测距`;
+          } else if (autoRings.length) {
+            snapBadgeEl.className = "dfmp-m-snap show snap-pad";
+            snapBadgeEl.textContent = `环宽 ${formatDiaVal(autoRings[autoRings.length - 1].metrics.wallAvg, coordUnit)}`;
+          } else {
+            snapBadgeEl.className = "dfmp-m-snap";
+            snapBadgeEl.textContent = "";
+          }
+          if (autoRings.length) {
+            const rm = autoRings[autoRings.length - 1].metrics;
+            readoutEl.innerHTML =
+              `<span style="color:#059669;font-weight:700;">同心圆环</span> 环宽 <span class="dfmp-m-val">${esc(formatDiaVal(rm.wallAvg, coordUnit))}</span> · ` +
+              `内Ø${esc(formatDiaVal(rm.innerDia, coordUnit))}/外Ø${esc(formatDiaVal(rm.outerDia, coordUnit))}`;
+          } else {
+            readoutEl.innerHTML = `点圆内吸圆(滚轮扩环) · 点圆边 3 点测圆 · 点非圆自动切测距`;
+          }
+          return;
+        }
+
+        // Distance Mode HUD
+        const activeEnd = draftStartMm && cursor
+          ? (lastPadSnap
+              ? { x: lastPadSnap.x, y: lastPadSnap.y, snap: "PAD", padKind: lastPadSnap.kind }
+              : snapMeasurePointMm(draftStartMm, cursor, getPxPerMm(rect), {
+                  autoSnap: snapOrtho,
+                  shiftKey: shiftDown,
+                  altKey: altDown,
+                  rangePx: snapRangePx
+                }))
+          : null;
+
+        const snapKind = activeEnd ? (activeEnd.snap || "none") : (lastPadSnap ? "PAD" : "none");
+        if (snapKind === "PAD") {
+          snapBadgeEl.className = "dfmp-m-snap show snap-pad";
+          snapBadgeEl.textContent = (activeEnd && activeEnd.padKind) || (lastPadSnap && lastPadSnap.kind) || "焊盘吸附";
+        } else if (snapKind === "H") {
+          snapBadgeEl.className = "dfmp-m-snap show snap-h";
+          snapBadgeEl.textContent = "水平 0°";
+        } else if (snapKind === "V") {
+          snapBadgeEl.className = "dfmp-m-snap show snap-v";
+          snapBadgeEl.textContent = "垂直 90°";
+        } else if (snapKind === "D45") {
+          snapBadgeEl.className = "dfmp-m-snap show snap-d";
+          snapBadgeEl.textContent = "45° 锁角";
+        } else {
+          snapBadgeEl.className = "dfmp-m-snap";
+          snapBadgeEl.textContent = "";
+        }
+
+        if (draftStartMm && activeEnd) {
+          const d = formatCoordData(activeEnd, draftStartMm, coordUnit);
+          readoutEl.innerHTML =
+            `<span style="color:${nextPal.stroke};font-weight:700;">#${nextSeq} 测量中</span> ` +
+            `直线 <span class="dfmp-m-val">${esc(d.distStr)} ${esc(d.unit)}</span> · ` +
+            `ΔX <span class="dfmp-m-val">${esc(d.dxStr)}</span> / ΔY <span class="dfmp-m-val">${esc(d.dyStr)}</span> · ` +
+            `${esc(d.angStr)}`;
+        } else if (cursor) {
+          const pt = lastPadSnap || cursor;
+          const d = formatCoordData(pt, null, coordUnit);
+          const cntNote = measurements.length > 0 ? `已留 ${measurements.length} 条 · ` : "";
+          readoutEl.innerHTML =
+            `<span style="color:var(--dfmp-accent);font-weight:600;">${cntNote}点击定 #${nextSeq} 起点</span> · ` +
+            `X <span class="dfmp-m-val">${esc(d.xStr)}</span> Y <span class="dfmp-m-val">${esc(d.yStr)}</span> ${esc(d.unit)}`;
+        } else {
+          readoutEl.textContent = `移动鼠标到 2D 板面，点击定 #${nextSeq} 起点`;
+        }
+      }
+
+      /* ===== SVG Rendering Helpers ===== */
+      function renderPadSnapAnchorSvg(parts, snapObj, bbox, rect, xInv) {
+        if (!snapObj) return;
+        // Minimal crisp snap point marker ONLY — zero pad highlight bounding box!
+        const sp = pcbMmToScreenPx(snapObj.x, snapObj.y, bbox, rect, xInv);
+        if (snapObj.kind === "圆心" || snapObj.kind === "圆盘中心" || snapObj.kind === "焊盘中心") {
+          parts.push(
+            `<circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="5" fill="none" stroke="#10b981" stroke-width="1.8"/>`,
+            `<line x1="${(sp.x - 8).toFixed(1)}" y1="${sp.y.toFixed(1)}" x2="${(sp.x + 8).toFixed(1)}" y2="${sp.y.toFixed(1)}" stroke="#10b981" stroke-width="1.3"/>`,
+            `<line x1="${sp.x.toFixed(1)}" y1="${(sp.y - 8).toFixed(1)}" x2="${sp.x.toFixed(1)}" y2="${(sp.y + 8).toFixed(1)}" stroke="#10b981" stroke-width="1.3"/>`,
+            `<circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="1.8" fill="#ffffff"/>`
+          );
+        } else {
+          const s = 4.2;
+          parts.push(
+            `<rect x="${(sp.x - s).toFixed(1)}" y="${(sp.y - s).toFixed(1)}" width="${(s * 2).toFixed(1)}" height="${(s * 2).toFixed(1)}" fill="rgba(16,185,129,0.26)" stroke="#10b981" stroke-width="1.8"/>`,
+            `<circle cx="${sp.x.toFixed(1)}" cy="${sp.y.toFixed(1)}" r="1.6" fill="#ffffff"/>`
+          );
+        }
+      }
+
+      function renderCircleOverlaySvg(parts, circ, opts) {
+        const { bbox, rect, xInv, W, H, color, dashed, tagSub, showPts, alphaFill, placedBoxes, slotIdx, isHighlighted } = opts;
+        const cPx = pcbMmToScreenPx(circ.cx, circ.cy, bbox, rect, xInv);
+        const rPx = Math.abs(pcbMmToScreenPx(circ.cx + circ.r, circ.cy, bbox, rect, xInv).x - cPx.x);
+        if (!Number.isFinite(rPx) || rPx < 0.8) return;
+
+        const dashAttr = dashed ? ` stroke-dasharray="6 4"` : "";
+        const fillOp = Number.isFinite(alphaFill) ? alphaFill : 0.12;
+        const sw = isHighlighted ? 3.2 : 2.2;
+        parts.push(
+          `<circle cx="${cPx.x.toFixed(1)}" cy="${cPx.y.toFixed(1)}" r="${rPx.toFixed(1)}" fill="${color}" fill-opacity="${fillOp}" stroke="rgba(15,23,42,0.78)" stroke-width="${sw + 2.2}"/>`,
+          `<circle cx="${cPx.x.toFixed(1)}" cy="${cPx.y.toFixed(1)}" r="${rPx.toFixed(1)}" fill="none" stroke="${color}" stroke-width="${sw}"${dashAttr}/>`
+        );
+
+        const diaAng = CIRCLE_STAGGER_ANGLES[(slotIdx || 0) % CIRCLE_STAGGER_ANGLES.length];
+        const dxR = rPx * Math.cos(diaAng), dyR = rPx * Math.sin(diaAng);
+        const xA = cPx.x - dxR, yA = cPx.y - dyR;
+        const xB = cPx.x + dxR, yB = cPx.y + dyR;
+        if (rPx >= 5) {
+          parts.push(
+            `<line x1="${xA.toFixed(1)}" y1="${yA.toFixed(1)}" x2="${xB.toFixed(1)}" y2="${yB.toFixed(1)}" stroke="rgba(15,23,42,0.72)" stroke-width="3.2" stroke-linecap="round"/>`,
+            `<line x1="${xA.toFixed(1)}" y1="${yA.toFixed(1)}" x2="${xB.toFixed(1)}" y2="${yB.toFixed(1)}" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>`,
+            `<circle cx="${xA.toFixed(1)}" cy="${yA.toFixed(1)}" r="2.6" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>`,
+            `<circle cx="${xB.toFixed(1)}" cy="${yB.toFixed(1)}" r="2.6" fill="#ffffff" stroke="${color}" stroke-width="1.4"/>`
+          );
+        }
+
+        const cs = Math.min(8, Math.max(4, rPx * 0.25));
+        parts.push(
+          `<line x1="${(cPx.x - cs).toFixed(1)}" y1="${cPx.y.toFixed(1)}" x2="${(cPx.x + cs).toFixed(1)}" y2="${cPx.y.toFixed(1)}" stroke="${color}" stroke-width="1.5"/>`,
+          `<line x1="${cPx.x.toFixed(1)}" y1="${(cPx.y - cs).toFixed(1)}" x2="${cPx.x.toFixed(1)}" y2="${(cPx.y + cs).toFixed(1)}" stroke="${color}" stroke-width="1.5"/>`
+        );
+
+        if (Array.isArray(showPts)) {
+          showPts.forEach((pt, idx) => {
+            const pp = pcbMmToScreenPx(pt.x, pt.y, bbox, rect, xInv);
+            parts.push(
+              `<circle cx="${pp.x.toFixed(1)}" cy="${pp.y.toFixed(1)}" r="5" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>`,
+              `<text x="${pp.x.toFixed(1)}" y="${(pp.y + 3.2).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-size="8.5" font-family="Consolas,Menlo,monospace" font-weight="800">${idx + 1}</text>`
+            );
+          });
+        }
+
+        const diaTxt = `Ø ${formatDiaVal(circ.r * 2, coordUnit)}${tagSub ? ` · ${tagSub}` : ""}`;
+        const approxW = Math.max(88, diaTxt.length * 7.6 + 18);
+        const badgeH = 22;
+        const pos = placeAvoidedBadgeBox(cPx, rPx, approxW, badgeH, W, H, placedBoxes, slotIdx);
+        parts.push(
+          `<line x1="${pos.anchorX.toFixed(1)}" y1="${pos.anchorY.toFixed(1)}" x2="${pos.attachX.toFixed(1)}" y2="${pos.attachY.toFixed(1)}" stroke="${color}" stroke-width="1.2" stroke-dasharray="3 2"/>`,
+          `<circle cx="${pos.anchorX.toFixed(1)}" cy="${pos.anchorY.toFixed(1)}" r="2.2" fill="${color}" stroke="#ffffff" stroke-width="1"/>`,
+          `<rect x="${pos.lx.toFixed(1)}" y="${(pos.ly - badgeH).toFixed(1)}" width="${approxW.toFixed(1)}" height="${badgeH}" rx="5" fill="rgba(15,23,42,0.93)" stroke="${color}" stroke-width="1.5"/>`,
+          `<text x="${(pos.lx + approxW / 2).toFixed(1)}" y="${(pos.ly - 6).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11.2" font-family="Consolas,Menlo,monospace" font-weight="700">${esc(diaTxt)}</text>`
+        );
+      }
+
+      function renderAnnularRingSvg(parts, rm, opts) {
+        if (!rm) return;
+        const { bbox, rect, xInv, W, H, color, placedBoxes, slotIdx } = opts;
+        const ciPx = pcbMmToScreenPx(rm.inner.cx, rm.inner.cy, bbox, rect, xInv);
+        const coPx = pcbMmToScreenPx(rm.outer.cx, rm.outer.cy, bbox, rect, xInv);
+        const riPx = Math.abs(pcbMmToScreenPx(rm.inner.cx + rm.inner.r, rm.inner.cy, bbox, rect, xInv).x - ciPx.x);
+        const roPx = Math.abs(pcbMmToScreenPx(rm.outer.cx + rm.outer.r, rm.outer.cy, bbox, rect, xInv).x - coPx.x);
+        if (!Number.isFinite(roPx) || roPx < 2) return;
+
+        // Even-odd translucent donut shading
+        const donutD =
+          `M ${(coPx.x - roPx).toFixed(1)},${coPx.y.toFixed(1)} ` +
+          `A ${roPx.toFixed(1)},${roPx.toFixed(1)} 0 1,0 ${(coPx.x + roPx).toFixed(1)},${coPx.y.toFixed(1)} ` +
+          `A ${roPx.toFixed(1)},${roPx.toFixed(1)} 0 1,0 ${(coPx.x - roPx).toFixed(1)},${coPx.y.toFixed(1)} Z ` +
+          `M ${(ciPx.x - riPx).toFixed(1)},${ciPx.y.toFixed(1)} ` +
+          `A ${riPx.toFixed(1)},${riPx.toFixed(1)} 0 1,0 ${(ciPx.x + riPx).toFixed(1)},${ciPx.y.toFixed(1)} ` +
+          `A ${riPx.toFixed(1)},${riPx.toFixed(1)} 0 1,0 ${(ciPx.x - riPx).toFixed(1)},${ciPx.y.toFixed(1)} Z`;
+        parts.push(`<path d="${donutD}" fill="${color}" fill-opacity="0.20" fill-rule="evenodd"/>`);
+
+        // Yellow radial wall-thickness callout arrow
+        let callAng = CIRCLE_STAGGER_ANGLES[(slotIdx || 0) % CIRCLE_STAGGER_ANGLES.length];
+        if (rm.ecc >= 0.005) {
+          callAng = Math.atan2(rm.inner.cy - rm.outer.cy, rm.inner.cx - rm.outer.cx);
+          if (xInv) callAng = Math.PI - callAng;
+          callAng = -callAng;
+        }
+        const cosA = Math.cos(callAng), sinA = Math.sin(callAng);
+        const ix = ciPx.x + riPx * cosA, iy = ciPx.y + riPx * sinA;
+        const ox = coPx.x + roPx * cosA, oy = coPx.y + roPx * sinA;
+        parts.push(
+          `<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="rgba(15,23,42,0.88)" stroke-width="4.2" stroke-linecap="round"/>`,
+          `<line x1="${ix.toFixed(1)}" y1="${iy.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#fde047" stroke-width="2.1" stroke-linecap="round"/>`,
+          `<circle cx="${ix.toFixed(1)}" cy="${iy.toFixed(1)}" r="3" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>`,
+          `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="3" fill="#fde047" stroke="#0f172a" stroke-width="1.2"/>`
+        );
+
+        const wallTxt = formatDiaVal(rm.wallAvg, coordUnit);
+        const eccPart = rm.ecc >= 0.005 ? ` (最小${formatDiaVal(rm.wallMin, coordUnit)})` : "";
+        const ringTxt = `环宽 ${wallTxt}${eccPart} · 内Ø${formatDiaVal(rm.innerDia, coordUnit)}/外Ø${formatDiaVal(rm.outerDia, coordUnit)}`;
+        const approxW = Math.max(120, ringTxt.length * 7.2 + 18);
+        const badgeH = 22;
+        const pos = placeAvoidedBadgeBox(coPx, roPx, approxW, badgeH, W, H, placedBoxes, slotIdx);
+        parts.push(
+          `<line x1="${pos.anchorX.toFixed(1)}" y1="${pos.anchorY.toFixed(1)}" x2="${pos.attachX.toFixed(1)}" y2="${pos.attachY.toFixed(1)}" stroke="${color}" stroke-width="1.3" stroke-dasharray="3 2"/>`,
+          `<circle cx="${pos.anchorX.toFixed(1)}" cy="${pos.anchorY.toFixed(1)}" r="2.5" fill="${color}" stroke="#ffffff" stroke-width="1"/>`,
+          `<rect x="${pos.lx.toFixed(1)}" y="${(pos.ly - badgeH).toFixed(1)}" width="${approxW.toFixed(1)}" height="${badgeH}" rx="5" fill="rgba(15,23,42,0.94)" stroke="${color}" stroke-width="1.6"/>`,
+          `<text x="${(pos.lx + approxW / 2).toFixed(1)}" y="${(pos.ly - 6).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11" font-family="Consolas,Menlo,monospace" font-weight="700">${esc(ringTxt)}</text>`
+        );
+      }
+
+      function buildSegmentSvg(parts, seg, bbox, rect, xInv, W, H, opts) {
+        const { isDraft = false, isHighlighted = false } = opts || {};
+        const pal = getPaletteByIdx(seg.colorIdx);
+        const p0 = pcbMmToScreenPx(seg.start.x, seg.start.y, bbox, rect, xInv);
+        const p1 = pcbMmToScreenPx(seg.end.x, seg.end.y, bbox, rect, xInv);
+        const snap = seg.end.snap || "none";
+        const d = formatCoordData(seg.end, seg.start, coordUnit);
+        const lineW = isHighlighted ? 3.4 : (isDraft ? 2.4 : 2.2);
+        const haloW = isHighlighted ? 6.2 : 4.4;
+
+        if (isDraft) {
+          if (snap === "H") {
+            parts.push(`<line x1="0" y1="${p0.y.toFixed(1)}" x2="${W}" y2="${p0.y.toFixed(1)}" stroke="${pal.guide}" stroke-width="1.2" stroke-dasharray="6 4"/>`);
+          } else if (snap === "V") {
+            parts.push(`<line x1="${p0.x.toFixed(1)}" y1="0" x2="${p0.x.toFixed(1)}" y2="${H}" stroke="${pal.guide}" stroke-width="1.2" stroke-dasharray="6 4"/>`);
+          }
+        }
+
+        const dxPx = Math.abs(p1.x - p0.x);
+        const dyPx = Math.abs(p1.y - p0.y);
+        if (snap === "none" || snap === "D45" || snap === "PAD") {
+          if (dxPx > 16 && dyPx > 16) {
+            const cornerX = p1.x;
+            const cornerY = p0.y;
+            parts.push(
+              `<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${cornerX.toFixed(1)}" y2="${cornerY.toFixed(1)}" stroke="${pal.guide}" stroke-width="1.2" stroke-dasharray="4 3"/>`,
+              `<line x1="${cornerX.toFixed(1)}" y1="${cornerY.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${pal.guide}" stroke-width="1.2" stroke-dasharray="4 3"/>`
+            );
+            if (dxPx > 54 && (isDraft || isHighlighted)) {
+              const mx = (p0.x + cornerX) / 2;
+              const my = cornerY + (p1.y >= p0.y ? -6 : 14);
+              parts.push(`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="#fde68a" stroke="rgba(15,23,42,0.92)" stroke-width="3" paint-order="stroke" font-size="10.5" font-family="Consolas,Menlo,monospace" font-weight="700">ΔX ${esc(d.dxStr)}</text>`);
+            }
+            if (dyPx > 40 && (isDraft || isHighlighted)) {
+              const mx = cornerX + (p1.x >= p0.x ? 8 : -8);
+              const my = (cornerY + p1.y) / 2 + 4;
+              const anchor = p1.x >= p0.x ? "start" : "end";
+              parts.push(`<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="${anchor}" fill="#bae6fd" stroke="rgba(15,23,42,0.92)" stroke-width="3" paint-order="stroke" font-size="10.5" font-family="Consolas,Menlo,monospace" font-weight="700">ΔY ${esc(d.dyStr)}</text>`);
+            }
+          }
+        }
+
+        const dashAttr = isDraft ? ` stroke-dasharray="7 4"` : "";
+        parts.push(
+          `<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="rgba(15,23,42,0.78)" stroke-width="${haloW}" stroke-linecap="round"/>`,
+          `<line x1="${p0.x.toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${pal.stroke}" stroke-width="${lineW}" stroke-linecap="round"${dashAttr}/>`
+        );
+
+        parts.push(
+          `<circle cx="${p0.x.toFixed(1)}" cy="${p0.y.toFixed(1)}" r="${isHighlighted ? 6.5 : 5}" fill="${pal.soft}" stroke="${pal.stroke}" stroke-width="1.8"/>`,
+          `<line x1="${(p0.x - 9).toFixed(1)}" y1="${p0.y.toFixed(1)}" x2="${(p0.x + 9).toFixed(1)}" y2="${p0.y.toFixed(1)}" stroke="${pal.stroke}" stroke-width="1.4"/>`,
+          `<line x1="${p0.x.toFixed(1)}" y1="${(p0.y - 9).toFixed(1)}" x2="${p0.x.toFixed(1)}" y2="${(p0.y + 9).toFixed(1)}" stroke="${pal.stroke}" stroke-width="1.4"/>`,
+          `<circle cx="${p1.x.toFixed(1)}" cy="${p1.y.toFixed(1)}" r="${isHighlighted ? 5.8 : 4.5}" fill="${pal.stroke}" stroke="#ffffff" stroke-width="1.5"/>`,
+          `<line x1="${(p1.x - 9).toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${(p1.x + 9).toFixed(1)}" y2="${p1.y.toFixed(1)}" stroke="${pal.stroke}" stroke-width="1.2"/>`,
+          `<line x1="${p1.x.toFixed(1)}" y1="${(p1.y - 9).toFixed(1)}" x2="${p1.x.toFixed(1)}" y2="${(p1.y + 9).toFixed(1)}" stroke="${pal.stroke}" stroke-width="1.2"/>`
+        );
+
+        const snapPrefix = snap === "PAD" ? `${seg.end.padKind || "焊盘"} ` : (snap === "H" ? "水平 " : (snap === "V" ? "垂直 " : (snap === "D45" ? "45° " : "")));
+        const idxLbl = `#${seg.seq}`;
+        const valLbl = `${snapPrefix}${d.distStr} ${d.unit}`;
+        const idxW = idxLbl.length * 7.2 + 10;
+        const valW = valLbl.length * 7.4 + 14;
+        const totalW = idxW + valW + 4;
+        const midX = Math.max(totalW / 2 + 8, Math.min(W - totalW / 2 - 8, (p0.x + p1.x) / 2));
+        const midY = Math.max(26, Math.min(H - 16, (p0.y + p1.y) / 2 - 14));
+        const bx = midX - totalW / 2;
+        const by = midY - 13;
+
+        parts.push(
+          `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${totalW.toFixed(1)}" height="21" rx="5" fill="rgba(15,23,42,0.93)" stroke="${pal.stroke}" stroke-width="${isHighlighted ? 2.2 : 1.5}"/>`,
+          `<rect x="${(bx + 2).toFixed(1)}" y="${(by + 2).toFixed(1)}" width="${idxW.toFixed(1)}" height="17" rx="3.5" fill="${pal.badgeBg}"/>`,
+          `<text x="${(bx + 2 + idxW / 2).toFixed(1)}" y="${(by + 14).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="10.5" font-family="Consolas,Menlo,monospace" font-weight="700">${esc(idxLbl)}</text>`,
+          `<text x="${(bx + idxW + 4 + valW / 2).toFixed(1)}" y="${(by + 14.5).toFixed(1)}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-family="Consolas,Menlo,monospace" font-weight="700">${esc(valLbl)}</text>`
+        );
+      }
+
+      async function drawOverlay(forceRefreshBBox) {
+        const mySeq = ++drawSeq;
+        if (isCurrently3D() || !shouldRenderOverlay()) {
+          svgEl.classList.remove("open");
+          svgEl.innerHTML = "";
+          if (isCurrently3D()) {
+            hudEl.classList.remove("open");
+            snapMenu.classList.remove("open");
+            listCardEl.classList.remove("open");
+          } else {
+            renderHud(null);
+          }
+          return;
+        }
+
+        const rect = syncSvgRect();
+        if (!rect) {
+          svgEl.classList.remove("open");
+          renderHud(null);
+          return;
+        }
+
+        if (forceRefreshBBox || !cachedCamBBox) {
+          const bb = await bridge.get2DCameraBBox();
+          if (mySeq !== drawSeq || isCurrently3D()) {
+            svgEl.classList.remove("open");
+            svgEl.innerHTML = "";
+            return;
+          }
+          if (bb) {
+            cachedCamBBox = bb;
+            isIn3DView = false;
+          } else {
+            enter3DSuspend({ silent: true });
+            return;
+          }
+        }
+
+        svgEl.classList.add("open");
+
+        const bbox = cachedCamBBox;
+        const W = rect.width;
+        const H = rect.height;
+        const pxPerMm = getPxPerMm(rect);
+        const activeSide = bridge.isTopView ? "T" : "B";
+        const cursor = bridge.lastCursorMm;
+
+        // Self-calibrate X mirror direction from live cursor
+        let xInv = !bridge.isTopView;
+        const spanX = bbox.maxX - bbox.minX;
+        if (cursor && Number.isFinite(cursor.mouseX) && spanX !== 0) {
+          const curRelX = (cursor.mouseX - rect.left) / W;
+          const predNorm = (cursor.x * MM_TO_MIL - bbox.minX) / spanX;
+          const predInv = (bbox.maxX - cursor.x * MM_TO_MIL) / spanX;
+          if (Math.abs(predInv - curRelX) + 0.02 < Math.abs(predNorm - curRelX)) xInv = true;
+          else if (Math.abs(predNorm - curRelX) + 0.02 < Math.abs(predInv - curRelX)) xInv = false;
+        } else {
+          xInv = lastXInverted;
+        }
+        lastXInverted = xInv;
+
+        const cIdx = getCircleIndex();
+        const pIdx = getPadIndex();
+
+        // Update live pad snap & smart circle intent BEFORE rendering HUD
+        lastPadSnap = (pickingActive && cursor)
+          ? snapToPadMm(pIdx, cursor.x, cursor.y, activeSide, pxPerMm, {
+              enabled: snapPad,
+              altKey: altDown,
+              rangePx: snapRangePx,
+              centerPx: snapCircleCenterPx,
+              originMm: (toolMode === "dist" && draftStartMm) ? draftStartMm : null,
+              snapOrtho: snapOrtho && !altDown
+            })
+          : null;
+
+        if (pickingActive && toolMode === "circle" && cursor) {
+          if (circle3Pts.length > 0) {
+            circleHoverIntent = "3pt";
+            hoverCircleStack = [];
+            hoverCircleAnchor = null;
+            lastCircleEdgeSnap = snapToCircleEdgeMm(cIdx, cursor.x, cursor.y, activeSide, pxPerMm, {
+              autoSnap: snapCircleEdge,
+              altKey: altDown,
+              rangePx: snapRangePx
+            });
+          } else {
+            const edgeProbe = snapToCircleEdgeMm(cIdx, cursor.x, cursor.y, activeSide, pxPerMm, {
+              autoSnap: true,
+              altKey: false,
+              rangePx: snapRangePx
+            });
+            const rawStack = findCircleRingsAtMm(cIdx, cursor.x, cursor.y, activeSide, pxPerMm)
+              .filter((c) => !(c.layer === "OUTLINE" && c.r * pxPerMm > Math.min(W, H) * 0.45));
+
+            const base = rawStack.length ? rawStack[0] : null;
+            const baseDistPx = base ? Math.hypot(cursor.x - base.cx, cursor.y - base.cy) * pxPerMm : Infinity;
+            const baseRPx = base ? base.r * pxPerMm : 0;
+            const baseCoreLimitPx = baseRPx <= 26 ? (baseRPx + 4) : (baseRPx - Math.min(6.0, baseRPx * 0.10));
+            const inSmallViaCore = Boolean(base && (!base.isArc || base.layer === "OUTLINE") && baseRPx <= 26 && baseDistPx <= baseCoreLimitPx);
+
+            let isEdgeZone = false;
+            const rimBandPx = Math.max(4, Math.min(14, snapRangePx));
+            if (!inSmallViaCore && edgeProbe && edgeProbe.snapped && edgeProbe.circle) {
+              const ec = edgeProbe.circle;
+              const eDistPx = Math.hypot(cursor.x - ec.cx, cursor.y - ec.cy) * pxPerMm;
+              const eRPx = ec.r * pxPerMm;
+              const eErrPx = Math.abs(eDistPx - eRPx);
+              const innerRimBand = eRPx > 26 ? Math.min(rimBandPx * 0.75, eRPx * 0.12) : 0;
+              const isOutsideRim = eDistPx > eRPx && eErrPx <= rimBandPx;
+              const isInsideRim = eDistPx <= eRPx && innerRimBand > 0 && eErrPx <= innerRimBand;
+              const isOpenArcRim = ec.isArc && ec.layer !== "OUTLINE" && eErrPx <= rimBandPx;
+              if (isOutsideRim || isInsideRim || isOpenArcRim) isEdgeZone = true;
+            }
+
+            if (isEdgeZone) {
+              circleHoverIntent = "edge";
+              hoverCircleStack = [];
+              hoverCircleAnchor = null;
+              lastCircleEdgeSnap = (snapCircleEdge && !altDown)
+                ? edgeProbe
+                : { x: cursor.x, y: cursor.y, snapped: false, circle: edgeProbe.circle };
+            } else if (base && (!base.isArc || base.layer === "OUTLINE") && baseDistPx <= baseRPx + (baseRPx <= 26 ? 4 : 1)) {
+              circleHoverIntent = "inside";
+              lastCircleEdgeSnap = null;
+              const movedTarget = !hoverCircleAnchor || Math.hypot(base.cx - hoverCircleAnchor.cx, base.cy - hoverCircleAnchor.cy) > 0.08;
+              hoverCircleStack = rawStack;
+              if (movedTarget) {
+                hoverCircleAnchor = { cx: base.cx, cy: base.cy };
+                hoverCircleIdx = 0;
+              } else {
+                hoverCircleIdx = Math.max(0, Math.min(rawStack.length - 1, hoverCircleIdx));
+              }
+            } else {
+              circleHoverIntent = "none";
+              hoverCircleStack = [];
+              hoverCircleIdx = 0;
+              hoverCircleAnchor = null;
+              lastCircleEdgeSnap = null;
+            }
+          }
+        } else {
+          circleHoverIntent = "none";
+          hoverCircleStack = [];
+          hoverCircleAnchor = null;
+          lastCircleEdgeSnap = null;
+        }
+
+        renderHud(rect);
+
+        const parts = [];
+        const placedBoxes = collectObstacleBoxes(rect);
+        let nextSlotIdx = 0;
+
+        // 1. Saved annotations (multi-color distance lines + pinned circles + automatic concentric annular rings!)
+        if (annotationsVisible) {
+          for (const seg of measurements) {
+            buildSegmentSvg(parts, seg, bbox, rect, xInv, W, H, {
+              isDraft: false,
+              isHighlighted: hoverHighlightId === seg.id
+            });
+          }
+          if (pinnedCircles.length) {
+            for (const pc of pinnedCircles) {
+              renderCircleOverlaySvg(parts, pc, {
+                bbox, rect, xInv, W, H,
+                color: pc.color,
+                dashed: false,
+                tagSub: pc.label || "",
+                showPts: pc.pts || null,
+                alphaFill: 0.11,
+                placedBoxes,
+                slotIdx: nextSlotIdx++,
+                isHighlighted: hoverHighlightId === pc.id
+              });
+            }
+            const autoRings = computeAutoConcentricRings(pinnedCircles);
+            for (const ar of autoRings) {
+              renderAnnularRingSvg(parts, ar.metrics, {
+                bbox, rect, xInv, W, H,
+                color: ar.color || "#10b981",
+                placedBoxes,
+                slotIdx: nextSlotIdx++
+              });
+            }
+          }
+        }
+
+        // 2. Active picking graphics
+        if (pickingActive) {
+          if (toolMode === "circle") {
+            if (circle3Pts.length > 0 || circleHoverIntent === "edge") {
+              const livePt = (lastCircleEdgeSnap && lastCircleEdgeSnap.snapped)
+                ? lastCircleEdgeSnap
+                : (lastPadSnap || cursor);
+
+              if (lastCircleEdgeSnap && lastCircleEdgeSnap.circle) {
+                const sc = lastCircleEdgeSnap.circle;
+                const scPx = pcbMmToScreenPx(sc.cx, sc.cy, bbox, rect, xInv);
+                const srPx = Math.abs(pcbMmToScreenPx(sc.cx + sc.r, sc.cy, bbox, rect, xInv).x - scPx.x);
+                if (srPx >= 2 && srPx < W * 1.5) {
+                  parts.push(`<circle cx="${scPx.x.toFixed(1)}" cy="${scPx.y.toFixed(1)}" r="${srPx.toFixed(1)}" fill="none" stroke="rgba(251,191,36,0.52)" stroke-width="1.4" stroke-dasharray="4 3"/>`);
+                }
+              }
+              if (!(lastCircleEdgeSnap && lastCircleEdgeSnap.snapped) && lastPadSnap) {
+                renderPadSnapAnchorSvg(parts, lastPadSnap, bbox, rect, xInv);
+              }
+              if (circle3Pts.length === 2 && livePt) {
+                const cc = computeCircumcircleMm(circle3Pts[0], circle3Pts[1], livePt);
+                if (cc) {
+                  renderCircleOverlaySvg(parts, cc, {
+                    bbox, rect, xInv, W, H,
+                    color: "#fbbf24",
+                    dashed: true,
+                    tagSub: "3点预览",
+                    showPts: [...circle3Pts, livePt],
+                    alphaFill: 0.14,
+                    placedBoxes,
+                    slotIdx: nextSlotIdx++
+                  });
+                } else {
+                  const p1 = pcbMmToScreenPx(circle3Pts[0].x, circle3Pts[0].y, bbox, rect, xInv);
+                  const p2 = pcbMmToScreenPx(circle3Pts[1].x, circle3Pts[1].y, bbox, rect, xInv);
+                  const p3 = pcbMmToScreenPx(livePt.x, livePt.y, bbox, rect, xInv);
+                  parts.push(`<polyline points="${p1.x.toFixed(1)},${p1.y.toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)} ${p3.x.toFixed(1)},${p3.y.toFixed(1)}" fill="none" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4 3"/>`);
+                }
+              } else if (circle3Pts.length === 1 && livePt) {
+                const p1 = pcbMmToScreenPx(circle3Pts[0].x, circle3Pts[0].y, bbox, rect, xInv);
+                const p2 = pcbMmToScreenPx(livePt.x, livePt.y, bbox, rect, xInv);
+                parts.push(`<line x1="${p1.x.toFixed(1)}" y1="${p1.y.toFixed(1)}" x2="${p2.x.toFixed(1)}" y2="${p2.y.toFixed(1)}" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="5 3"/>`);
+              }
+
+              circle3Pts.forEach((pt, idx) => {
+                const pp = pcbMmToScreenPx(pt.x, pt.y, bbox, rect, xInv);
+                parts.push(
+                  `<circle cx="${pp.x.toFixed(1)}" cy="${pp.y.toFixed(1)}" r="5.5" fill="#fbbf24" stroke="#ffffff" stroke-width="1.6"/>`,
+                  `<text x="${pp.x.toFixed(1)}" y="${(pp.y + 3.2).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-size="9" font-family="Consolas,Menlo,monospace" font-weight="800">${idx + 1}</text>`
+                );
+              });
+
+              if (livePt) {
+                const cp = pcbMmToScreenPx(livePt.x, livePt.y, bbox, rect, xInv);
+                if (lastCircleEdgeSnap && lastCircleEdgeSnap.snapped) {
+                  const s = 6.5;
+                  parts.push(
+                    `<polygon points="${cp.x.toFixed(1)},${(cp.y - s).toFixed(1)} ${(cp.x + s).toFixed(1)},${cp.y.toFixed(1)} ${cp.x.toFixed(1)},${(cp.y + s).toFixed(1)} ${(cp.x - s).toFixed(1)},${cp.y.toFixed(1)}" fill="rgba(251,191,36,0.34)" stroke="#fbbf24" stroke-width="2"/>`,
+                    `<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="2" fill="#ffffff"/>`
+                  );
+                } else if (!lastPadSnap) {
+                  parts.push(
+                    `<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="5" fill="none" stroke="#fbbf24" stroke-width="1.6"/>`,
+                    `<line x1="${(cp.x - 9).toFixed(1)}" y1="${cp.y.toFixed(1)}" x2="${(cp.x + 9).toFixed(1)}" y2="${cp.y.toFixed(1)}" stroke="#fbbf24" stroke-width="1.2"/>`,
+                    `<line x1="${cp.x.toFixed(1)}" y1="${(cp.y - 9).toFixed(1)}" x2="${cp.x.toFixed(1)}" y2="${(cp.y + 9).toFixed(1)}" stroke="#fbbf24" stroke-width="1.2"/>`
+                  );
+                }
+              }
+            } else if (circleHoverIntent === "inside" && hoverCircleStack.length) {
+              for (let i = 0; i < hoverCircleStack.length; i++) {
+                if (i === hoverCircleIdx) continue;
+                const rc = hoverCircleStack[i];
+                const cPx = pcbMmToScreenPx(rc.cx, rc.cy, bbox, rect, xInv);
+                const rPx = Math.abs(pcbMmToScreenPx(rc.cx + rc.r, rc.cy, bbox, rect, xInv).x - cPx.x);
+                if (rPx >= 1.5 && rPx < W * 1.5) {
+                  parts.push(`<circle cx="${cPx.x.toFixed(1)}" cy="${cPx.y.toFixed(1)}" r="${rPx.toFixed(1)}" fill="none" stroke="rgba(103,232,249,0.38)" stroke-width="1.2" stroke-dasharray="4 3"/>`);
+                }
+              }
+              const activeCirc = hoverCircleStack[Math.min(hoverCircleIdx, hoverCircleStack.length - 1)];
+              const subTag = hoverCircleStack.length > 1
+                ? `${activeCirc.label} ${hoverCircleIdx + 1}/${hoverCircleStack.length}`
+                : activeCirc.label;
+              renderCircleOverlaySvg(parts, activeCirc, {
+                bbox, rect, xInv, W, H,
+                color: "#22d3ee",
+                dashed: false,
+                tagSub: subTag,
+                alphaFill: 0.18,
+                placedBoxes,
+                slotIdx: nextSlotIdx++
+              });
+            } else if (cursor) {
+              if (lastPadSnap) {
+                renderPadSnapAnchorSvg(parts, lastPadSnap, bbox, rect, xInv);
+              } else {
+                const cp = pcbMmToScreenPx(cursor.x, cursor.y, bbox, rect, xInv);
+                parts.push(
+                  `<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="5" fill="none" stroke="rgba(249,115,22,0.8)" stroke-width="1.5"/>`,
+                  `<line x1="${(cp.x - 9).toFixed(1)}" y1="${cp.y.toFixed(1)}" x2="${(cp.x + 9).toFixed(1)}" y2="${cp.y.toFixed(1)}" stroke="rgba(249,115,22,0.65)" stroke-width="1.1"/>`,
+                  `<line x1="${cp.x.toFixed(1)}" y1="${(cp.y - 9).toFixed(1)}" x2="${cp.x.toFixed(1)}" y2="${(cp.y + 9).toFixed(1)}" stroke="rgba(249,115,22,0.65)" stroke-width="1.1"/>`
+                );
+              }
+            }
+          } else {
+            // Distance picking mode
+            const nextPal = getNextPalette();
+            if (!draftStartMm) {
+              if (cursor) {
+                const aimPt = lastPadSnap || cursor;
+                if (lastPadSnap) renderPadSnapAnchorSvg(parts, lastPadSnap, bbox, rect, xInv);
+                const cp = pcbMmToScreenPx(aimPt.x, aimPt.y, bbox, rect, xInv);
+                const d = formatCoordData(aimPt, null, coordUnit);
+                const lbl = lastPadSnap
+                  ? `${lastPadSnap.kind} · ${d.xStr}, ${d.yStr} ${d.unit}`
+                  : `#${nextSeq}  X ${d.xStr}  Y ${d.yStr} ${d.unit}`;
+                const strokeCol = lastPadSnap ? "#10b981" : nextPal.stroke;
+                const guideCol = lastPadSnap ? "rgba(16,185,129,0.34)" : nextPal.guide;
+                const boxW = lbl.length * 7.0 + 16;
+                const lx = Math.min(W - boxW - 10, Math.max(10, cp.x + 14));
+                const ly = Math.max(26, cp.y - 14);
+                parts.push(
+                  `<line x1="0" y1="${cp.y.toFixed(1)}" x2="${W}" y2="${cp.y.toFixed(1)}" stroke="${guideCol}" stroke-width="1" stroke-dasharray="5 4"/>`,
+                  `<line x1="${cp.x.toFixed(1)}" y1="0" x2="${cp.x.toFixed(1)}" y2="${H}" stroke="${guideCol}" stroke-width="1" stroke-dasharray="5 4"/>`,
+                  lastPadSnap ? "" : `<circle cx="${cp.x.toFixed(1)}" cy="${cp.y.toFixed(1)}" r="4.5" fill="none" stroke="${strokeCol}" stroke-width="1.8"/>`,
+                  `<rect x="${lx.toFixed(1)}" y="${(ly - 15).toFixed(1)}" width="${boxW.toFixed(1)}" height="20" rx="4" fill="rgba(15,23,42,0.9)" stroke="${strokeCol}" stroke-width="1.1"/>`,
+                  `<text x="${(lx + 8).toFixed(1)}" y="${(ly - 1).toFixed(1)}" fill="#f8fafc" font-size="11" font-family="Consolas,Menlo,monospace" font-weight="700">${esc(lbl)}</text>`
+                );
+              }
+            } else {
+              const endObj = cursor
+                ? (lastPadSnap
+                    ? { x: lastPadSnap.x, y: lastPadSnap.y, snap: "PAD", padKind: lastPadSnap.kind }
+                    : snapMeasurePointMm(draftStartMm, cursor, pxPerMm, {
+                        autoSnap: snapOrtho,
+                        shiftKey: shiftDown,
+                        altKey: altDown,
+                        rangePx: snapRangePx
+                      }))
+                : null;
+              if (lastPadSnap) renderPadSnapAnchorSvg(parts, lastPadSnap, bbox, rect, xInv);
+              if (endObj) {
+                buildSegmentSvg(
+                  parts,
+                  { seq: nextSeq, colorIdx: nextSeq - 1, start: draftStartMm, end: endObj },
+                  bbox, rect, xInv, W, H,
+                  { isDraft: true, isHighlighted: false }
+                );
+              } else {
+                const p0 = pcbMmToScreenPx(draftStartMm.x, draftStartMm.y, bbox, rect, xInv);
+                parts.push(`<circle cx="${p0.x.toFixed(1)}" cy="${p0.y.toFixed(1)}" r="6" fill="${nextPal.soft}" stroke="${nextPal.stroke}" stroke-width="1.8"/>`);
+              }
+            }
+          }
+        }
+
+        svgEl.innerHTML = parts.join("");
+      }
+
+      function scheduleDraw(refreshBBox) {
+        if (isCurrently3D()) return;
+        if (refreshBBox) {
+          if (bboxRaf) return;
+          bboxRaf = requestAnimationFrame(() => {
+            bboxRaf = 0;
+            drawOverlay(true);
+          });
+        } else {
+          if (renderRaf) return;
+          renderRaf = requestAnimationFrame(() => {
+            renderRaf = 0;
+            drawOverlay(false);
+          });
+        }
+      }
+
+      /* ===== ERP 2D <-> 3D Clean Handoff (Zero getBBox Errors in 3D!) ===== */
+      function enter3DSuspend(opts) {
+        const { silent = false } = opts || {};
+        const wasPicking = pickingActive;
+        const savedCnt = totalSavedCount();
+        const wasAlready3D = isIn3DView && !wasPicking && !svgEl.classList.contains("open") && !hudEl.classList.contains("open") && !listCardEl.classList.contains("open");
+
+        clearModeSettleTimers();
+        if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+        if (bboxRaf) { cancelAnimationFrame(bboxRaf); bboxRaf = 0; }
+        drawSeq++;
+
+        isIn3DView = true;
+        cachedCamBBox = null;
+        pickingActive = false;
+        draftStartMm = null;
+        circle3Pts = [];
+        hoverCircleStack = [];
+        hoverCircleAnchor = null;
+        circleHoverIntent = "none";
+        lastCircleEdgeSnap = null;
+        lastPadSnap = null;
+        pointerDownPos = null;
+        rightDownPos = null;
+        shiftDown = false;
+        altDown = false;
+
+        const canvas = bridge.getCanvas();
+        if (canvas && canvas.style.cursor === "crosshair") canvas.style.cursor = "";
+
+        svgEl.classList.remove("open");
+        svgEl.innerHTML = "";
+        hudEl.classList.remove("open");
+        snapMenu.classList.remove("open");
+        listCardEl.classList.remove("open");
+
+        updateDockBadge();
+        if (!silent && !wasAlready3D && (wasPicking || savedCnt > 0)) {
+          if (savedCnt > 0) {
+            ui.toast(`已切至 3D 视图，2D 测量已自动暂停（已保留 ${savedCnt} 条标注，切回 2D 自动恢复）`, 3000);
+          } else {
+            ui.toast("已切至 3D 视图，2D 测量已自动退出", 2200);
+          }
+        }
+      }
+
+      function onReturnTo2D() {
+        clearModeSettleTimers();
+        isIn3DView = false;
+        cachedCamBBox = null;
+        syncListCard();
+        if (totalSavedCount() > 0 && annotationsVisible) {
+          modeSettleTimers.push(setTimeout(() => { if (!isCurrently3D()) scheduleDraw(true); }, 90));
+          modeSettleTimers.push(setTimeout(() => { if (!isCurrently3D()) scheduleDraw(true); }, 260));
+        }
+      }
+
+      /* ===== Actions ===== */
+      async function activatePicking() {
+        if (!bridge.bus || !bridge.getCanvas()) {
+          ui.toast("3D 引擎尚未就绪，请等待页面加载完成");
+          return;
+        }
+        clearModeSettleTimers();
+        const res = await bridge.ensure2DMode();
+        if (!res.bbox) {
+          ui.toast("未能切换至 2D 视图，请先手动点击页面顶部的「2D」按钮后再测量", 3200);
+          return;
+        }
+        cachedCamBBox = res.bbox;
+        isIn3DView = false;
+        await bridge.rpc("/engine/measure/deactive", { clearContent: true }, 400).catch(() => {});
+
+        pickingActive = true;
+        annotationsVisible = true;
+        draftStartMm = null;
+        circle3Pts = [];
+        pointerDownPos = null;
+        rightDownPos = null;
+        snapMenu.classList.remove("open");
+
+        const canvas = bridge.getCanvas();
+        if (canvas) canvas.style.cursor = "crosshair";
+        updateDockBadge();
+        syncListCard();
+        scheduleDraw(true);
+
+        if (res.switched) {
+          ui.toast("已同步切至 2D 视图：支持测距 / 智能测圆 / 焊盘边缘吸附（切回 3D 自动暂停）");
+        } else {
+          ui.toast("2D 智能测量已开启：按 D 切换测距/测圆，右键逐级撤回，Esc 结束取点");
+        }
+      }
+
+      async function deactivatePicking(opts) {
+        const { clearAll = false, silent = false } = opts || {};
+        pickingActive = false;
+        draftStartMm = null;
+        circle3Pts = [];
+        hoverCircleStack = [];
+        hoverCircleAnchor = null;
+        circleHoverIntent = "none";
+        lastCircleEdgeSnap = null;
+        lastPadSnap = null;
+        pointerDownPos = null;
+        rightDownPos = null;
+        snapMenu.classList.remove("open");
+        const canvas = bridge.getCanvas();
+        if (canvas && canvas.style.cursor === "crosshair") canvas.style.cursor = "";
+        if (clearAll) {
+          measurements = [];
+          pinnedCircles = [];
+          nextSeq = 1;
+          nextOrder = 1;
+          hoverHighlightId = null;
+        }
+        updateDockBadge();
+        syncListCard();
+        scheduleDraw(false);
+        if (!silent) {
+          const cnt = totalSavedCount();
+          ui.toast(
+            cnt > 0
+              ? `已结束取点（画布保留 ${cnt} 条标注，随时可点「清空」）`
+              : "已退出测量模式"
+          );
+        }
+      }
+
+      function removeMeasurement(id) {
+        measurements = measurements.filter((m) => m.id !== id);
+        if (hoverHighlightId === id) hoverHighlightId = null;
+        if (measurements.length === 0) nextSeq = 1;
+        updateDockBadge();
+        syncListCard();
+        scheduleDraw(false);
+      }
+
+      function removeCircle(id) {
+        pinnedCircles = pinnedCircles.filter((c) => c.id !== id);
+        if (hoverHighlightId === id) hoverHighlightId = null;
+        updateDockBadge();
+        syncListCard();
+        scheduleDraw(false);
+      }
+
+      function clearAllMeasurements() {
+        draftStartMm = null;
+        circle3Pts = [];
+        measurements = [];
+        pinnedCircles = [];
+        nextSeq = 1;
+        nextOrder = 1;
+        hoverHighlightId = null;
+        updateDockBadge();
+        syncListCard();
+        scheduleDraw(false);
+        ui.toast("已清空全部测量标注");
+      }
+
+      function undoLast() {
+        if (toolMode === "circle" && circle3Pts.length > 0) {
+          circle3Pts.pop();
+          scheduleDraw(false);
+          ui.toast(circle3Pts.length ? `已撤回 1 个圆周点（当前 ${circle3Pts.length}/3）` : "已撤回 3 点取点");
+          return;
+        }
+        if (draftStartMm) {
+          draftStartMm = null;
+          scheduleDraw(false);
+          ui.toast("已撤回当前未完成起点");
+          return;
+        }
+        const lastM = measurements.length ? measurements[measurements.length - 1] : null;
+        const lastC = pinnedCircles.length ? pinnedCircles[pinnedCircles.length - 1] : null;
+        if (lastM && (!lastC || (lastM.order || 0) >= (lastC.order || 0))) {
+          measurements.pop();
+          if (measurements.length === 0) nextSeq = 1;
+          updateDockBadge();
+          syncListCard();
+          scheduleDraw(false);
+          ui.toast(`已撤回测距 #${lastM.seq}`);
+          return;
+        }
+        if (lastC) {
+          pinnedCircles.pop();
+          updateDockBadge();
+          syncListCard();
+          scheduleDraw(false);
+          ui.toast(`已撤回圆标注（${lastC.label || "圆"}）`);
+        }
+      }
+
+      /* ===== Button & Dropdown Bindings ===== */
+      btnModeDist.addEventListener("click", () => setToolMode("dist"));
+      btnModeCircle.addEventListener("click", () => setToolMode("circle"));
+
+      btnUnit.addEventListener("click", () => {
+        coordUnit = coordUnit === "mm" ? "mil" : "mm";
+        storage.set("unit", coordUnit);
+        syncListCard();
+        scheduleDraw(false);
+      });
+
+      btnSnap.addEventListener("click", (e) => {
+        e.stopPropagation();
+        snapMenu.classList.toggle("open");
+      });
+      snapMenu.addEventListener("pointerdown", (e) => e.stopPropagation());
+      function onDocPointerDown(e) {
+        if (!snapMenu.classList.contains("open")) return;
+        if (snapWrap && !snapWrap.contains(e.target)) {
+          snapMenu.classList.remove("open");
+        }
+      }
+      document.addEventListener("pointerdown", onDocPointerDown, true);
+
+      chkOrtho.addEventListener("change", () => {
+        snapOrtho = !!chkOrtho.checked;
+        storage.set("snapOrtho", snapOrtho);
+        syncSnapDropdownUi();
+        scheduleDraw(false);
+        ui.toast(snapOrtho ? "已开启正交自动吸附（Alt 临时自由角度）" : "已关闭正交吸附（Shift 仍可临时锁角）");
+      });
+
+      chkCircle.addEventListener("change", () => {
+        snapCircleEdge = !!chkCircle.checked;
+        storage.set("snapCircleEdge", snapCircleEdge);
+        syncSnapDropdownUi();
+        scheduleDraw(false);
+        ui.toast(snapCircleEdge ? "已开启圆边磁力吸附（点圆边自动 3 点测圆）" : "已关闭圆边吸附");
+      });
+
+      chkPad.addEventListener("change", () => {
+        snapPad = !!chkPad.checked;
+        storage.set("snapPad", snapPad);
+        syncSnapDropdownUi();
+        scheduleDraw(false);
+        ui.toast(snapPad ? "已开启焊盘吸附（边缘连续吸附 / 角点 / 圆心）" : "已关闭焊盘吸附");
+      });
+
+      rngSnapRange.addEventListener("input", () => {
+        snapRangePx = Math.max(3, Math.min(24, Math.round(Number(rngSnapRange.value) || 8)));
+        storage.set("snapRangePx", snapRangePx);
+        syncSnapDropdownUi();
+        scheduleDraw(false);
+      });
+
+      rngSnapCenter.addEventListener("input", () => {
+        snapCircleCenterPx = Math.max(4, Math.min(36, Math.round(Number(rngSnapCenter.value) || 14)));
+        storage.set("snapCircleCenterPx", snapCircleCenterPx);
+        syncSnapDropdownUi();
+        scheduleDraw(false);
+      });
+
+      btnUndo.addEventListener("click", () => undoLast());
+      btnClear.addEventListener("click", () => clearAllMeasurements());
+      btnExit.addEventListener("click", () => deactivatePicking({ clearAll: false }));
+
+      btnMlVis.addEventListener("click", () => {
+        annotationsVisible = !annotationsVisible;
+        syncListCard();
+        scheduleDraw(false);
+      });
+      btnMlCollapse.addEventListener("click", () => {
+        listCollapsed = !listCollapsed;
+        syncListCard();
+      });
+      btnMlClearAll.addEventListener("click", () => clearAllMeasurements());
+
+      /* ===== Canvas & Keyboard Listeners (Zero-Interference in 3D!) ===== */
+      let rightClickUndoAt = 0;
+
+      function onCanvasPointerDown(e) {
+        if (!pickingActive || isCurrently3D()) return;
+        snapMenu.classList.remove("open");
+        if (e.button === 0) {
+          pointerDownPos = { x: e.clientX, y: e.clientY };
+        } else if (e.button === 2) {
+          rightDownPos = { x: e.clientX, y: e.clientY };
+        }
+      }
+
+      function reportConcentricRingHint() {
+        const rings = computeAutoConcentricRings(pinnedCircles);
+        const lastIdx = pinnedCircles.length - 1;
+        const hit = rings.find((r) => r.inner._origIdx === lastIdx || r.outer._origIdx === lastIdx);
+        if (!hit) return "";
+        const m = hit.metrics;
+        const eccNote = m.ecc >= 0.005 ? ` (最小 ${formatDiaVal(m.wallMin, coordUnit)})` : "";
+        return ` · 自动算得同心环宽 ${formatDiaVal(m.wallAvg, coordUnit)}${eccNote}`;
+      }
+
+      function onCanvasPointerUp(e) {
+        if (!pickingActive || isCurrently3D()) {
+          pointerDownPos = null;
+          rightDownPos = null;
+          return;
+        }
+
+        // Right-click (without drag): step-by-step undo!
+        if (e.button === 2 && rightDownPos) {
+          const movedR = Math.hypot(e.clientX - rightDownPos.x, e.clientY - rightDownPos.y);
+          rightDownPos = null;
+          if (movedR < 5 && (circle3Pts.length > 0 || draftStartMm || totalSavedCount() > 0)) {
+            rightClickUndoAt = Date.now();
+            undoLast();
+          }
+          return;
+        }
+
+        if (e.button !== 0 || !pointerDownPos) return;
+        const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        pointerDownPos = null;
+        if (moved >= 5 || isCurrently3D()) return;
+
+        const cursor = bridge.lastCursorMm;
+        if (!cursor) return;
+        const rect = syncSvgRect();
+        const pxPerMm = getPxPerMm(rect);
+        const activeSide = bridge.isTopView ? "T" : "B";
+        const useAlt = e.altKey || altDown;
+
+        // Smart Circle Mode
+        if (toolMode === "circle") {
+          if (circle3Pts.length > 0 || circleHoverIntent === "edge") {
+            const cIdx = getCircleIndex();
+            const edgePt = snapToCircleEdgeMm(cIdx, cursor.x, cursor.y, activeSide, pxPerMm, {
+              autoSnap: snapCircleEdge,
+              altKey: useAlt,
+              rangePx: snapRangePx
+            });
+            const usePad = (!edgePt.snapped && snapPad && !useAlt) ? lastPadSnap : null;
+            const picked = edgePt.snapped
+              ? { x: edgePt.x, y: edgePt.y, snapped: true, layerLabel: edgePt.circle ? edgePt.circle.label : "" }
+              : (usePad
+                  ? { x: usePad.x, y: usePad.y, snapped: true, layerLabel: usePad.kind }
+                  : { x: cursor.x, y: cursor.y, snapped: false, layerLabel: "" });
+            if (circle3Pts.length < 2) {
+              circle3Pts.push(picked);
+              scheduleDraw(false);
+            } else {
+              const cc = computeCircumcircleMm(circle3Pts[0], circle3Pts[1], picked);
+              if (!cc) {
+                ui.toast("三点几乎共线，请换一个圆周位置点第 3 点");
+                return;
+              }
+              const allPts = [...circle3Pts, picked];
+              const snapLabel = allPts.find((p) => p.layerLabel)?.layerLabel;
+              const rec = {
+                id: `c_${Date.now()}_${nextOrder}`,
+                order: nextOrder++,
+                cx: cc.cx, cy: cc.cy, r: cc.r,
+                color: CIRCLE_PALETTE[pinnedCircles.length % CIRCLE_PALETTE.length],
+                mode: "3pt",
+                label: snapLabel ? `3点·${snapLabel}` : "3点圆",
+                pts: allPts
+              };
+              pinnedCircles.push(rec);
+              circle3Pts = [];
+              annotationsVisible = true;
+              updateDockBadge();
+              syncListCard();
+              scheduleDraw(false);
+              ui.toast(`3点定圆：Ø ${formatDiaVal(cc.r * 2, coordUnit)}${reportConcentricRingHint()}`);
+            }
+            return;
+          }
+
+          if (circleHoverIntent === "inside" && hoverCircleStack.length) {
+            const chosen = hoverCircleStack[Math.min(hoverCircleIdx, hoverCircleStack.length - 1)];
+            const rec = {
+              id: `c_${Date.now()}_${nextOrder}`,
+              order: nextOrder++,
+              cx: chosen.cx, cy: chosen.cy, r: chosen.r,
+              color: CIRCLE_PALETTE[pinnedCircles.length % CIRCLE_PALETTE.length],
+              mode: "auto",
+              label: chosen.label,
+              pts: null
+            };
+            pinnedCircles.push(rec);
+            annotationsVisible = true;
+            updateDockBadge();
+            syncListCard();
+            scheduleDraw(false);
+            ui.toast(`已吸圆 ${chosen.label} · Ø ${formatDiaVal(chosen.r * 2, coordUnit)}${reportConcentricRingHint()}`);
+            return;
+          }
+
+          // Clicked non-circle board area -> auto-switch to Distance mode & immediately drop start point!
+          const startPt = (snapPad && !useAlt && lastPadSnap)
+            ? { x: lastPadSnap.x, y: lastPadSnap.y, label: lastPadSnap.kind }
+            : { x: cursor.x, y: cursor.y, label: "起点" };
+          toolMode = "dist";
+          circle3Pts = [];
+          hoverCircleStack = [];
+          hoverCircleAnchor = null;
+          circleHoverIntent = "none";
+          lastCircleEdgeSnap = null;
+          draftStartMm = startPt;
+          syncModeButtons();
+          scheduleDraw(false);
+          ui.toast(`已自动切换为测距起点${startPt.label !== "起点" ? `（${startPt.label}）` : ""}`);
+          return;
+        }
+
+        // Standard Multi-Color 2-Point Distance Mode (with Continuous Pad Snap + Ortho Snap)
+        const activePad = (snapPad && !useAlt) ? lastPadSnap : null;
+        if (!draftStartMm) {
+          const sp = activePad || cursor;
+          draftStartMm = { x: sp.x, y: sp.y, label: activePad ? activePad.kind : "起点" };
+          scheduleDraw(false);
+        } else {
+          const snapped = activePad
+            ? { x: activePad.x, y: activePad.y, snap: "PAD", padKind: activePad.kind }
+            : snapMeasurePointMm(draftStartMm, cursor, pxPerMm, {
+                autoSnap: snapOrtho,
+                shiftKey: e.shiftKey || shiftDown,
+                altKey: useAlt,
+                rangePx: snapRangePx
+              });
+          const seq = nextSeq++;
+          const colorIdx = seq - 1;
+          const rec = {
+            id: `m_${Date.now()}_${seq}`,
+            seq,
+            order: nextOrder++,
+            colorIdx,
+            start: { x: draftStartMm.x, y: draftStartMm.y },
+            end: snapped
+          };
+          measurements.push(rec);
+          draftStartMm = null;
+          annotationsVisible = true;
+
+          const d = formatCoordData(rec.end, rec.start, coordUnit);
+          const pal = getPaletteByIdx(colorIdx);
+          updateDockBadge();
+          syncListCard();
+          scheduleDraw(false);
+          ui.toast(`已留存 #${seq} (${pal.name})：${d.distStr} ${d.unit}${snapped.padKind ? ` · ${snapped.padKind}` : ""} · 右键撤回`);
+        }
+      }
+
+      function onCanvasPointerCancel() {
+        pointerDownPos = null;
+        rightDownPos = null;
+      }
+
+      function onCanvasPointerMove(e) {
+        if (isCurrently3D()) return;
+        if (e.buttons !== 0 && shouldRenderOverlay()) scheduleDraw(true);
+      }
+
+      function onCanvasWheelCapture(e) {
+        if (isCurrently3D()) return;
+        if (pickingActive && toolMode === "circle" && circle3Pts.length === 0 && circleHoverIntent === "inside" && hoverCircleStack.length >= 2 && !e.ctrlKey) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          const step = e.deltaY < 0 ? 1 : -1;
+          const nextIdx = Math.max(0, Math.min(hoverCircleStack.length - 1, hoverCircleIdx + step));
+          if (nextIdx !== hoverCircleIdx) {
+            hoverCircleIdx = nextIdx;
+            scheduleDraw(false);
+          }
+          return;
+        }
+        if (shouldRenderOverlay()) scheduleDraw(true);
+      }
+
+      function onCanvasContextMenu(e) {
+        if (pickingActive && !isCurrently3D() && (circle3Pts.length > 0 || draftStartMm || totalSavedCount() > 0 || (Date.now() - rightClickUndoAt) < 400)) {
+          e.preventDefault();
+        }
+      }
+
+      function attachCanvas(canvas) {
+        if (boundCanvas === canvas) return;
+        detachCanvas();
+        if (!canvas) return;
+        boundCanvas = canvas;
+        canvas.addEventListener("pointerdown", onCanvasPointerDown, true);
+        canvas.addEventListener("pointerup", onCanvasPointerUp, true);
+        canvas.addEventListener("pointercancel", onCanvasPointerCancel, true);
+        canvas.addEventListener("pointermove", onCanvasPointerMove, true);
+        canvas.addEventListener("wheel", onCanvasWheelCapture, { capture: true, passive: false });
+        canvas.addEventListener("contextmenu", onCanvasContextMenu, true);
+
+        if (typeof ResizeObserver === "function") {
+          resizeObserver = new ResizeObserver(() => {
+            if (!isCurrently3D() && shouldRenderOverlay()) scheduleDraw(true);
+          });
+          resizeObserver.observe(canvas);
+        }
+        if (pickingActive && !isCurrently3D()) canvas.style.cursor = "crosshair";
+      }
+
+      function detachCanvas() {
+        if (!boundCanvas) return;
+        boundCanvas.removeEventListener("pointerdown", onCanvasPointerDown, true);
+        boundCanvas.removeEventListener("pointerup", onCanvasPointerUp, true);
+        boundCanvas.removeEventListener("pointercancel", onCanvasPointerCancel, true);
+        boundCanvas.removeEventListener("pointermove", onCanvasPointerMove, true);
+        boundCanvas.removeEventListener("wheel", onCanvasWheelCapture, true);
+        boundCanvas.removeEventListener("contextmenu", onCanvasContextMenu, true);
+        if (boundCanvas.style.cursor === "crosshair") boundCanvas.style.cursor = "";
+        boundCanvas = null;
+        if (resizeObserver) {
+          resizeObserver.disconnect();
+          resizeObserver = null;
+        }
+      }
+
+      function onKeyDown(e) {
+        if (!pickingActive || isCurrently3D()) return;
+        if (e.key === "Shift" && !shiftDown) {
+          shiftDown = true;
+          if (draftStartMm) scheduleDraw(false);
+        }
+        if (e.key === "Alt" && !altDown) {
+          altDown = true;
+          scheduleDraw(false);
+        }
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "d" || e.key === "D")) {
+          const tag = (document.activeElement && document.activeElement.tagName) || "";
+          if (tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "SELECT") {
+            e.preventDefault();
+            e.stopPropagation();
+            setToolMode(toolMode === "dist" ? "circle" : "dist");
+            return;
+          }
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+          if (circle3Pts.length > 0 || draftStartMm || totalSavedCount() > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            undoLast();
+          }
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          if (snapMenu.classList.contains("open")) {
+            snapMenu.classList.remove("open");
+            return;
+          }
+          if (circle3Pts.length > 0) {
+            circle3Pts = [];
+            scheduleDraw(false);
+            ui.toast("已取消当前 3 点取点（再按 Esc 结束取点）");
+          } else if (draftStartMm) {
+            draftStartMm = null;
+            scheduleDraw(false);
+            ui.toast("已取消当前未完成起点（再按 Esc 结束取点）");
+          } else {
+            deactivatePicking({ clearAll: false });
+          }
+        }
+      }
+
+      function onKeyUp(e) {
+        if (e.key === "Shift" && shiftDown) {
+          shiftDown = false;
+          if (pickingActive && !isCurrently3D() && draftStartMm) scheduleDraw(false);
+        }
+        if (e.key === "Alt" && altDown) {
+          altDown = false;
+          if (pickingActive && !isCurrently3D()) scheduleDraw(false);
+        }
+      }
+
+      function onWindowBlur() {
+        pointerDownPos = null;
+        rightDownPos = null;
+        shiftDown = false;
+        altDown = false;
+      }
+
+      function onWindowResize() {
+        if (!isCurrently3D() && shouldRenderOverlay()) scheduleDraw(true);
+      }
+
+      window.addEventListener("keydown", onKeyDown, true);
+      window.addEventListener("keyup", onKeyUp);
+      window.addEventListener("blur", onWindowBlur);
+      window.addEventListener("resize", onWindowResize);
+
+      syncModeButtons();
+      attachCanvas(bridge.getCanvas());
+      const offCanvas = bus.on("engine:canvasChanged", (c) => attachCanvas(c));
+      const offMouse = bus.on("engine:mouseMoved", () => {
+        if (pickingActive && !isCurrently3D()) scheduleDraw(false);
+      });
+      const offCam = bus.on("engine:cameraUpdate", () => {
+        if (!isCurrently3D() && shouldRenderOverlay()) scheduleDraw(true);
+      });
+      const offWeb = bus.on("data:web", () => {
+        circleIndexCache = { textRef: null, data: null };
+        padIndexCache = { textRef: null, data: null };
+      });
+      const offMode = bus.on("camera:mode", (ev) => {
+        if (ev && ev.is2D === false) enter3DSuspend({ silent: false });
+        else if (ev && ev.is2D === true) onReturnTo2D();
+      });
+      const offSide = bus.on("camera:side", () => {
+        if (!isCurrently3D() && shouldRenderOverlay()) {
+          cachedCamBBox = null;
+          scheduleDraw(true);
+        }
+      });
+
+      return {
+        isActive: () => pickingActive,
+        activate: () => activatePicking(),
+        deactivate: (opts) => deactivatePicking(opts),
+        toggle: () => (pickingActive ? deactivatePicking({ clearAll: false }) : activatePicking()),
+        clearAll: () => clearAllMeasurements(),
+        getMeasurements: () => measurements.slice(),
+        getCircles: () => pinnedCircles.slice(),
+        destroy() {
+          clearModeSettleTimers();
+          if (renderRaf) { cancelAnimationFrame(renderRaf); renderRaf = 0; }
+          if (bboxRaf) { cancelAnimationFrame(bboxRaf); bboxRaf = 0; }
+          deactivatePicking({ clearAll: true, silent: true });
+          detachCanvas();
+          offCanvas();
+          offMouse();
+          offCam();
+          offWeb();
+          offMode();
+          offSide();
+          document.removeEventListener("pointerdown", onDocPointerDown, true);
+          window.removeEventListener("keydown", onKeyDown, true);
+          window.removeEventListener("keyup", onKeyUp);
+          window.removeEventListener("blur", onWindowBlur);
+          window.removeEventListener("resize", onWindowResize);
+          svgEl.remove();
+          hudEl.remove();
+          listCardEl.remove();
+        }
+      };
+    }
+  };
+
+  if (global.DFMPlatform && typeof global.DFMPlatform.definePlugin === "function") {
+    global.DFMPlatform.definePlugin(measureModuleDef);
+  } else if (global.DFMPlatform && typeof global.DFMPlatform.registerModule === "function") {
+    global.DFMPlatform.registerModule(measureModuleDef);
+  } else {
+    global.__DFM_PENDING_MODULES__ = global.__DFM_PENDING_MODULES__ || [];
+    global.__DFM_PENDING_MODULES__.push(measureModuleDef);
+  }
+})(window);
+  };
+  factories["hide-tht"] = function (window) {
+/**
+ * SMT DFM Platform Module: Hide THT / Through-Hole Components Only (v1.0.0 · SDK v1)
+ * - One-click hides ONLY THT / Wave / Manual / DIP plug-in components while keeping SMT visible
+ * - Works on JLC ERP (React Context / loadData / engine RPC) and local render_preview.html
+ * - Zero Emoji, pure hand-drawn SVG icon, custom Amber Stripes 3D Trophy Pedestal
+ */
+(function (global) {
+  "use strict";
+
+  const pluginSpec = {
+    apiVersion: 1,
+    id: "hide-tht",
+    name: "仅隐藏插件",
+    shortName: "藏插件",
+    version: "1.0.0",
+    category: "视图过滤",
+    author: "SMT DFM Team",
+    shortcut: "H",
+    defaultEnabled: true,
+    description: "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，保留全部 SMT 贴片器件可见，方便专注检查贴片布局与极性。",
+    highlights: [
+      "精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示",
+      "支持快捷键 H 一键快速切换，悬浮条角标实时显示已隐藏插件数量",
+      "兼容 3D 与 2D 视图，停用或卸载插件时自动恢复全部被隐藏的插件"
+    ],
+    usage: [
+      "1. 点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件",
+      "2. 再次点击或按 H，立即恢复全部插件显示"
+    ],
+    tags: ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"],
+    // Hand-drawn SVG: Through-hole component with diagonal hide slash (ZERO Emoji!)
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="9" rx="2"></rect><line x1="9" y1="13" x2="9" y2="20"></line><line x1="15" y1="13" x2="15" y2="20"></line><line x1="3" y1="3" x2="21" y2="21"></line></svg>`,
+
+    // Custom 3D Trophy Showcase Pedestal (Amber Industrial Stripes!)
+    pedestal: {
+      preset: "gallery-white",
+      depth: 48,
+      thickness: 38,
+      plaqueText: "THT FILTER",
+      pattern: "stripes"
+    },
+
+    mount(ctx) {
+      let hidingPlugins = false;
+      let hiddenIds = [];
+
+      function getLocalCheckbox() {
+        const el = document.getElementById("chk-hide-plugin");
+        return el && el.type === "checkbox" ? el : null;
+      }
+
+      async function applyHide(hide) {
+        // 1. Local render_preview.html native sync path
+        const localChk = getLocalCheckbox();
+        if (localChk) {
+          hidingPlugins = Boolean(hide);
+          if (localChk.checked !== hidingPlugins) {
+            localChk.checked = hidingPlugins;
+            if (typeof localChk.onchange === "function") {
+              await localChk.onchange();
+            } else {
+              localChk.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+          }
+          ctx.ui.setButtonActive(hidingPlugins);
+          return;
+        }
+
+        // 2. JLC ERP 3D/2D Engine path (via SDK bridge.getComponents + setModelsVisible)
+        if (hide) {
+          const comps = ctx.bridge.getComponents();
+          const pluginIds = comps
+            .filter((c) => c && c.isPlugin && c.uniqueId)
+            .map((c) => c.uniqueId);
+
+          if (pluginIds.length === 0) {
+            ctx.ui.toast(
+              comps.length === 0
+                ? "暂未检测到器件清单，请等待 ERP 3D 模型加载完成后重试"
+                : "当前板子未检测到 THT / 插装插件器件（均为 SMT 贴片）"
+            );
+            hidingPlugins = false;
+            ctx.ui.setButtonActive(false);
+            ctx.ui.setButtonBadge(0);
+            return;
+          }
+
+          await ctx.bridge.setModelsVisible(pluginIds, false);
+          hiddenIds = pluginIds;
+          hidingPlugins = true;
+          ctx.ui.setButtonActive(true);
+          ctx.ui.setButtonBadge(pluginIds.length);
+          ctx.ui.toast(`已仅隐藏 ${pluginIds.length} 个插件器件（保留 SMT 贴片显示）`);
+        } else {
+          const toRestore = hiddenIds.slice();
+          if (toRestore.length === 0) {
+            const comps = ctx.bridge.getComponents();
+            for (const c of comps) {
+              if (c && c.isPlugin && c.uniqueId) toRestore.push(c.uniqueId);
+            }
+          }
+          if (toRestore.length > 0) {
+            await ctx.bridge.setModelsVisible(toRestore, true);
+          }
+          hiddenIds = [];
+          hidingPlugins = false;
+          ctx.ui.setButtonActive(false);
+          ctx.ui.setButtonBadge(0);
+          ctx.ui.toast(toRestore.length > 0 ? `已恢复显示 ${toRestore.length} 个插件器件` : "已恢复全部器件显示");
+        }
+      }
+
+      // If ERP reloads board data while hide-tht is active, re-apply automatically
+      ctx.on("data:web", () => {
+        if (hidingPlugins) {
+          setTimeout(() => applyHide(true), 600);
+        }
+      });
+
+      // Cleanup: restore hidden THT components if plugin is disabled or uninstalled
+      ctx.onDispose(() => {
+        if (hidingPlugins && hiddenIds.length > 0) {
+          ctx.bridge.setModelsVisible(hiddenIds, true).catch(() => {});
+        }
+        hidingPlugins = false;
+        hiddenIds = [];
+      });
+
+      return {
+        isActive: () => hidingPlugins,
+        activate: () => applyHide(true),
+        deactivate: () => applyHide(false),
+        toggle: () => applyHide(!hidingPlugins)
+      };
+    }
+  };
+
+  if (global.DFMPlatform && typeof global.DFMPlatform.definePlugin === "function") {
+    global.DFMPlatform.definePlugin(pluginSpec);
+  } else {
+    global.__DFM_PENDING_MODULES__ = global.__DFM_PENDING_MODULES__ || [];
+    global.__DFM_PENDING_MODULES__.push(pluginSpec);
+  }
+})(window);
+  };
+  factories["bom-lcsc"] = function (window) {
+/**
+ * SMT DFM Platform Module: BOM LCSC C-Code Click-to-Copy & Double-Click-to-Open (v1.0.0 · SDK v1)
+ * - Single-click any C-code (e.g. C1525, C2906291) in the BOM table -> copies to clipboard
+ * - Double-click any C-code -> opens the corresponding LCSC Mall product page in a new tab
+ * - 100% React virtual-scroll safe: never mutates child text nodes inside ERP table cells!
+ * - Zero Emoji, hand-drawn SVG icon, custom Emerald Circuit 3D Trophy Pedestal
+ */
+(function (global) {
+  "use strict";
+
+  const LCSC_RE = /^C\d{2,}$/i;
+
+  async function copyTextReliable(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+
+  function extractCodeFromCell(el) {
+    if (!el || !el.textContent) return "";
+    if (el.closest && (el.closest("#dfm-platform-root") || el.closest(".lcsc-code-chip"))) return "";
+    const txt = el.textContent.trim();
+    if (!LCSC_RE.test(txt)) return "";
+    const norm = txt.toUpperCase();
+    return norm === "C00000" ? "" : norm;
+  }
+
+  const pluginSpec = {
+    apiVersion: 1,
+    id: "bom-lcsc",
+    name: "BOM C编号快查",
+    shortName: "C编号",
+    version: "1.0.0",
+    category: "BOM 效率",
+    author: "SMT DFM Team",
+    shortcut: "",
+    defaultEnabled: true,
+    description: "自动识别 BOM 表中的立创商城 C 编号：单击静默复制编号到剪贴板，双击直接跳转立创商城对应器件详情页。",
+    highlights: [
+      "BOM 表格内任意 C 编号单击即复制，带绿色反馈与提示，不误跳网页",
+      "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）",
+      "零侵入兼容 ERP 虚拟滚动表格，不破坏 React 节点与原表排版"
+    ],
+    usage: [
+      "1. 安装启用后自动生效（点击悬浮条图标可临时开关增强模式）",
+      "2. 在 BOM 表格中单击 C 编号复制，双击打开立创商城器件页"
+    ],
+    tags: ["BOM", "C编号", "单击复制", "立创商城"],
+    // Hand-drawn SVG: Chip / Barcode + External Link (ZERO Emoji!)
+    icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"></rect><path d="M10.5 9.5a2.5 2.5 0 1 0 0 5"></path><path d="M15 9l6-6"></path><polyline points="16 3 21 3 21 8"></polyline></svg>`,
+
+    // Custom 3D Trophy Showcase Pedestal (Emerald PCB Circuit!)
+    pedestal: {
+      preset: "gallery-white",
+      depth: 46,
+      thickness: 38,
+      plaqueText: "LCSC BOM",
+      pattern: "circuit"
+    },
+
+    mount(ctx) {
+      let enabled = ctx.storage.get("active", true) !== false;
+      let clickTimer = 0;
+      let scanTimer = 0;
+
+      function clearDecorations() {
+        for (const el of document.querySelectorAll(".dfmp-lcsc-cell")) {
+          el.classList.remove("dfmp-lcsc-cell", "dfmp-lcsc-copied");
+          el.removeAttribute("data-dfmp-lcsc");
+        }
+      }
+
+      function scanBomCells() {
+        if (!enabled) return;
+        const cells = document.querySelectorAll(
+          '[class*="dfm_table_body_td"], table td, [role="gridcell"]'
+        );
+        for (const cell of cells) {
+          // Only decorate leaf/simple cells without nested inputs/selects to keep React DOM 100% safe
+          if (cell.querySelector("input, select, button, .lcsc-code-chip")) continue;
+          const code = extractCodeFromCell(cell);
+          if (code) {
+            if (cell.getAttribute("data-dfmp-lcsc") !== code) {
+              cell.setAttribute("data-dfmp-lcsc", code);
+              cell.classList.add("dfmp-lcsc-cell");
+              cell.title = `单击复制 ${code} · 双击跳转立创商城器件页`;
+            }
+          } else if (cell.classList.contains("dfmp-lcsc-cell")) {
+            cell.classList.remove("dfmp-lcsc-cell", "dfmp-lcsc-copied");
+            cell.removeAttribute("data-dfmp-lcsc");
+          }
+        }
+      }
+
+      function scheduleScan() {
+        if (!enabled || scanTimer) return;
+        scanTimer = setTimeout(() => {
+          scanTimer = 0;
+          scanBomCells();
+        }, 160);
+      }
+
+      function resolveTargetCell(target) {
+        if (!target || typeof target.closest !== "function") return null;
+        if (target.closest("#dfm-platform-root") || target.closest(".lcsc-code-chip")) return null;
+        const decorated = target.closest(".dfmp-lcsc-cell[data-dfmp-lcsc]");
+        if (decorated) {
+          const code = extractCodeFromCell(decorated);
+          return code ? { el: decorated, code } : null;
+        }
+        const td = target.closest('[class*="dfm_table_body_td"], td, [role="gridcell"]');
+        if (td && !td.querySelector("input, select, button, .lcsc-code-chip")) {
+          const code = extractCodeFromCell(td);
+          if (code) return { el: td, code };
+        }
+        return null;
+      }
+
+      function onDocClick(e) {
+        if (!enabled || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        const hit = resolveTargetCell(e.target);
+        if (!hit) return;
+        e.stopPropagation();
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(() => {
+          clickTimer = 0;
+          hit.el.classList.add("dfmp-lcsc-copied");
+          ctx.ui.toast(`已复制 ${hit.code}（双击跳转立创商城）`, 2200);
+          copyTextReliable(hit.code).catch(() => {});
+          setTimeout(() => hit.el.classList.remove("dfmp-lcsc-copied"), 950);
+        }, 220);
+      }
+
+      function onDocDblClick(e) {
+        if (!enabled) return;
+        const hit = resolveTargetCell(e.target);
+        if (!hit) return;
+        e.stopPropagation();
+        e.preventDefault();
+        clearTimeout(clickTimer);
+        clickTimer = 0;
+        const url = `https://so.szlcsc.com/global.html?k=${encodeURIComponent(hit.code)}`;
+        window.open(url, "_blank", "noopener,noreferrer");
+        ctx.ui.toast(`正在立创商城打开 ${hit.code}`, 2200);
+      }
+
+      document.addEventListener("click", onDocClick, true);
+      document.addEventListener("dblclick", onDocDblClick, true);
+
+      const mo = new MutationObserver(() => scheduleScan());
+      if (document.body) {
+        mo.observe(document.body, { childList: true, subtree: true });
+      }
+
+      ctx.onDispose(() => {
+        clearTimeout(clickTimer);
+        clearTimeout(scanTimer);
+        document.removeEventListener("click", onDocClick, true);
+        document.removeEventListener("dblclick", onDocDblClick, true);
+        mo.disconnect();
+        clearDecorations();
+      });
+
+      function setEnabledState(next) {
+        enabled = Boolean(next);
+        ctx.storage.set("active", enabled);
+        ctx.ui.setButtonActive(enabled);
+        if (enabled) {
+          scanBomCells();
+          ctx.ui.toast("已开启 BOM C编号快捷复制/跳转（单击复制 · 双击跳立创商城）");
+        } else {
+          clearDecorations();
+          ctx.ui.toast("已暂停 BOM C编号快捷增强");
+        }
+      }
+
+      ctx.ui.setButtonActive(enabled);
+      if (enabled) scheduleScan();
+
+      return {
+        isActive: () => enabled,
+        activate: () => setEnabledState(true),
+        deactivate: () => setEnabledState(false),
+        toggle: () => setEnabledState(!enabled)
+      };
+    }
+  };
+
+  if (global.DFMPlatform && typeof global.DFMPlatform.definePlugin === "function") {
+    global.DFMPlatform.definePlugin(pluginSpec);
+  } else {
+    global.__DFM_PENDING_MODULES__ = global.__DFM_PENDING_MODULES__ || [];
+    global.__DFM_PENDING_MODULES__.push(pluginSpec);
+  }
+})(window);
+  };
+  g.__DFM_STATIC_PLUGIN_FACTORIES__ = factories;
+})(window);

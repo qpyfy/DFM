@@ -4,3 +4,4 @@ __pycache__/
 Thumbs.db
 .wiki_git_cache/
 .lan_stage/
+.edge_api_credentials.json

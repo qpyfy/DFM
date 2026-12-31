@@ -4,7 +4,7 @@
 - [插件展示墙 (Registry)](Registry)
 
 ### 已上架插件
-- [2D 多次测量标尺 (`v1.1.0`)](Plugin-measure)
+- [2D 智能测量标尺 (`v1.2.0`)](Plugin-measure)
 - [仅隐藏插件 (`v1.0.0`)](Plugin-hide-tht)
 - [BOM C编号快查 (`v1.0.0`)](Plugin-bom-lcsc)
 

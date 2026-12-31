@@ -19,4 +19,4 @@
 - [TypeScript 接口定义（dfm-plugin-sdk.d.ts）](https://github.com/qpyfy/DFM/blob/main/sdk/dfm-plugin-sdk.d.ts)
 - [最小起步模板（plugin-template.js）](https://github.com/qpyfy/DFM/blob/main/sdk/plugin-template.js)
 
-<sub>同步日期：2026-12-24 · Registry v2.0.0 · [[插件展示墙与注册表|Registry]]</sub>
+<sub>同步日期：2026-12-31 · Registry v2.0.0 · [[插件展示墙与注册表|Registry]]</sub>

@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.4";
+  const CORE_VERSION = "2.2.5";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -442,9 +442,12 @@
               if (payload[0]) self.cameraId = String(payload[0]);
               if (typeof payload[1] === "boolean") self.isTopView = payload[1];
               self.emitter.emit("camera:side", { isTopView: self.isTopView });
-            } else if (topic === "/engine/loadData" && Array.isArray(payload) && typeof payload[0] === "string") {
-              self.captured.webText = payload[0];
-              self.emitter.emit("data:web", { length: payload[0].length });
+            } else if (topic === "/engine/loadData") {
+              const rawWeb = Array.isArray(payload) ? payload[0] : (typeof payload === "string" ? payload : null);
+              if (typeof rawWeb === "string" && rawWeb.length > 0) {
+                self.captured.webText = rawWeb;
+                self.emitter.emit("data:web", { length: rawWeb.length });
+              }
             } else if (topic === "/engine/layer/loadBlob" && typeof payload === "string") {
               self.captured.blobText = payload;
             }
