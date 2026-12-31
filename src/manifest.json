@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.2.6",
+  "platformVersion": "2.2.7",
   "updatedAt": "2026-12-31",
-  "changelog": "扩展至 ERP 工程列表页并上架「ERP 日期防呆快查」（v2.2.6）：平台现支持在 SMT 工程提交工厂等列表页无缝挂载，并在插件市场新增「ERP 日期防呆快查」插件，自动对齐超 3 个月日期跨度并提供一键上下 3 个月滑动翻窗。",
+  "changelog": "全面支持嘉立创 ERP 各子页面挂载并推出「更好的ERP v2.0.0」（Core v2.2.7）：支持订单详情页三层重构（功能区含 PCB/钢网超链接、订单详情区、次要数据默认折叠）与搜索日期左侧防呆快查。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.2.6",
+    "version": "2.2.7",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

@@ -1,11 +1,14 @@
 /**
- * SMT DFM Platform Module: ERP Date-Range Auto-Guard & Native Left-Sidebar Quick Shifter (v1.1.0 · SDK v1)
- * - Auto-aligns date-range search fields (e.g. 确认时间, 交期) whenever span exceeds 3 months (default 89 days)
- * - Zero hover clutter / zero protrusion over adjacent ERP controls:
- *   ONLY appears when the user clicks to edit a date, seamlessly embedded into the LEFT sidebar of Element UI's
- *   date-picker popup (matching native "今天 / 昨天 / 一周前" typography), or flush on the left edge as fallback!
- * - Includes one-click "清除起止时间" to clear both start & end inputs together
- * - Zero Emoji, pure hand-drawn SVG icons, 100% --dfmp-* theme sync for side panel
+ * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.0.0 · SDK v1)
+ * 1. Date-Range Auto-Guard & Native Left-Sidebar Quick Shifter:
+ *    - Auto-aligns date-range search fields (确认时间 / 交期) whenever span > 3 months
+ *    - Embeds shortcuts natively into the LEFT sidebar of Element UI's date-picker popup on click (zero hover clutter)
+ *    - One-click "清除起止时间" clears both start & end together
+ * 2. Order Detail Page 3-Layer UI Redesign (Zero Vue DOM Breakage, Zero Network Requests):
+ *    - Layer 1 [功能区]: Order hero bar + all native order action buttons (live click-proxied) + PCB/钢网/跨页快捷超链接 (auto-detects page tabs + customizable URL templates)
+ *    - Layer 2 [订单详情区]: Highlighted 订单备注/个性化需求 + clean structured core engineering & production spec grid
+ *    - Layer 3 [次要数据区]: Default-collapsed secondary info (联系人/电话/流水线进板/返单/X-ray 等) with live sync
+ * - Zero Emoji, pure hand-drawn SVG icons, self-contained CSS + --dfmp-* theme compatibility
  */
 (function (global) {
   "use strict";
@@ -13,12 +16,56 @@
   const MS_PER_DAY = 86400000;
 
   // Hand-drawn inline SVG icons (zero Emoji policy!)
-  const DG_ICONS = {
-    main: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><line x1="16" y1="2.5" x2="16" y2="6.5"></line><line x1="8" y1="2.5" x2="8" y2="6.5"></line><line x1="3" y1="10" x2="21" y2="10"></line><polyline points="9 15.2 11.2 17.4 15.5 13.1"></polyline></svg>`,
+  const B_ICONS = {
+    main: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"></rect><line x1="3" y1="9.5" x2="21" y2="9.5"></line><line x1="9" y1="9.5" x2="9" y2="20"></line><polyline points="12.5 14.5 14.3 16.3 17.8 12.8"></polyline></svg>`,
     prev: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>`,
     next: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
-    clear: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+    clear: `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`,
+    bolt: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>`,
+    doc: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>`,
+    layers: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>`,
+    link: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>`,
+    chevDown: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+    copy: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`,
+    settings: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>`,
+    pcb: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><circle cx="15.5" cy="15.5" r="1.5"></circle><path d="M10 8.5h4.5a1 1 0 0 1 1 1V14"></path></svg>`,
+    stencil: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><rect x="7" y="8" width="4" height="3" rx="0.5"></rect><rect x="13" y="8" width="4" height="3" rx="0.5"></rect><rect x="7" y="13" width="4" height="3" rx="0.5"></rect><rect x="13" y="13" width="4" height="3" rx="0.5"></rect></svg>`,
+    table: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="10" x2="21" y2="10"></line><line x1="3" y1="15" x2="21" y2="15"></line><line x1="9" y1="4" x2="9" y2="20"></line></svg>`,
+    alert: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><circle cx="12" cy="17" r="0.8" fill="currentColor"></circle></svg>`
   };
+
+  // Default cross-module quick links (supports {smtOrder}, {pcbOrder}, {customerCode}; editable in UI without hardcoding guessing!)
+  const DEFAULT_QUICK_LINKS = [
+    { id: "pcb", label: "PCB 订单", icon: "pcb", matchTab: /PCB|板厂|工程资料|拼版/i, url: "https://mh.jlcerp.com/#/sub-app?page=https%3A%2F%2Fnw.jlcerp.com%2Fpcb%2Findex.html%23%2Forder%3ForderCode%3D{pcbOrder}" },
+    { id: "stencil", label: "钢网管理", icon: "stencil", matchTab: /钢网|开孔|治具/i, url: "https://mh.jlcerp.com/#/sub-app?page=https%3A%2F%2Fnw.jlcerp.com%2Fengineering%2Fsmt%2Findex.html%23%2FsmtEngineering%2Fstencil%3FsmtOrderCode%3D{smtOrder}" },
+    { id: "dfm3d", label: "3D DFM 预览", icon: "layers", matchTab: /DFM|3D/i, url: "https://nw.jlcerp.com/dfm/index.html?smtOrderCode={smtOrder}" },
+    { id: "submit", label: "提交工厂列表", icon: "link", matchTab: /提交工厂/i, url: "https://mh.jlcerp.com/#/sub-app?page=https%3A%2F%2Fnw.jlcerp.com%2Fengineering%2Fsmt%2Findex.html%23%2FsmtEngineering%2FsubmitToFactory" }
+  ];
+
+  // Field classification rules for the 3-layer Order Detail redesign
+  // Layer 1 (功能区): Action-heavy rows whose buttons are promoted to the top Action Hub
+  const ACTION_ONLY_LABELS = new Set([
+    "BOM清单", "DFM结果", "个性化服务详情", "交期变更原因",
+    "坐标文件", "SMT病历单", "QC记录", "PCB拼版方式", "PCB工程文件"
+  ]);
+
+  // Layer 2 (订单详情区): Core engineering / production specs engineers read on every order
+  const PRIMARY_DETAIL_ORDER = [
+    "贴片数量", "工艺路径", "贴片层(SMT)", "装配位置", "插件层(THT)", "手焊层",
+    "SMT主要焊料", "是否开治具", "板子尺寸", "板材类型", "板子层数", "板子厚度",
+    "焊盘喷镀", "坐标拼版方式", "元器件总数", "元器件焊点", "交期修改",
+    "生产确认状态", "客户编号", "PCB订单编号"
+  ];
+  const PRIMARY_DETAIL_SET = new Set(PRIMARY_DETAIL_ORDER);
+
+  // Highlighted notice rows inside Layer 2
+  const NOTICE_LABELS = new Set(["个性化需求", "订单备注"]);
+
+  // Layer 3 (次要数据区): Default-collapsed low-frequency fields
+  const SECONDARY_DETAIL_ORDER = [
+    "订单联系人", "订单联系电话", "技术联系人", "技术联系电话",
+    "贴片流水线进板尺寸", "是否为返单", "是否有X-ray"
+  ];
 
   function esc(str) {
     return String(str == null ? "" : str)
@@ -28,12 +75,38 @@
       .replace(/"/g, "&quot;");
   }
 
+  function normLabel(raw) {
+    return String(raw || "").replace(/[\r\n\t]+/g, "").replace(/\s+/g, "").replace(/[:：]+$/g, "").trim();
+  }
+
   function pad2(n) {
     return n < 10 ? "0" + n : String(n);
   }
 
   function startOfDay(d) {
     return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0);
+  }
+
+  async function copyTextReliable(text) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch {
+      return false;
+    }
   }
 
   function parseDateText(raw) {
@@ -241,34 +314,165 @@
     `;
   }
 
-  const erpDateGuardPlugin = {
+  /* ===== Order Detail Table Parser (Zero DOM Mutation of Original Vue Table!) ===== */
+  function isActionClickable(el) {
+    if (!el || el.nodeType !== 1) return false;
+    const tag = el.tagName;
+    if (tag === "A" || tag === "BUTTON") return true;
+    const cls = String(el.className || "");
+    if (/el-button|el-link|ant-btn|link|btn|click|action/i.test(cls)) return true;
+    if (el.getAttribute("role") === "button" || el.hasAttribute("href")) return true;
+    try {
+      if (getComputedStyle(el).cursor === "pointer") return true;
+    } catch {}
+    return false;
+  }
+
+  function extractCellPayload(valTd) {
+    const actions = [];
+    const seenEl = new Set();
+    const candidates = valTd.querySelectorAll("a, button, .el-button, .el-link, .ant-btn, span, div");
+    for (const el of candidates) {
+      if (el.children.length > 0 && el.tagName !== "BUTTON" && el.tagName !== "A" && !/el-button|el-link|ant-btn/i.test(String(el.className || ""))) {
+        continue;
+      }
+      if (!isActionClickable(el)) continue;
+      // Skip nested spans inside an already-captured button/link
+      let parentCaptured = false;
+      for (const prev of seenEl) {
+        if (prev.contains(el)) { parentCaptured = true; break; }
+      }
+      if (parentCaptured) continue;
+      const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || txt.length > 22) continue;
+      seenEl.add(el);
+      actions.push({ text: txt, el, isPrimaryBtn: /el-button--primary|ant-btn-primary/i.test(String(el.className || "")) });
+    }
+
+    // Collect pure display text excluding action button labels so specs stay crisp!
+    const clone = valTd.cloneNode(true);
+    // Preserve <br> line breaks cleanly before stripping action buttons
+    clone.querySelectorAll("br").forEach((br) => br.replaceWith("\n"));
+    const cloneCands = clone.querySelectorAll("a, button, .el-button, .el-link, .ant-btn");
+    cloneCands.forEach((n) => n.remove());
+    // Also remove pointer-cursor spans whose text matches an extracted action
+    const actionTexts = new Set(actions.map((a) => a.text));
+    clone.querySelectorAll("span").forEach((sp) => {
+      const t = (sp.textContent || "").replace(/\s+/g, " ").trim();
+      if (actionTexts.has(t)) sp.remove();
+    });
+    const rawText = (clone.textContent || "")
+      .replace(/\r/g, "")
+      .split("\n")
+      .map((s) => s.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join("\n");
+
+    const fullText = (valTd.textContent || "").replace(/\s+/g, " ").trim();
+    return { text: rawText, fullText, actions, td: valTd };
+  }
+
+  function findOrderDetailTable() {
+    const tables = document.querySelectorAll("table");
+    const markers = ["SMT订单编号", "BOM清单", "DFM结果", "板材类型", "贴片数量", "PCB订单编号", "客户编号", "元器件焊点", "元器件总数", "订单备注"];
+    for (const tbl of tables) {
+      if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+      if (tbl.rows.length < 6) continue;
+      const txt = tbl.textContent || "";
+      let hits = 0;
+      for (const m of markers) {
+        if (txt.includes(m)) hits++;
+      }
+      if (hits >= 4) return tbl;
+    }
+    return null;
+  }
+
+  function parseOrderDetailTable(tbl) {
+    const fields = new Map(); // normLabel -> { label, text, fullText, actions, td }
+    const orderedKeys = [];
+    for (const tr of Array.from(tbl.rows)) {
+      const cells = Array.from(tr.cells);
+      if (cells.length < 2) continue;
+      for (let i = 0; i < cells.length - 1; i += 2) {
+        const keyCell = cells[i];
+        const valCell = cells[i + 1];
+        const k = normLabel(keyCell.textContent);
+        if (!k || k.length > 20) continue;
+        const payload = extractCellPayload(valCell);
+        if (!fields.has(k)) orderedKeys.push(k);
+        fields.set(k, { label: k, ...payload });
+      }
+    }
+    return { fields, orderedKeys };
+  }
+
+  function buildActionChipLabel(fieldLabel, actText) {
+    const a = String(actText || "").trim();
+    if (fieldLabel === "个性化服务详情") {
+      return a.includes("跳") ? "个性化跳转" : "个性化详情";
+    }
+    if (/^(查看|下载|编辑|查看详情|点击跳转)$/.test(a)) {
+      const shortMap = {
+        "DFM结果": "DFM 结果",
+        "交期变更原因": "交期变更原因",
+        "QC记录": "QC 记录",
+        "PCB拼版方式": "PCB 拼版方式",
+        "PCB工程文件": "下载 PCB 工程文件",
+        "SMT病历单": `SMT 病历单(${a})`
+      };
+      if (fieldLabel === "PCB工程文件" && a === "下载") return "下载 PCB 工程文件";
+      if (shortMap[fieldLabel]) return shortMap[fieldLabel];
+      return `${fieldLabel} · ${a}`;
+    }
+    return a;
+  }
+
+  function detectPageNavTargets() {
+    const items = [];
+    const seen = new Set();
+    const els = document.querySelectorAll(".el-tabs__item, .ant-tabs-tab, .el-menu-item, a[href]");
+    for (const el of els) {
+      if (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell, table")) continue;
+      if (!isElementVisible(el)) continue;
+      const txt = (el.textContent || "").replace(/\s+/g, "").trim();
+      if (!txt || txt.length > 14 || seen.has(txt)) continue;
+      if (/PCB|钢网|治具|贴片|工程|BOM|DFM|拼版|附件|工单|报废|质检/i.test(txt)) {
+        seen.add(txt);
+        items.push({ label: txt, el });
+      }
+    }
+    return items;
+  }
+
+  const betterErpPlugin = {
     apiVersion: 1,
     id: "erp-date-guard",
-    name: "ERP 日期防呆快查",
-    shortName: "日期快查",
-    version: "1.1.0",
+    name: "更好的ERP",
+    shortName: "更好的ERP",
+    version: "2.0.0",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
     defaultEnabled: true,
-    description: "点击日期框修改时间时，无缝融入原日历弹窗左侧栏提供「上 3 个月 / 下 3 个月 / 近 7 天 / 近 1 个月 / 近 3 个月 / 清除起止时间」，绝不遮挡上方表单；修改单边超 3 个月自动对齐不卡住。",
+    description: "全方位优化嘉立创 ERP 操作体验：① 订单详情页智能分层重构为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。",
     highlights: [
-      "零突出、不挡原界面：仅在点击修改时间打开日历时显示在日历弹窗左侧（原生融入「今天 / 昨天 / 一周前」下方），悬停不再误弹窗",
-      "一键「清除起止时间」：同时清空当前日期项的开始时间与结束时间，方便按单号/客户精准检索",
-      "日期防呆自动联动：改开始/结束时间超 3 个月自动对齐另一边，自动区分交期（可查未来）与确认时间（不超今天）"
+      "订单详情页三层重构：顶部「功能区」聚合全部查看/下载操作与 PCB/钢网等跨页超链接；中部「订单详情区」突出个性化需求、备注与核心工艺参数；底部「次要数据区」默认折叠降低视觉噪音",
+      "零侵入不破坏原页 Vue 事件：保留原表并支持一键切换查看原表，所有按钮实时代理原表点击且不发起任何额外网络请求",
+      "搜索日期防呆快查：改单边日期超 3 个月自动对齐，点击打开日历时在左侧原生栏提供上/下 3 个月、近 7 天/1 月/3 月及清除起止时间"
     ],
     usage: [
-      "1. 安装启用后在 ERP 列表页自动生效；修改确认时间或交期超 3 个月时自动对齐另一边",
-      "2. 点击任意日期输入框打开日历后，直接在日历左侧栏点击「上 3 个月 / 下 3 个月 / 近 3 个月 / 清除起止时间」",
-      "3. 点击右侧悬浮条日历图标可打开设置面板，随时开关自动对齐、自动搜索及跨度上限"
+      "1. 打开 ERP 订单详情页自动呈现「功能区 / 订单详情区 / 次要数据区（折叠）」三层视图，点右上角「原表」可随时切回",
+      "2. 在功能区直接点 PCB / 钢网等快捷超链接直达对应位置（点右侧齿轮可自定义链接模板）",
+      "3. 在工程列表页点击日期框修改时间时，直接在日历左侧栏使用上/下 3 个月或「清除起止时间」"
     ],
-    tags: ["ERP效率", "日期防呆", "左侧快捷栏", "清除起止时间", "3个月限制"],
-    icon: DG_ICONS.main,
+    tags: ["更好的ERP", "订单详情分层", "PCB钢网直达", "日期防呆", "左侧快捷栏"],
+    icon: B_ICONS.main,
     pedestal: {
       preset: "gallery-white",
       depth: 48,
       thickness: 38,
-      plaqueText: "DATE GUARD",
+      plaqueText: "BETTER ERP",
       pattern: "bevel"
     },
 
@@ -279,8 +483,14 @@
       let autoGuard = storage.get("autoGuard", true) !== false;
       let autoSearch = storage.get("autoSearch", true) !== false;
       let showLeftShortcuts = storage.get("showLeftShortcuts", true) !== false;
-      let spanMode = storage.get("spanMode", "89d"); // "89d" | "90d" | "3months"
+      let orderRedesignOn = storage.get("orderRedesignOn", true) !== false;
+      let spanMode = storage.get("spanMode", "89d");
       if (!["89d", "90d", "3months"].includes(spanMode)) spanMode = "89d";
+
+      let customLinks = storage.get("quickLinks", null);
+      if (!Array.isArray(customLinks) || customLinks.length === 0) {
+        customLinks = DEFAULT_QUICK_LINKS.map((x) => ({ ...x }));
+      }
 
       const tracked = new Map();
       let activeWidget = null;
@@ -292,12 +502,22 @@
       let sideBodyRef = null;
       let sideRenderedListRef = null;
 
-      /* ===== Self-Contained Native Sidebar CSS (works immediately even on Core v2.2.6!) ===== */
-      let inlineStyleEl = document.getElementById("dfmp-dg-inline-style");
+      // Order detail redesign state
+      let currentOrderTable = null;
+      let orderShellEl = null;
+      let orderSig = "";
+      let secondaryExpanded = false; // Default collapsed!
+      let showingOrigTable = false;
+      let linkEditorOpen = false;
+      let liveActionRegistry = [];
+
+      /* ===== Self-Contained CSS (Zero Emoji, Clean Native ERP Aesthetic + Side Panel Theme Sync) ===== */
+      let inlineStyleEl = document.getElementById("dfmp-berp-inline-style");
       if (!inlineStyleEl) {
         inlineStyleEl = document.createElement("style");
-        inlineStyleEl.id = "dfmp-dg-inline-style";
+        inlineStyleEl.id = "dfmp-berp-inline-style";
         inlineStyleEl.textContent = `
+          /* Left-sidebar native calendar shortcuts */
           .dfmp-dg-el-group{margin-top:6px;padding-top:6px;border-top:1px solid #e4e7ed;display:flex;flex-direction:column;}
           .dfmp-dg-el-btn{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;line-height:26px;font-size:13px;color:#606266;padding:0 8px 0 12px;text-align:left;outline:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
           .dfmp-dg-el-btn:hover{color:#409eff;background:rgba(64,158,255,0.06);}
@@ -307,11 +527,81 @@
           .dfmp-dg-left-rail.open{display:flex;}
           .dfmp-dg-left-rail .dfmp-dg-el-group{margin-top:0;padding-top:0;border-top:none;}
           .dfmp-dg-btn.is-danger:hover{border-color:#f87171;color:#dc2626;background:rgba(239,68,68,0.12);}
+
+          /* Order Detail 3-Layer Redesign */
+          .dfmp-berp-orig-hidden{display:none !important;}
+          .dfmp-berp-shell{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}
+          .dfmp-berp-section{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,0.04);overflow:hidden;}
+          .dfmp-berp-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;}
+          .dfmp-berp-sec-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0f172a;}
+          .dfmp-berp-sec-title svg{color:#2563eb;flex:0 0 auto;}
+          .dfmp-berp-sec-sub{font-size:11.5px;color:#64748b;font-weight:500;}
+          .dfmp-berp-sec-right{display:inline-flex;align-items:center;gap:6px;}
+
+          /* Hero strip inside Action Zone */
+          .dfmp-berp-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 50px 10px 14px;background:linear-gradient(90deg,#f8fafc 0%,#eff6ff 100%);border-bottom:1px solid #e2e8f0;}
+          .dfmp-berp-hero-left{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+          .dfmp-berp-order-id{display:inline-flex;align-items:center;gap:5px;font-family:Consolas,Menlo,monospace;font-size:16px;font-weight:800;color:#0f172a;cursor:pointer;padding:2px 6px;border-radius:6px;transition:background 0.14s;}
+          .dfmp-berp-order-id:hover{background:rgba(37,99,235,0.10);color:#1d4ed8;}
+          .dfmp-berp-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap;}
+          .dfmp-berp-badge.is-blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
+          .dfmp-berp-badge.is-warn{background:#fffbeb;color:#b45309;border-color:#fde68a;}
+          .dfmp-berp-badge.is-ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
+          .dfmp-berp-badge.is-gray{background:#f1f5f9;color:#475569;border-color:#cbd5e1;}
+          .dfmp-berp-mini-btn{height:24px;padding:0 9px;border-radius:6px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:11.5px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all 0.14s;}
+          .dfmp-berp-mini-btn:hover{border-color:#3b82f6;color:#2563eb;background:#eff6ff;}
+          .dfmp-berp-mini-btn.active{background:#2563eb;border-color:#2563eb;color:#ffffff;}
+
+          /* Layer 1 Action & Quick Links rows */
+          .dfmp-berp-zone-body{padding:11px 14px;display:flex;flex-direction:column;gap:10px;}
+          .dfmp-berp-act-row{display:flex;align-items:flex-start;gap:10px;}
+          .dfmp-berp-row-tag{flex:0 0 74px;font-size:11.5px;font-weight:700;color:#64748b;line-height:28px;text-align:right;}
+          .dfmp-berp-pill-wrap{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+          .dfmp-berp-act-btn{height:28px;padding:0 11px;border-radius:6px;border:1px solid #dbe3ef;background:#f8fafc;color:#1e293b;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.14s;text-decoration:none;}
+          .dfmp-berp-act-btn:hover{border-color:#3b82f6;background:#eff6ff;color:#1d4ed8;}
+          .dfmp-berp-act-btn.is-link{background:#f0f9ff;border-color:#bae6fd;color:#0369a1;}
+          .dfmp-berp-act-btn.is-link:hover{background:#e0f2fe;border-color:#0284c7;color:#075985;}
+          .dfmp-berp-act-btn.is-primary{background:#2563eb;border-color:#2563eb;color:#ffffff;}
+          .dfmp-berp-act-btn.is-primary:hover{background:#1d4ed8;border-color:#1d4ed8;color:#ffffff;}
+
+          /* Inline quick-link URL editor */
+          .dfmp-berp-link-cfg{margin-top:4px;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:7px;}
+          .dfmp-berp-link-cfg-row{display:flex;align-items:center;gap:6px;font-size:12px;}
+          .dfmp-berp-link-cfg-row input{height:26px;padding:0 8px;border-radius:5px;border:1px solid #cbd5e1;font-size:11.5px;font-family:Consolas,monospace;color:#0f172a;background:#fff;}
+          .dfmp-berp-link-cfg-row input.lbl-in{width:96px;font-family:inherit;font-weight:600;}
+          .dfmp-berp-link-cfg-row input.url-in{flex:1;}
+
+          /* Layer 2 Order Detail Notices & Structured Spec Grid */
+          .dfmp-berp-notices{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+          .dfmp-berp-notice{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border-radius:7px;font-size:12.5px;line-height:1.5;border:1px solid #e2e8f0;background:#f8fafc;}
+          .dfmp-berp-notice.is-important{background:#fffbeb;border-color:#fde68a;border-left:3.5px solid #f59e0b;color:#78350f;}
+          .dfmp-berp-notice.is-note{background:#f0f9ff;border-color:#bae6fd;border-left:3.5px solid #0284c7;color:#0c4a6e;}
+          .dfmp-berp-notice-k{flex:0 0 auto;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
+          .dfmp-berp-notice-v{flex:1;white-space:pre-line;word-break:break-word;}
+
+          .dfmp-berp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+          @media (max-width: 1180px){.dfmp-berp-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+          @media (max-width: 820px){.dfmp-berp-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+          .dfmp-berp-kv{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:7px;background:#f8fafc;border:1px solid #e8eef5;min-width:0;}
+          .dfmp-berp-kv.is-wide{grid-column:span 2;}
+          .dfmp-berp-kv-k{font-size:11px;color:#64748b;font-weight:600;}
+          .dfmp-berp-kv-v{font-size:12.5px;color:#0f172a;font-weight:600;line-height:1.45;word-break:break-word;display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
+          .dfmp-berp-kv-v.is-empty{color:#94a3b8;font-weight:400;}
+          .dfmp-berp-inline-act{height:21px;padding:0 7px;border-radius:4px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;}
+          .dfmp-berp-inline-act:hover{background:#2563eb;border-color:#2563eb;color:#ffffff;}
+
+          /* Layer 3 Collapsible Secondary Section */
+          .dfmp-berp-sec-toggle{cursor:pointer;user-select:none;transition:background 0.14s;}
+          .dfmp-berp-sec-toggle:hover{background:#f1f5f9;}
+          .dfmp-berp-chev{display:inline-flex;align-items:center;transition:transform 0.18s ease;color:#64748b;}
+          .dfmp-berp-section.is-open .dfmp-berp-chev{transform:rotate(180deg);}
+          .dfmp-berp-collapse-body{display:none;padding:11px 14px;}
+          .dfmp-berp-section.is-open .dfmp-berp-collapse-body{display:block;}
         `;
         (document.head || document.documentElement).appendChild(inlineStyleEl);
       }
 
-      /* ===== Fallback Flush Left Rail (ONLY for calendar popups without a built-in .el-picker-panel__sidebar) ===== */
+      /* ===== Fallback Flush Left Rail (for calendar popups without built-in sidebar) ===== */
       const leftRail = document.createElement("div");
       leftRail.className = "dfmp-dg-left-rail";
       leftRail.innerHTML = `<div class="dfmp-dg-el-group">${buildShortcutsGroupHtml()}</div>`;
@@ -326,11 +616,390 @@
       });
 
       function updateDockState() {
-        ui.setButtonActive(autoGuard || sidePanelOpen);
-        ui.setButtonBadge(tracked.size > 0 ? tracked.size : 0);
+        const activeCount = tracked.size + (currentOrderTable && orderRedesignOn ? 1 : 0);
+        ui.setButtonActive(autoGuard || orderRedesignOn || sidePanelOpen);
+        ui.setButtonBadge(activeCount > 0 ? activeCount : 0);
       }
 
-      /* ===== Widget Value Read / Write / Clear ===== */
+      /* =========================================================================
+       * PART A: Order Detail 3-Layer Redesign (功能区 / 订单详情区 / 次要数据区)
+       * ========================================================================= */
+      function resolveTemplateUrl(tpl, vars) {
+        return String(tpl || "")
+          .replace(/\{smtOrder\}/g, encodeURIComponent(vars.smtOrder || ""))
+          .replace(/\{pcbOrder\}/g, encodeURIComponent(vars.pcbOrder || ""))
+          .replace(/\{customerCode\}/g, encodeURIComponent(vars.customerCode || ""));
+      }
+
+      function unmountOrderRedesign() {
+        if (currentOrderTable) {
+          currentOrderTable.classList.remove("dfmp-berp-orig-hidden");
+        }
+        if (orderShellEl && orderShellEl.parentElement) {
+          orderShellEl.remove();
+        }
+        orderShellEl = null;
+        currentOrderTable = null;
+        orderSig = "";
+        liveActionRegistry = [];
+      }
+
+      function renderOrderDetailShell(tbl, forceRebuild) {
+        if (!orderRedesignOn || !tbl || !document.contains(tbl)) {
+          if (orderShellEl) unmountOrderRedesign();
+          return;
+        }
+        const parsed = parseOrderDetailTable(tbl);
+        if (parsed.orderedKeys.length < 6) return;
+
+        // Lightweight signature to avoid unnecessary re-renders
+        const sigParts = [
+          showingOrigTable ? "orig" : "layered",
+          secondaryExpanded ? "open" : "closed",
+          linkEditorOpen ? "edit" : "view"
+        ];
+        for (const k of parsed.orderedKeys) {
+          const f = parsed.fields.get(k);
+          sigParts.push(`${k}=${f.fullText}`);
+        }
+        const nextSig = sigParts.join("|");
+        if (!forceRebuild && currentOrderTable === tbl && orderShellEl && document.contains(orderShellEl) && nextSig === orderSig) {
+          return;
+        }
+
+        if (currentOrderTable && currentOrderTable !== tbl) {
+          currentOrderTable.classList.remove("dfmp-berp-orig-hidden");
+        }
+        currentOrderTable = tbl;
+        orderSig = nextSig;
+
+        if (!orderShellEl || !document.contains(orderShellEl)) {
+          orderShellEl = document.createElement("div");
+          orderShellEl.className = "dfmp-berp-shell";
+          tbl.parentElement.insertBefore(orderShellEl, tbl);
+        }
+
+        tbl.classList.toggle("dfmp-berp-orig-hidden", !showingOrigTable);
+
+        // Extract core identifiers for hero bar & quick-link substitution
+        const fSmt = parsed.fields.get("SMT订单编号");
+        const fPcb = parsed.fields.get("PCB订单编号");
+        const fCust = parsed.fields.get("客户编号");
+        const fConfirm = parsed.fields.get("生产确认状态");
+        const fFixture = parsed.fields.get("是否开治具");
+        const fRepeat = parsed.fields.get("是否为返单");
+        const fCustom = parsed.fields.get("个性化需求");
+
+        const smtRaw = fSmt ? fSmt.text : "";
+        const smtCodeMatch = smtRaw.match(/[A-Za-z]{2,}\d{6,}/);
+        const smtOrder = smtCodeMatch ? smtCodeMatch[0] : smtRaw.split(/[（(]/)[0].trim();
+        const smtTypeMatch = smtRaw.match(/[（(]([^)）]+)[)）]/);
+        const smtType = smtTypeMatch ? smtTypeMatch[1] : "";
+        const pcbOrder = fPcb ? fPcb.text.trim() : "";
+        const customerCode = fCust ? fCust.text.trim() : "";
+        const tplVars = { smtOrder, pcbOrder, customerCode };
+
+        // Register clickable proxies safely
+        liveActionRegistry = [];
+        const regAct = (el) => {
+          const idx = liveActionRegistry.length;
+          liveActionRegistry.push(el);
+          return idx;
+        };
+
+        // Collect all Layer-1 native actions (from SMT订单编号, BOM清单, DFM结果, 坐标文件, 病历单, QC, 拼版, 工程文件, etc.)
+        const nativeActions = [];
+        const actionSourceKeys = [
+          "SMT订单编号", "DFM结果", "BOM清单", "坐标文件",
+          "PCB拼版方式", "板子尺寸", "PCB工程文件", "SMT病历单",
+          "QC记录", "个性化服务详情", "交期变更原因"
+        ];
+        for (const k of actionSourceKeys) {
+          const f = parsed.fields.get(k);
+          if (!f || !f.actions.length) continue;
+          for (const a of f.actions) {
+            const aid = regAct(a.el);
+            nativeActions.push({
+              aid,
+              label: buildActionChipLabel(k, a.text),
+              isPrimary: k === "DFM结果" || (k === "BOM清单" && /对比/.test(a.text))
+            });
+          }
+        }
+
+        // Detect live PCB / 钢网 tabs already present on the page (so clicking jumps natively without even opening a new tab!)
+        const pageTabs = detectPageNavTargets();
+        const quickLinkItems = customLinks.map((lnk) => {
+          const tabRe = lnk.matchTab instanceof RegExp
+            ? lnk.matchTab
+            : (lnk.id === "pcb" ? /PCB|板厂|拼版/i : (lnk.id === "stencil" ? /钢网|开孔|治具/i : null));
+          const liveTab = tabRe ? pageTabs.find((t) => tabRe.test(t.label)) : null;
+          const liveTabIdx = liveTab ? regAct(liveTab.el) : -1;
+          const resolvedUrl = resolveTemplateUrl(lnk.url, tplVars);
+          return { ...lnk, liveTabIdx, liveTabLabel: liveTab ? liveTab.label : "", resolvedUrl };
+        });
+
+        // Build Layer 2 (订单详情区): Notices + Core Spec Grid
+        const notices = [];
+        for (const nk of ["个性化需求", "订单备注"]) {
+          const f = parsed.fields.get(nk);
+          if (f && f.text) {
+            const isNeed = nk === "个性化需求" && /需要|是|检查|报告|注意/i.test(f.text);
+            notices.push({ label: nk, text: f.text, important: isNeed });
+          }
+        }
+
+        const primaryCards = [];
+        const secondaryCards = [];
+        const consumed = new Set(["SMT订单编号", ...ACTION_ONLY_LABELS, ...NOTICE_LABELS]);
+
+        for (const pk of PRIMARY_DETAIL_ORDER) {
+          const f = parsed.fields.get(pk);
+          if (!f) continue;
+          consumed.add(pk);
+          const isWide = pk === "元器件焊点" || pk === "元器件总数" || pk === "SMT主要焊料" || pk === "板子尺寸";
+          primaryCards.push({ ...f, isWide });
+        }
+
+        for (const sk of SECONDARY_DETAIL_ORDER) {
+          const f = parsed.fields.get(sk);
+          if (!f) continue;
+          consumed.add(sk);
+          const inlineActs = f.actions.map((a) => ({ text: a.text, aid: regAct(a.el) }));
+          const isWide = sk === "贴片流水线进板尺寸" || sk === "订单联系电话" || sk === "技术联系电话";
+          secondaryCards.push({ ...f, inlineActs, isWide });
+        }
+
+        // Any extra/unknown fields ERP adds in the future go safely into Secondary so NOTHING is ever dropped!
+        for (const k of parsed.orderedKeys) {
+          if (consumed.has(k)) continue;
+          const f = parsed.fields.get(k);
+          const inlineActs = f.actions.map((a) => ({ text: a.text, aid: regAct(a.el) }));
+          secondaryCards.push({ ...f, inlineActs, isWide: (f.text || "").length > 26 });
+        }
+
+        // Status badges in Hero Strip
+        const confirmTxt = fConfirm ? fConfirm.text : "";
+        const confirmIsUnconfirmed = /未确认|待确认/.test(confirmTxt);
+        const needCustom = fCustom && /需要/.test(fCustom.text);
+        const needFixture = fFixture && /是/.test(fFixture.text);
+        const isRepeat = fRepeat && /是/.test(fRepeat.text);
+
+        const linkEditorHtml = linkEditorOpen
+          ? `<div class="dfmp-berp-link-cfg">
+              <div style="font-size:11.5px;color:#475569;display:flex;justify-content:space-between;align-items:center;">
+                <span>自定义快捷超链接模板（可用变量：<code>{smtOrder}</code> <code>{pcbOrder}</code> <code>{customerCode}</code>；若当前页已有对应标签页将自动优先页内跳转）</span>
+                <button type="button" class="dfmp-berp-mini-btn" id="dfmp-berp-reset-links">恢复默认</button>
+              </div>
+              ${customLinks.map((lnk, i) => `
+                <div class="dfmp-berp-link-cfg-row">
+                  <input type="text" class="lbl-in" data-lidx="${i}" data-lprop="label" value="${esc(lnk.label)}" placeholder="名称" />
+                  <input type="text" class="url-in" data-lidx="${i}" data-lprop="url" value="${esc(lnk.url)}" placeholder="https://..." />
+                </div>
+              `).join("")}
+              <div style="display:flex;justify-content:flex-end;gap:6px;">
+                <button type="button" class="dfmp-berp-mini-btn" id="dfmp-berp-cancel-links">取消</button>
+                <button type="button" class="dfmp-berp-mini-btn active" id="dfmp-berp-save-links">保存链接</button>
+              </div>
+            </div>`
+          : "";
+
+        orderShellEl.innerHTML = `
+          <!-- LAYER 1: 功能区 -->
+          <section class="dfmp-berp-section">
+            <div class="dfmp-berp-hero">
+              <div class="dfmp-berp-hero-left">
+                <span class="dfmp-berp-order-id" id="dfmp-berp-copy-order" title="点击复制订单号">${esc(smtOrder || "订单详情")}${B_ICONS.copy}</span>
+                ${smtType ? `<span class="dfmp-berp-badge is-blue">${esc(smtType)}</span>` : ""}
+                ${confirmTxt ? `<span class="dfmp-berp-badge ${confirmIsUnconfirmed ? "is-warn" : "is-ok"}">${esc(confirmTxt)}</span>` : ""}
+                ${needCustom ? `<span class="dfmp-berp-badge is-warn">有个性化需求</span>` : ""}
+                ${needFixture ? `<span class="dfmp-berp-badge is-blue">需开治具</span>` : ""}
+                ${isRepeat ? `<span class="dfmp-berp-badge is-ok">返单</span>` : ""}
+                ${pcbOrder ? `<span class="dfmp-berp-badge is-gray">PCB: ${esc(pcbOrder)}</span>` : ""}
+              </div>
+              <div class="dfmp-berp-sec-right">
+                <button type="button" class="dfmp-berp-mini-btn ${linkEditorOpen ? "active" : ""}" id="dfmp-berp-cfg-links" title="自定义 PCB / 钢网等快捷跳转链接">${B_ICONS.settings}<span>配置超链接</span></button>
+                <button type="button" class="dfmp-berp-mini-btn ${showingOrigTable ? "active" : ""}" id="dfmp-berp-toggle-orig" title="切换显示或隐藏 ERP 原始长表格">${B_ICONS.table}<span>${showingOrigTable ? "隐藏原表" : "显示原表"}</span></button>
+              </div>
+            </div>
+            <div class="dfmp-berp-zone-body">
+              <div class="dfmp-berp-act-row">
+                <span class="dfmp-berp-row-tag">快捷直达</span>
+                <div class="dfmp-berp-pill-wrap">
+                  ${quickLinkItems.map((ql) => {
+                    const ico = B_ICONS[ql.icon] || B_ICONS.link;
+                    if (ql.liveTabIdx >= 0) {
+                      return `<button type="button" class="dfmp-berp-act-btn is-link" data-proxy-act="${ql.liveTabIdx}" title="直达当前页「${esc(ql.liveTabLabel)}」">${ico}<span>${esc(ql.label)}</span></button>`;
+                    }
+                    return `<a class="dfmp-berp-act-btn is-link" href="${esc(ql.resolvedUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(ql.resolvedUrl)}">${ico}<span>${esc(ql.label)}</span>${B_ICONS.link}</a>`;
+                  }).join("")}
+                </div>
+              </div>
+              ${nativeActions.length ? `
+              <div class="dfmp-berp-act-row">
+                <span class="dfmp-berp-row-tag">功能操作</span>
+                <div class="dfmp-berp-pill-wrap">
+                  ${nativeActions.map((a) => `
+                    <button type="button" class="dfmp-berp-act-btn ${a.isPrimary ? "is-primary" : ""}" data-proxy-act="${a.aid}">${esc(a.label)}</button>
+                  `).join("")}
+                </div>
+              </div>` : ""}
+              ${linkEditorHtml}
+            </div>
+          </section>
+
+          <!-- LAYER 2: 订单详情区 -->
+          <section class="dfmp-berp-section">
+            <div class="dfmp-berp-sec-head">
+              <span class="dfmp-berp-sec-title">${B_ICONS.doc}<span>订单详情区</span><span class="dfmp-berp-sec-sub">核心工艺、板件规格与生产参数</span></span>
+            </div>
+            <div class="dfmp-berp-zone-body">
+              ${notices.length ? `
+                <div class="dfmp-berp-notices">
+                  ${notices.map((n) => `
+                    <div class="dfmp-berp-notice ${n.important ? "is-important" : "is-note"}">
+                      <span class="dfmp-berp-notice-k">${n.important ? B_ICONS.alert : B_ICONS.doc}${esc(n.label)}：</span>
+                      <span class="dfmp-berp-notice-v">${esc(n.text)}</span>
+                    </div>
+                  `).join("")}
+                </div>` : ""}
+              <div class="dfmp-berp-grid">
+                ${primaryCards.map((c) => `
+                  <div class="dfmp-berp-kv ${c.isWide ? "is-wide" : ""}">
+                    <span class="dfmp-berp-kv-k">${esc(c.label)}</span>
+                    <span class="dfmp-berp-kv-v ${c.text ? "" : "is-empty"}">${esc(c.text || "—")}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+
+          <!-- LAYER 3: 次要数据区（默认折叠） -->
+          <section class="dfmp-berp-section ${secondaryExpanded ? "is-open" : ""}" id="dfmp-berp-secondary">
+            <div class="dfmp-berp-sec-head dfmp-berp-sec-toggle" id="dfmp-berp-toggle-sec">
+              <span class="dfmp-berp-sec-title">
+                ${B_ICONS.layers}
+                <span>次要数据区</span>
+                <span class="dfmp-berp-sec-sub">联系人、流水线进板、返单与 X-ray 等（共 ${secondaryCards.length} 项 · 默认折叠）</span>
+              </span>
+              <span class="dfmp-berp-sec-right">
+                <span style="font-size:11.5px;color:#64748b;">${secondaryExpanded ? "收起" : "展开"}</span>
+                <span class="dfmp-berp-chev">${B_ICONS.chevDown}</span>
+              </span>
+            </div>
+            <div class="dfmp-berp-collapse-body">
+              <div class="dfmp-berp-grid">
+                ${secondaryCards.map((c) => `
+                  <div class="dfmp-berp-kv ${c.isWide ? "is-wide" : ""}">
+                    <span class="dfmp-berp-kv-k">${esc(c.label)}</span>
+                    <span class="dfmp-berp-kv-v ${c.text || (c.inlineActs && c.inlineActs.length) ? "" : "is-empty"}">
+                      <span>${esc(c.text || "—")}</span>
+                      ${(c.inlineActs || []).map((ia) => `<button type="button" class="dfmp-berp-inline-act" data-proxy-act="${ia.aid}">${esc(ia.text)}</button>`).join("")}
+                    </span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </section>
+        `;
+
+        // Wire events on layered shell (100% live proxy onto original Vue elements!)
+        const copyOrderBtn = orderShellEl.querySelector("#dfmp-berp-copy-order");
+        if (copyOrderBtn && smtOrder) {
+          copyOrderBtn.onclick = async () => {
+            await copyTextReliable(smtOrder);
+            ui.toast(`已复制订单编号：${smtOrder}`, 1800);
+          };
+        }
+        const toggleOrigBtn = orderShellEl.querySelector("#dfmp-berp-toggle-orig");
+        if (toggleOrigBtn) {
+          toggleOrigBtn.onclick = () => {
+            showingOrigTable = !showingOrigTable;
+            renderOrderDetailShell(tbl, true);
+          };
+        }
+        const toggleSecHead = orderShellEl.querySelector("#dfmp-berp-toggle-sec");
+        if (toggleSecHead) {
+          toggleSecHead.onclick = () => {
+            secondaryExpanded = !secondaryExpanded;
+            renderOrderDetailShell(tbl, true);
+          };
+        }
+        const cfgLinksBtn = orderShellEl.querySelector("#dfmp-berp-cfg-links");
+        if (cfgLinksBtn) {
+          cfgLinksBtn.onclick = () => {
+            linkEditorOpen = !linkEditorOpen;
+            renderOrderDetailShell(tbl, true);
+          };
+        }
+        const saveLinksBtn = orderShellEl.querySelector("#dfmp-berp-save-links");
+        if (saveLinksBtn) {
+          saveLinksBtn.onclick = () => {
+            const next = customLinks.map((x) => ({ ...x }));
+            orderShellEl.querySelectorAll("[data-lidx]").forEach((inp) => {
+              const i = Number(inp.getAttribute("data-lidx"));
+              const prop = inp.getAttribute("data-lprop");
+              if (next[i] && prop) next[i][prop] = inp.value.trim();
+            });
+            customLinks = next.filter((x) => x.label && x.url);
+            storage.set("quickLinks", customLinks);
+            linkEditorOpen = false;
+            renderOrderDetailShell(tbl, true);
+            ui.toast("已保存快捷超链接配置", 1800);
+          };
+        }
+        const cancelLinksBtn = orderShellEl.querySelector("#dfmp-berp-cancel-links");
+        if (cancelLinksBtn) {
+          cancelLinksBtn.onclick = () => {
+            linkEditorOpen = false;
+            renderOrderDetailShell(tbl, true);
+          };
+        }
+        const resetLinksBtn = orderShellEl.querySelector("#dfmp-berp-reset-links");
+        if (resetLinksBtn) {
+          resetLinksBtn.onclick = () => {
+            customLinks = DEFAULT_QUICK_LINKS.map((x) => ({ ...x }));
+            storage.set("quickLinks", customLinks);
+            renderOrderDetailShell(tbl, true);
+            ui.toast("已恢复默认超链接模板", 1800);
+          };
+        }
+
+        orderShellEl.querySelectorAll("[data-proxy-act]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const aid = Number(btn.getAttribute("data-proxy-act"));
+            const origEl = liveActionRegistry[aid];
+            if (origEl && document.contains(origEl)) {
+              origEl.click();
+              // Re-sync after brief delay (e.g. clicking "查看" reveals masked phone number in original table!)
+              setTimeout(() => {
+                if (currentOrderTable) renderOrderDetailShell(currentOrderTable, false);
+              }, 260);
+            }
+          });
+        });
+
+        updateDockState();
+      }
+
+      function scanOrderDetailPage() {
+        if (!orderRedesignOn) {
+          if (orderShellEl) unmountOrderRedesign();
+          return;
+        }
+        const tbl = findOrderDetailTable();
+        if (tbl) {
+          renderOrderDetailShell(tbl, false);
+        } else if (currentOrderTable && !document.contains(currentOrderTable)) {
+          unmountOrderRedesign();
+          updateDockState();
+        }
+      }
+
+      /* =========================================================================
+       * PART B: Date-Range Auto-Guard & Native Left-Sidebar Shortcuts (v1.1.0)
+       * ========================================================================= */
       function readWidgetDates(w) {
         const sVal = String(w.startInp.value || "").trim();
         const eVal = String(w.endInp.value || "").trim();
@@ -374,7 +1043,6 @@
         w.prevEnd = eStr;
 
         let frameworkUpdated = false;
-
         if (w.kind === "single-range") {
           const vm2 = findVue2DatePickerVm(w.el);
           if (vm2) {
@@ -497,7 +1165,6 @@
         ui.toast(`已清空「${w.label}」开始和结束时间`, 2000);
       }
 
-      /* ===== Feature 1: Auto-Guard Alignment (<= 3 Months) ===== */
       function checkAndGuardWidget(w, opts) {
         if (!autoGuard || !w) return false;
         const o = opts || {};
@@ -513,14 +1180,10 @@
           w.prevEnd = eVal;
           return false;
         }
-
         if (startOfDay(sp.date).getTime() > startOfDay(ep.date).getTime()) {
-          applyWidgetRange(w, ep.date, sp.date, {
-            toastText: `已自动纠正「${w.label}」起止顺序`
-          });
+          applyWidgetRange(w, ep.date, sp.date, { toastText: `已自动纠正「${w.label}」起止顺序` });
           return true;
         }
-
         if (!exceedsMaxSpan(sp.date, ep.date, spanMode)) {
           w.prevStart = sVal;
           w.prevEnd = eVal;
@@ -545,7 +1208,6 @@
         return true;
       }
 
-      /* ===== Feature 2: Sliding 3-Month Window, Presets & Clear ===== */
       function runQuickAction(w, act, opts) {
         if (!w) return;
         if (act === "clear") {
@@ -560,29 +1222,21 @@
         let actName = "";
 
         if (act === "7d") {
-          newEnd = today;
-          newStart = addDays(today, -6);
-          actName = "近 7 天";
+          newEnd = today; newStart = addDays(today, -6); actName = "近 7 天";
         } else if (act === "1m") {
-          newEnd = today;
-          newStart = addDays(today, -29);
-          actName = "近 1 个月";
+          newEnd = today; newStart = addDays(today, -29); actName = "近 1 个月";
         } else if (act === "3m") {
           if (w.allowFuture && sp && startOfDay(sp.date).getTime() > today.getTime()) {
-            newStart = today;
-            newEnd = computeAlignedEnd(today, spanMode, true);
+            newStart = today; newEnd = computeAlignedEnd(today, spanMode, true);
           } else {
-            newEnd = today;
-            newStart = computeAlignedStart(today, spanMode);
+            newEnd = today; newStart = computeAlignedStart(today, spanMode);
           }
           actName = "近 3 个月";
         } else if (act === "prev3m") {
           if (sp && ep) {
-            newEnd = addDays(startOfDay(sp.date), -1);
-            newStart = computeAlignedStart(newEnd, spanMode);
+            newEnd = addDays(startOfDay(sp.date), -1); newStart = computeAlignedStart(newEnd, spanMode);
           } else {
-            newEnd = addDays(today, -(stepDays + 1));
-            newStart = computeAlignedStart(newEnd, spanMode);
+            newEnd = addDays(today, -(stepDays + 1)); newStart = computeAlignedStart(newEnd, spanMode);
           }
           actName = "前移 3 个月";
         } else if (act === "next3m") {
@@ -590,12 +1244,10 @@
             newStart = addDays(startOfDay(ep.date), 1);
             newEnd = computeAlignedEnd(newStart, spanMode, w.allowFuture);
             if (!w.allowFuture && newStart.getTime() > today.getTime()) {
-              newEnd = today;
-              newStart = computeAlignedStart(today, spanMode);
+              newEnd = today; newStart = computeAlignedStart(today, spanMode);
             }
           } else {
-            newEnd = today;
-            newStart = computeAlignedStart(today, spanMode);
+            newEnd = today; newStart = computeAlignedStart(today, spanMode);
           }
           actName = "后移 3 个月";
         }
@@ -610,7 +1262,6 @@
         });
       }
 
-      /* ===== Native Calendar Left-Sidebar Integration (Triggered ONLY on Date Click!) ===== */
       function findVisibleCalendarPopup() {
         const panels = document.querySelectorAll(
           ".el-picker-panel.el-date-picker, .el-picker-panel.el-date-range-picker, .ant-picker-dropdown:not(.ant-picker-dropdown-hidden)"
@@ -628,10 +1279,7 @@
           if (r.width < 180 || r.height < 140) continue;
           if (!anchorRect) return p;
           const dist = Math.hypot(r.left - anchorRect.left, r.top - anchorRect.bottom);
-          if (dist < bestDist) {
-            bestDist = dist;
-            best = p;
-          }
+          if (dist < bestDist) { bestDist = dist; best = p; }
         }
         return best;
       }
@@ -645,7 +1293,6 @@
           leftRail.classList.remove("open");
           return;
         }
-
         const panel = findVisibleCalendarPopup();
         if (!panel) {
           activePickerPanel = null;
@@ -654,8 +1301,6 @@
         }
         activePickerPanel = panel;
 
-        // Case A: Native Element UI sidebar exists (.el-picker-panel__sidebar with "今天/昨天/一周前")!
-        // Embed seamlessly right beneath the native shortcuts — ZERO protrusion over surrounding ERP UI!
         const sidebar = panel.querySelector(".el-picker-panel__sidebar");
         if (sidebar) {
           leftRail.classList.remove("open");
@@ -677,7 +1322,6 @@
           return;
         }
 
-        // Case B: Calendar popup has NO built-in sidebar -> attach flush on its LEFT edge (ONLY while calendar is open!)
         const pr = panel.getBoundingClientRect();
         const railW = 108;
         const left = pr.left >= railW + 4 ? (pr.left - railW + 1) : (pr.right - 1);
@@ -690,26 +1334,18 @@
 
       function schedulePickerSync() {
         clearTimeout(pickerSyncTimer);
-        pickerSyncTimer = setTimeout(() => {
-          syncCalendarLeftShortcuts();
-        }, 45);
+        pickerSyncTimer = setTimeout(() => syncCalendarLeftShortcuts(), 45);
       }
 
-      /* ===== DOM Discovery ===== */
       function registerWidget(el, startInp, endInp, kind) {
         if (!el || !startInp || !endInp || startInp === endInp) return;
-        if (el.closest && el.closest("#dfm-platform-root")) return;
+        if (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell")) return;
         if (tracked.has(el)) return;
 
         const label = readFieldLabel(el);
         const allowFuture = /交期|交付|计划|预计|排期|delivery/i.test(label);
         const w = {
-          el,
-          startInp,
-          endInp,
-          kind,
-          label,
-          allowFuture,
+          el, startInp, endInp, kind, label, allowFuture,
           prevStart: String(startInp.value || "").trim(),
           prevEnd: String(endInp.value || "").trim(),
           lastAutoAt: 0,
@@ -721,13 +1357,9 @@
           target.addEventListener(evt, fn, !!cap);
           w._handlers.push([target, evt, fn, !!cap]);
         };
-
-        const onTriggerGuard = () => {
-          setTimeout(() => checkAndGuardWidget(w), 30);
-        };
+        const onTriggerGuard = () => setTimeout(() => checkAndGuardWidget(w), 30);
         const onUserActivateDate = () => {
           activeWidget = w;
-          // Sync twice (immediately + after Element UI transition finishes) so left sidebar always appears cleanly
           schedulePickerSync();
           setTimeout(syncCalendarLeftShortcuts, 140);
         };
@@ -736,8 +1368,6 @@
         bind(endInp, "change", onTriggerGuard, false);
         bind(startInp, "blur", () => { onTriggerGuard(); setTimeout(syncCalendarLeftShortcuts, 160); }, false);
         bind(endInp, "blur", () => { onTriggerGuard(); setTimeout(syncCalendarLeftShortcuts, 160); }, false);
-
-        // ONLY open left-sidebar tools on intentional CLICK / FOCUS to edit the date — NEVER on mouse hover!
         bind(startInp, "focus", onUserActivateDate, false);
         bind(endInp, "focus", onUserActivateDate, false);
         bind(startInp, "mousedown", onUserActivateDate, false);
@@ -770,7 +1400,7 @@
           ".el-date-editor.el-range-editor, .el-range-editor, .ant-picker-range, .ant-calendar-range-picker"
         );
         for (const host of rangeHosts) {
-          if (host.closest && host.closest("#dfm-platform-root")) continue;
+          if (host.closest && host.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
           const inputs = Array.from(host.querySelectorAll("input")).filter((i) => !i.disabled && i.type !== "hidden");
           if (inputs.length >= 2) {
             claimedInputs.add(inputs[0]);
@@ -784,7 +1414,7 @@
 
         const formItems = document.querySelectorAll(".el-form-item, .ant-form-item, [class*='form-item']");
         for (const fi of formItems) {
-          if (fi.closest && fi.closest("#dfm-platform-root")) continue;
+          if (fi.closest && fi.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
           const inputs = Array.from(fi.querySelectorAll("input")).filter(
             (i) => !claimedInputs.has(i) && !i.disabled && i.type !== "hidden" && looksLikeDateInput(i)
           );
@@ -806,15 +1436,15 @@
         }
       }
 
-      function scheduleDiscover() {
+      function scheduleScanAll() {
         if (scanTimer) return;
         scanTimer = setTimeout(() => {
           scanTimer = 0;
           discoverDateRanges();
+          scanOrderDetailPage();
         }, 220);
       }
 
-      /* ===== Pre-Search Capture Guard ===== */
       function onDocClickCapture(e) {
         if (activePickerPanel && leftRail.classList.contains("open")) {
           setTimeout(syncCalendarLeftShortcuts, 120);
@@ -822,7 +1452,7 @@
         if (!autoGuard || tracked.size === 0) return;
         const btn = e.target && e.target.closest && e.target.closest("button, .el-button, .ant-btn");
         if (!btn) return;
-        if (btn.closest && btn.closest("#dfm-platform-root")) return;
+        if (btn.closest && btn.closest("#dfm-platform-root, .dfmp-berp-shell")) return;
         const txt = (btn.textContent || "").replace(/\s+/g, "").trim();
         if (!/^(查询|搜索|检索)$/.test(txt)) return;
         for (const w of tracked.values()) {
@@ -858,22 +1488,30 @@
                     <span class="dfmp-dg-field-range">${esc(rangeStr)}</span>
                   </div>
                   <div class="dfmp-dg-field-ops">
-                    <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="prev3m">${DG_ICONS.prev}<span>上3月</span></button>
+                    <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="prev3m">${B_ICONS.prev}<span>上3月</span></button>
                     <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="7d">近7天</button>
                     <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="1m">近1月</button>
                     <button class="dfmp-dg-btn is-primary" data-pidx="${idx}" data-pact="3m">近3月</button>
-                    <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="next3m"><span>下3月</span>${DG_ICONS.next}</button>
-                    <button class="dfmp-dg-btn is-danger" data-pidx="${idx}" data-pact="clear" title="同时清空开始和结束时间">${DG_ICONS.clear}<span>清除</span></button>
+                    <button class="dfmp-dg-btn" data-pidx="${idx}" data-pact="next3m"><span>下3月</span>${B_ICONS.next}</button>
+                    <button class="dfmp-dg-btn is-danger" data-pidx="${idx}" data-pact="clear" title="同时清空开始和结束时间">${B_ICONS.clear}<span>清除</span></button>
                   </div>
                 </div>
               `;
             }).join("")
-          : `<div class="dfmp-dg-sub">当前页面未检测到日期范围筛选框（切换到含「确认时间 / 交期」等日期范围的 ERP 列表页后会自动识别）。</div>`;
+          : `<div class="dfmp-dg-sub">当前页面未检测到日期范围筛选框。</div>`;
 
         sideBodyRef.innerHTML = `
           <div class="dfmp-dg-panel">
             <div class="dfmp-dg-card">
-              <div class="dfmp-dg-card-title">防呆与快捷翻窗设置</div>
+              <div class="dfmp-dg-card-title">订单详情页分层优化</div>
+              <label class="dfmp-dg-row" style="cursor:pointer;">
+                <span>启用三层视图（功能区 / 详情区 / 次要折叠）</span>
+                <input type="checkbox" id="dfmp-dgp-order-ui" ${orderRedesignOn ? "checked" : ""} />
+              </label>
+              <div class="dfmp-dg-sub">${currentOrderTable ? "当前页已识别订单详情表，已自动分层展示。" : "打开 SMT 订单详情页后将自动分层重构。"}</div>
+            </div>
+            <div class="dfmp-dg-card">
+              <div class="dfmp-dg-card-title">搜索日期防呆与快捷翻窗</div>
               <label class="dfmp-dg-row" style="cursor:pointer;">
                 <span>超 3 个月自动对齐另一边</span>
                 <input type="checkbox" id="dfmp-dgp-guard" ${autoGuard ? "checked" : ""} />
@@ -905,12 +1543,20 @@
           </div>
         `;
 
+        const cOrder = sideBodyRef.querySelector("#dfmp-dgp-order-ui");
         const cGuard = sideBodyRef.querySelector("#dfmp-dgp-guard");
         const cAutoS = sideBodyRef.querySelector("#dfmp-dgp-autosearch");
         const cLeft = sideBodyRef.querySelector("#dfmp-dgp-left");
         const sSpan = sideBodyRef.querySelector("#dfmp-dgp-span");
         const bRescan = sideBodyRef.querySelector("#dfmp-dgp-rescan");
 
+        if (cOrder) cOrder.onchange = () => {
+          orderRedesignOn = !!cOrder.checked;
+          storage.set("orderRedesignOn", orderRedesignOn);
+          if (orderRedesignOn) scanOrderDetailPage();
+          else unmountOrderRedesign();
+          updateDockState();
+        };
         if (cGuard) cGuard.onchange = () => {
           autoGuard = !!cGuard.checked;
           storage.set("autoGuard", autoGuard);
@@ -934,7 +1580,8 @@
         };
         if (bRescan) bRescan.onclick = () => {
           discoverDateRanges(true);
-          ui.toast(`已扫描：识别到 ${tracked.size} 个日期范围框`, 1800);
+          scanOrderDetailPage();
+          ui.toast(`已扫描：日期框 ${tracked.size} 个${currentOrderTable ? " · 已识别订单详情表" : ""}`, 1800);
         };
         sideBodyRef.querySelectorAll("[data-pact]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -951,13 +1598,14 @@
           return;
         }
         discoverDateRanges();
+        scanOrderDetailPage();
         sidePanelOpen = true;
         updateDockState();
         sideBodyRef = document.createElement("div");
         renderSidePanelContent();
         ui.openSidePanel({
-          title: "ERP 日期防呆快查",
-          badge: `${tracked.size} 个日期框`,
+          title: "更好的ERP",
+          badge: currentOrderTable ? "订单分层中" : `${tracked.size} 个日期框`,
           contentEl: sideBodyRef,
           width: 356,
           onClose() {
@@ -968,23 +1616,24 @@
         });
       }
 
-      /* ===== Observers & Lifecycle (Strictly Ignores Own UI & Injected Sidebar Nodes!) ===== */
+      /* ===== Observers & Lifecycle (Strictly Ignores Own UI & Injected Nodes!) ===== */
       document.addEventListener("click", onDocClickCapture, true);
       const onScrollOrResize = () => {
         if (activePickerPanel) syncCalendarLeftShortcuts();
       };
       window.addEventListener("scroll", onScrollOrResize, true);
       window.addEventListener("resize", onScrollOrResize);
-      window.addEventListener("hashchange", scheduleDiscover);
+      window.addEventListener("hashchange", scheduleScanAll);
 
       const mo = new MutationObserver((records) => {
-        let shouldScanFields = false;
+        let shouldScan = false;
         let shouldSyncPopup = false;
         for (let i = 0; i < records.length; i++) {
           const t = records[i].target;
           if (!t) continue;
           if (t.id === "dfm-platform-root" || (t.closest && t.closest("#dfm-platform-root"))) continue;
-          if (t.closest && t.closest(".dfmp-dg-el-group")) continue;
+          if (t.classList && t.classList.contains("dfmp-berp-shell")) continue;
+          if (t.closest && t.closest(".dfmp-berp-shell, .dfmp-dg-el-group")) continue;
           if (t.classList && (t.classList.contains("el-picker-panel") || t.classList.contains("ant-picker-dropdown"))) {
             shouldSyncPopup = true;
             continue;
@@ -993,10 +1642,10 @@
             shouldSyncPopup = true;
             continue;
           }
-          shouldScanFields = true;
+          shouldScan = true;
           if (activeWidget) shouldSyncPopup = true;
         }
-        if (shouldScanFields) scheduleDiscover();
+        if (shouldScan) scheduleScanAll();
         if (shouldSyncPopup && activeWidget) schedulePickerSync();
       });
       if (document.body) {
@@ -1004,31 +1653,31 @@
       }
 
       pollTimer = setInterval(() => {
-        if (tracked.size === 0) return;
-        if (autoGuard) {
-          for (const w of tracked.values()) {
-            checkAndGuardWidget(w);
+        if (tracked.size > 0) {
+          if (autoGuard) {
+            for (const w of tracked.values()) checkAndGuardWidget(w);
           }
-        }
-        if (sidePanelOpen) updateSidePanelRangesInPlace();
-        if (activeWidget && showLeftShortcuts) {
-          // Keep left-sidebar visibility cleanly synced when Element UI hides/closes its calendar popover
-          const vis = findVisibleCalendarPopup();
-          if (vis && vis !== activePickerPanel) syncCalendarLeftShortcuts();
-          else if (!vis && (activePickerPanel || leftRail.classList.contains("open"))) {
-            activePickerPanel = null;
-            leftRail.classList.remove("open");
+          if (sidePanelOpen) updateSidePanelRangesInPlace();
+          if (activeWidget && showLeftShortcuts) {
+            const vis = findVisibleCalendarPopup();
+            if (vis && vis !== activePickerPanel) syncCalendarLeftShortcuts();
+            else if (!vis && (activePickerPanel || leftRail.classList.contains("open"))) {
+              activePickerPanel = null;
+              leftRail.classList.remove("open");
+            }
           }
         }
       }, 240);
 
       discoverDateRanges();
+      scanOrderDetailPage();
 
       return {
-        isActive: () => autoGuard || sidePanelOpen,
+        isActive: () => autoGuard || orderRedesignOn || sidePanelOpen,
         toggle: () => toggleSidePanel(),
-        rescan: () => discoverDateRanges(true),
+        rescan: () => { discoverDateRanges(true); scanOrderDetailPage(); },
         getTrackedCount: () => tracked.size,
+        hasOrderShell: () => Boolean(orderShellEl && document.contains(orderShellEl)),
         destroy() {
           clearTimeout(scanTimer);
           clearTimeout(pickerSyncTimer);
@@ -1037,11 +1686,12 @@
           document.removeEventListener("click", onDocClickCapture, true);
           window.removeEventListener("scroll", onScrollOrResize, true);
           window.removeEventListener("resize", onScrollOrResize);
-          window.removeEventListener("hashchange", scheduleDiscover);
+          window.removeEventListener("hashchange", scheduleScanAll);
           for (const w of tracked.values()) {
             for (const [t, ev, fn, cap] of w._handlers) t.removeEventListener(ev, fn, cap);
           }
           tracked.clear();
+          unmountOrderRedesign();
           removeInjectedSidebarGroups();
           if (sidePanelOpen) ui.closeSidePanel();
           leftRail.remove();
@@ -1051,11 +1701,11 @@
   };
 
   if (global.DFMPlatform && typeof global.DFMPlatform.definePlugin === "function") {
-    global.DFMPlatform.definePlugin(erpDateGuardPlugin);
+    global.DFMPlatform.definePlugin(betterErpPlugin);
   } else if (global.DFMPlatform && typeof global.DFMPlatform.registerModule === "function") {
-    global.DFMPlatform.registerModule(erpDateGuardPlugin);
+    global.DFMPlatform.registerModule(betterErpPlugin);
   } else {
     global.__DFM_PENDING_MODULES__ = global.__DFM_PENDING_MODULES__ || [];
-    global.__DFM_PENDING_MODULES__.push(erpDateGuardPlugin);
+    global.__DFM_PENDING_MODULES__.push(betterErpPlugin);
   }
 })(window);

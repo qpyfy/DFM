@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.6";
+  const CORE_VERSION = "2.2.7";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -956,7 +956,7 @@
 
     _initUIWhenDomReady() {
       const isDfmUrl = /dfm|render_preview/i.test(location.href);
-      const isErpAppUrl = /engineering\/smt|smtEngineering|erp_date_guard_sandbox/i.test(location.href);
+      const isErpAppUrl = /jlcerp\.com|engineering\/smt|smtEngineering|erp_date_guard_sandbox|better_erp_sandbox/i.test(location.href);
       const mount = () => {
         if (this._uiReady) return;
         if (!document.body) return;

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SMT DFM ERP 增强助手",
   "short_name": "SMT DFM",
-  "version": "2.2.6",
+  "version": "2.2.7",
   "description": "面向嘉立创内网 ERP 3D/2D 页面的工艺辅助工具：支持多次彩色 2D 测距标尺、一键仅隐藏插装插件、BOM C编号单击复制与双击快查，全部模块本地离线内置运行。",
   "permissions": [
     "storage"

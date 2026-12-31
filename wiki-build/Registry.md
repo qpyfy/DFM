@@ -6,7 +6,7 @@
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-measure" title="2D 智能测量标尺 (v1.2.0) — 在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/measure.svg" width="274" alt="2D 智能测量标尺" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht" title="仅隐藏插件 (v1.0.0) — 一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="274" alt="仅隐藏插件" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc" title="BOM C编号快查 (v1.0.0) — 自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="274" alt="BOM C编号快查" /></a>
-  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard" title="ERP 日期防呆快查 (v1.1.0) — 点击日期框修改时间时，无缝融入原日历弹窗左侧栏提供「上 3 个月 / 下 3 个月 / 近 7 天 / 近 1 个月 / 近 3 个月 / 清除起止时间」，不遮挡上方表单；修改单边超 3 个月自动对齐不卡住。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/erp-date-guard.svg" width="274" alt="ERP 日期防呆快查" /></a>
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard" title="更好的ERP (v2.0.0) — 全方位优化嘉立创 ERP 操作体验：① 订单详情页智能分层重构为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/erp-date-guard.svg" width="274" alt="更好的ERP" /></a>
 </p>
 
 ---
@@ -18,7 +18,7 @@
 | `measure` | [2D 智能测量标尺](Plugin-measure) | `1.2.0` | 测量工具 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
 | `hide-tht` | [仅隐藏插件](Plugin-hide-tht) | `1.0.0` | 视图过滤 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js) |
 | `bom-lcsc` | [BOM C编号快查](Plugin-bom-lcsc) | `1.0.0` | BOM 效率 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js) |
-| `erp-date-guard` | [ERP 日期防呆快查](Plugin-erp-date-guard) | `1.1.0` | ERP 效率 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js) |
+| `erp-date-guard` | [更好的ERP](Plugin-erp-date-guard) | `2.0.0` | ERP 效率 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js) |
 
 ---
 
@@ -169,40 +169,40 @@
     },
     {
       "id": "erp-date-guard",
-      "name": "ERP 日期防呆快查",
-      "shortName": "日期快查",
-      "version": "1.1.0",
+      "name": "更好的ERP",
+      "shortName": "更好的ERP",
+      "version": "2.0.0",
       "category": "ERP 效率",
       "tags": [
-        "ERP效率",
+        "更好的ERP",
+        "订单详情分层",
+        "PCB钢网直达",
         "日期防呆",
-        "左侧快捷栏",
-        "清除起止时间",
-        "3个月限制"
+        "左侧快捷栏"
       ],
       "shortcut": "",
       "author": "SMT DFM Team",
       "updatedAt": "2026-12-31",
-      "minCoreVersion": "2.2.6",
+      "minCoreVersion": "2.2.7",
       "defaultInstalled": false,
-      "description": "点击日期框修改时间时，无缝融入原日历弹窗左侧栏提供「上 3 个月 / 下 3 个月 / 近 7 天 / 近 1 个月 / 近 3 个月 / 清除起止时间」，不遮挡上方表单；修改单边超 3 个月自动对齐不卡住。",
+      "description": "全方位优化嘉立创 ERP 操作体验：① 订单详情页智能分层重构为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。",
       "highlights": [
-        "零突出、不挡原界面：仅在点击修改时间打开日历时显示在日历弹窗左侧（原生融入「今天 / 昨天 / 一周前」下方），悬停不再误弹窗",
-        "一键「清除起止时间」：同时清空当前日期项的开始时间与结束时间，方便按单号/客户精准检索",
-        "日期防呆自动联动：改开始/结束时间超 3 个月自动对齐另一边，自动区分交期（可查未来）与确认时间（不超今天）"
+        "订单详情页三层重构：顶部「功能区」聚合全部查看/下载操作与 PCB/钢网等跨页超链接；中部「订单详情区」突出个性化需求、备注与核心工艺参数；底部「次要数据区」默认折叠降低视觉噪音",
+        "零侵入不破坏原页 Vue 事件：保留原表并支持一键切换显示原表，所有按钮实时代理原表点击且不发起任何额外网络请求",
+        "搜索日期防呆快查：改单边日期超 3 个月自动对齐，点击打开日历时在左侧原生栏提供上/下 3 个月、近 7 天/1 月/3 月及清除起止时间"
       ],
       "usage": [
-        "安装启用后在 ERP 列表页自动生效；修改确认时间或交期超 3 个月时自动对齐另一边",
-        "点击任意日期输入框打开日历后，直接在日历左侧栏点击「上 3 个月 / 下 3 个月 / 近 3 个月 / 清除起止时间」",
-        "点击右侧悬浮条日历图标可打开设置面板，随时开关自动对齐、自动搜索及跨度上限"
+        "打开 ERP 订单详情页自动呈现「功能区 / 订单详情区 / 次要数据区（默认折叠）」三层视图，点右上角「显示原表」可随时切回",
+        "在功能区直接点 PCB / 钢网等快捷超链接直达对应位置（点「配置超链接」可自定义链接模板）",
+        "在工程列表页点击日期框修改时间时，直接在日历左侧栏使用上/下 3 个月或「清除起止时间」"
       ],
-      "changelog": "v1.1.0：移除悬停浮条（不再遮挡客户编号等原表单），改为仅点击修改时间时原生融入日历弹窗左侧栏，并新增一键「清除起止时间」功能。",
-      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>",
+      "changelog": "v2.0.0：正式更名为「更好的ERP」！新增订单详情页三层重构（功能区 + PCB/钢网超链接、订单详情区、次要数据区默认折叠），保留原表一键切换与零网络请求 live 点击代理。",
+      "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2.5\"></rect><line x1=\"3\" y1=\"9.5\" x2=\"21\" y2=\"9.5\"></line><line x1=\"9\" y1=\"9.5\" x2=\"9\" y2=\"20\"></line><polyline points=\"12.5 14.5 14.3 16.3 17.8 12.8\"></polyline></svg>",
       "pedestal": {
         "preset": "gallery-white",
         "depth": 48,
         "thickness": 38,
-        "plaqueText": "DATE GUARD",
+        "plaqueText": "BETTER ERP",
         "pattern": "bevel"
       },
       "entryUrl": "https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js",

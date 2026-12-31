@@ -7,7 +7,7 @@
 - [2D 智能测量标尺 (`v1.2.0`)](Plugin-measure)
 - [仅隐藏插件 (`v1.0.0`)](Plugin-hide-tht)
 - [BOM C编号快查 (`v1.0.0`)](Plugin-bom-lcsc)
-- [ERP 日期防呆快查 (`v1.1.0`)](Plugin-erp-date-guard)
+- [更好的ERP (`v2.0.0`)](Plugin-erp-date-guard)
 
 ### 开发者与安装
 - [主仓库与安装教程](https://github.com/qpyfy/DFM)
