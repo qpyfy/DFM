@@ -10,7 +10,7 @@
 (function (global) {
   "use strict";
 
-  const CORE_VERSION = "2.2.5";
+  const CORE_VERSION = "2.2.6";
   const SDK_VERSION = "1.0.0";
   const MAX_PINNED_SLOTS = 4;
 
@@ -956,10 +956,12 @@
 
     _initUIWhenDomReady() {
       const isDfmUrl = /dfm|render_preview/i.test(location.href);
+      const isErpAppUrl = /engineering\/smt|smtEngineering|erp_date_guard_sandbox/i.test(location.href);
       const mount = () => {
         if (this._uiReady) return;
         if (!document.body) return;
-        if (!isDfmUrl && !this.bridge.engineReady && !document.getElementById("smt-engine-canvas") && !global._MSG_BUS_) {
+        const isLargeEnough = (window.innerWidth || 0) >= 420 && (window.innerHeight || 0) >= 240;
+        if (!isDfmUrl && !(isErpAppUrl && isLargeEnough) && !this.bridge.engineReady && !document.getElementById("smt-engine-canvas") && !global._MSG_BUS_) {
           return;
         }
         this._uiReady = true;

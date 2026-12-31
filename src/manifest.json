@@ -1,13 +1,13 @@
 {
-  "platformVersion": "2.2.5",
+  "platformVersion": "2.2.6",
   "updatedAt": "2026-12-31",
-  "changelog": "测量标尺与吸附能力全面升级（v2.2.5）：支持智能测圆（圆内吸圆+滚轮扩环 / 圆边 3 点定圆 / 非圆自动切测距）、同心圆自动算圆环、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，并支持全组件浅/深毛玻璃主题同步。",
+  "changelog": "扩展至 ERP 工程列表页并上架「ERP 日期防呆快查」（v2.2.6）：平台现支持在 SMT 工程提交工厂等列表页无缝挂载，并在插件市场新增「ERP 日期防呆快查」插件，自动对齐超 3 个月日期跨度并提供一键上下 3 个月滑动翻窗。",
   "name": "SMT DFM ERP 增强插件平台",
   "repoUrl": "https://github.com/qpyfy/DFM",
   "wikiUrl": "https://github.com/qpyfy/DFM/wiki",
   "targetMatch": "https://nw.jlcerp.com/*",
   "core": {
-    "version": "2.2.5",
+    "version": "2.2.6",
     "css": "core/platform-ui.css",
     "js": "core/platform-core.js"
   },

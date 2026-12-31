@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>ERP 提交工厂搜索栏本地仿真沙箱 — 日期防呆快查测试</title>
+  <link rel="stylesheet" href="../src/core/platform-ui.css" />
+  <style>
+    body { margin: 0; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; background: #f1f5f9; color: #1e293b; }
+    .erp-topbar { height: 46px; background: #1e3a8a; color: #fff; display: flex; align-items: center; padding: 0 20px; font-weight: 700; font-size: 14px; }
+    .erp-card { margin: 20px; background: #fff; border-radius: 8px; border: 1px solid #e2e8f0; padding: 18px 20px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); }
+    .el-form { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .el-form-item { display: inline-flex; align-items: center; gap: 8px; }
+    .el-form-item__label { font-size: 13px; color: #475569; font-weight: 600; white-space: nowrap; }
+    .el-date-editor.el-range-editor, .ant-picker-range {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid #cbd5e1; background: #fff;
+    }
+    .el-date-editor input, .ant-picker-range input {
+      width: 112px; border: none; outline: none; font-size: 12.5px; font-family: Consolas, monospace; color: #0f172a; text-align: center;
+    }
+    .el-button {
+      height: 34px; padding: 0 16px; border-radius: 6px; border: 1px solid #2563eb;
+      background: #2563eb; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .erp-result {
+      margin-top: 18px; padding: 12px 14px; border-radius: 6px; font-size: 13px;
+      background: #f8fafc; border: 1px solid #e2e8f0; font-family: Consolas, monospace;
+    }
+    .erp-result.err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .erp-result.ok { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+  </style>
+</head>
+<body>
+  <div class="erp-topbar">嘉立创集团 ERP · SMT 工程提交工厂（本地仿真沙箱）</div>
+  <div class="erp-card">
+    <form class="el-form" onsubmit="return false;">
+      <div class="el-form-item">
+        <label class="el-form-item__label">确认时间：</label>
+        <div class="el-date-editor el-range-editor" id="confirm-picker">
+          <input class="el-range-input" id="confirm-start" value="2026-10-03" placeholder="开始日期" />
+          <span>至</span>
+          <input class="el-range-input" id="confirm-end" value="2026-12-31" placeholder="结束日期" />
+        </div>
+      </div>
+
+      <div class="el-form-item">
+        <label class="el-form-item__label">交期：</label>
+        <div class="ant-picker-range" id="delivery-picker">
+          <input id="delivery-start" value="2026-12-01" placeholder="开始日期" />
+          <span>~</span>
+          <input id="delivery-end" value="2027-01-15" placeholder="结束日期" />
+        </div>
+      </div>
+
+      <button type="button" class="el-button" id="btn-erp-search">查询</button>
+    </form>
+
+    <div class="erp-result" id="erp-result">等待查询...</div>
+  </div>
+
+  <script>
+    // Simulate Vue 2 Element UI date-picker __vue__ instance on #confirm-picker
+    (function setupMockVue2() {
+      const host = document.getElementById("confirm-picker");
+      const sInp = document.getElementById("confirm-start");
+      const eInp = document.getElementById("confirm-end");
+      const state = { confirmRange: ["2026-10-03", "2026-12-31"], searchCount: 0, lastError: "" };
+      window.__ERP_STATE__ = state;
+
+      host.__vue__ = {
+        $options: { name: "ElDatePicker" },
+        get value() { return state.confirmRange; },
+        emitInput(val) {
+          if (Array.isArray(val) && val.length === 2) {
+            state.confirmRange = [String(val[0]), String(val[1])];
+            sInp.value = state.confirmRange[0];
+            eInp.value = state.confirmRange[1];
+          }
+        },
+        $emit(ev, val) {
+          if ((ev === "input" || ev === "change") && Array.isArray(val) && val.length === 2) {
+            state.confirmRange = [String(val[0]), String(val[1])];
+            sInp.value = state.confirmRange[0];
+            eInp.value = state.confirmRange[1];
+          }
+        }
+      };
+
+      const resEl = document.getElementById("erp-result");
+      function parseD(s) {
+        const m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+        return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+      }
+      document.getElementById("btn-erp-search").addEventListener("click", () => {
+        state.searchCount++;
+        const cs = parseD(sInp.value), ce = parseD(eInp.value);
+        const ds = parseD(document.getElementById("delivery-start").value);
+        const de = parseD(document.getElementById("delivery-end").value);
+        const cDays = (cs && ce) ? Math.round((ce - cs) / 86400000) : 0;
+        const dDays = (ds && de) ? Math.round((de - ds) / 86400000) : 0;
+        if (cDays > 90 || dDays > 90) {
+          state.lastError = `查询失败：时间跨度不能超过3个月（确认=${cDays}天, 交期=${dDays}天）`;
+          resEl.className = "erp-result err";
+          resEl.textContent = state.lastError;
+        } else {
+          state.lastError = "";
+          resEl.className = "erp-result ok";
+          resEl.textContent = `查询成功 #${state.searchCount} · 确认时间[${sInp.value} ~ ${eInp.value} (${cDays}天)] · 交期[${document.getElementById("delivery-start").value} ~ ${document.getElementById("delivery-end").value} (${dDays}天)]`;
+        }
+      });
+    })();
+  </script>
+  <script src="../src/core/platform-core.js"></script>
+  <script src="../src/modules/erp-date-guard/index.js"></script>
+</body>
+</html>

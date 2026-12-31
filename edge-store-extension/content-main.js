@@ -7,7 +7,7 @@
 
   const CHANNEL = "DFMP_EXT_BRIDGE_V2";
   const STORAGE_PREFIX = "dfmp_v1_";
-  const EXT_VERSION = "2.2.5";
+  const EXT_VERSION = "2.2.6";
   let reqCounter = 1;
   let coreVersionHint = EXT_VERSION;
   const pendingReqs = new Map();

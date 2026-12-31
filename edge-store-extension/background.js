@@ -5,7 +5,7 @@
 "use strict";
 
 const PLUGINS_KEY = "dfmp_edge_store_plugins_v2";
-const EXT_VERSION = "2.2.5";
+const EXT_VERSION = "2.2.6";
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (!msg || typeof msg !== "object") return false;

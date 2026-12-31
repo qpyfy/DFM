@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="244" viewBox="0 0 300 244" role="img" aria-label="ERP 日期防呆快查">
+  <defs>
+    <linearGradient id="top-erp-date-guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ebebea"/>
+      <stop offset="52%" stop-color="#f9f9f8"/>
+      <stop offset="100%" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="front-erp-date-guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7f7f6"/>
+      <stop offset="100%" stop-color="#eaeae8"/>
+    </linearGradient>
+    <linearGradient id="tok-erp-date-guard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f3f3f1"/>
+    </linearGradient>
+    <filter id="blurFar-erp-date-guard" x="-25%" y="-30%" width="150%" height="220%">
+      <feGaussianBlur stdDeviation="11"/>
+    </filter>
+    <filter id="blurMid-erp-date-guard" x="-20%" y="-30%" width="140%" height="200%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+    <filter id="blurTight-erp-date-guard" x="-20%" y="-40%" width="140%" height="220%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+    <filter id="tokSh-erp-date-guard" x="-35%" y="-25%" width="170%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.14"/>
+    </filter>
+    
+  </defs>
+
+  <!-- Seamless pure white gallery wall (zero outer box border!) -->
+  <rect width="300" height="244" fill="#ffffff"/>
+
+  <!-- Subtle architectural wall seam shadow behind back edge of shelf -->
+  <line x1="58" y1="108" x2="242" y2="108" stroke="#000000" stroke-opacity="0.08" stroke-width="1"/>
+
+  <!-- 3-Tier Realistic Museum Black Cast Shadow below the protruding shelf -->
+  <polygon points="44,154 256,154 248,182 52,182" fill="#000000" fill-opacity="0.11" filter="url(#blurFar-erp-date-guard)"/>
+  <polygon points="39,153 261,153 256,168 44,168" fill="#000000" fill-opacity="0.18" filter="url(#blurMid-erp-date-guard)"/>
+  <rect x="38" y="153" width="224" height="4" rx="2" fill="#000000" fill-opacity="0.24" filter="url(#blurTight-erp-date-guard)"/>
+
+  <!-- True 1-Point Perspective Protruding White Architectural Shelf -->
+  <polygon points="58,108 242,108 264,136 36,136" fill="url(#top-erp-date-guard)" stroke="rgba(0,0,0,0.09)" stroke-width="0.9" stroke-linejoin="round"/>
+  
+
+  <!-- Front extruded vertical slab lip + razor-sharp overhead light bevel -->
+  <rect x="36" y="136" width="228" height="18" rx="2" fill="url(#front-erp-date-guard)" stroke="rgba(0,0,0,0.09)" stroke-width="0.9"/>
+  <line x1="37" y1="136.6" x2="263" y2="136.6" stroke="#ffffff" stroke-width="1.2"/>
+
+  <!-- Grounded Contact Shadow of Trophy Token on the Shelf Top Plane -->
+  <ellipse cx="150.0" cy="129.0" rx="31" ry="6.2" fill="#000000" fill-opacity="0.22" filter="url(#blurTight-erp-date-guard)"/>
+  <ellipse cx="154.0" cy="131.0" rx="34" ry="7.5" fill="#000000" fill-opacity="0.09" filter="url(#blurMid-erp-date-guard)"/>
+
+  <!-- Sculpted Freestanding Porcelain Trophy Token with Subtle 3D Base Rim -->
+  <g filter="url(#tokSh-erp-date-guard)">
+    <rect x="118.0" y="63.0" width="64" height="68" rx="16" fill="url(#tok-erp-date-guard)" stroke="rgba(0,0,0,0.11)" stroke-width="1"/>
+    <rect x="119.5" y="64.5" width="61" height="65" rx="14.5" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="1"/>
+  </g>
+  <g transform="translate(136.0, 83.0) scale(1.1667)" fill="none" stroke="#111113" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="4.5" width="18" height="16.5" rx="2.5"></rect><line x1="16" y1="2.5" x2="16" y2="6.5"></line><line x1="8" y1="2.5" x2="8" y2="6.5"></line><line x1="3" y1="10" x2="21" y2="10"></line><polyline points="9 15.2 11.2 17.4 15.5 13.1"></polyline>
+  </g>
+
+  <!-- Museum Gallery Placard Typography (clean, quiet, zero clutter) -->
+  <text x="150" y="188" text-anchor="middle" fill="#8e8e93" font-size="9.5" font-weight="600" letter-spacing="1.4" font-family="Consolas,Menlo,Monaco,monospace">04 / DATE GUARD</text>
+  <text x="150" y="208" text-anchor="middle" fill="#111113" font-size="14.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">ERP 日期防呆快查</text>
+  <text x="150" y="225" text-anchor="middle" fill="#71717a" font-size="10.5" font-weight="500" font-family="Consolas,Menlo,Monaco,monospace">v1.0.0</text>
+</svg>
