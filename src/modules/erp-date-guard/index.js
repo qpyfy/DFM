@@ -1,5 +1,5 @@
 /**
- * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.0.0 · SDK v1)
+ * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.1.0 · SDK v1)
  * 1. Date-Range Auto-Guard & Native Left-Sidebar Quick Shifter:
  *    - Auto-aligns date-range search fields (确认时间 / 交期) whenever span > 3 months
  *    - Embeds shortcuts natively into the LEFT sidebar of Element UI's date-picker popup on click (zero hover clutter)
@@ -346,7 +346,7 @@
       const txt = (el.textContent || "").replace(/\s+/g, " ").trim();
       if (!txt || txt.length > 22) continue;
       seenEl.add(el);
-      actions.push({ text: txt, el, isPrimaryBtn: /el-button--primary|ant-btn-primary/i.test(String(el.className || "")) });
+      actions.push({ text: txt, el, isPrimaryBtn: el.tagName === "BUTTON" || /el-button|ant-btn/i.test(String(el.className || "")) });
     }
 
     // Collect pure display text excluding action button labels so specs stay crisp!
@@ -372,35 +372,181 @@
     return { text: rawText, fullText, actions, td: valTd };
   }
 
-  function findOrderDetailTable() {
-    const tables = document.querySelectorAll("table");
-    const markers = ["SMT订单编号", "BOM清单", "DFM结果", "板材类型", "贴片数量", "PCB订单编号", "客户编号", "元器件焊点", "元器件总数", "订单备注"];
-    for (const tbl of tables) {
-      if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
-      if (tbl.rows.length < 6) continue;
-      const txt = tbl.textContent || "";
-      let hits = 0;
-      for (const m of markers) {
-        if (txt.includes(m)) hits++;
-      }
-      if (hits >= 4) return tbl;
+  const KNOWN_DETAIL_LABELS = new Set([
+    "SMT订单编号", "SMT主要焊料", "BOM清单", "DFM结果", "订单备注", "工艺路径",
+    "个性化需求", "个性化服务详情", "是否开治具", "板材类型", "板子层数",
+    "元器件焊点", "板子尺寸", "板子厚度", "焊盘喷镀", "是否为返单", "装配位置",
+    "手焊层", "元器件总数", "交期修改", "交期变更原因", "坐标文件", "SMT病历单",
+    "QC记录", "贴片流水线进板尺寸", "客户编号", "贴片数量", "PCB订单编号",
+    "贴片层(SMT)", "插件层(THT)", "生产确认状态", "PCB拼版方式", "PCB工程文件",
+    "坐标拼版方式", "是否有X-ray", "订单联系人", "订单联系电话", "技术联系人", "技术联系电话"
+  ]);
+
+  function resolveLabelWithSibling(el, expectedLabel) {
+    let cur = el;
+    for (let up = 0; cur && up < 4; up++, cur = cur.parentElement) {
+      if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) return null;
+      if (normLabel(cur.textContent) !== expectedLabel) break;
+      if (cur.nextElementSibling) return cur;
     }
     return null;
   }
 
-  function parseOrderDetailTable(tbl) {
-    const fields = new Map(); // normLabel -> { label, text, fullText, actions, td }
+  function findAnchorLabelEl() {
+    const anchors = ["SMT订单编号", "SMT主要焊料", "BOM清单"];
+    const nodes = document.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
+    for (const target of anchors) {
+      for (const el of nodes) {
+        if (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+        if (el.children.length > 4) continue;
+        if (normLabel(el.textContent) !== target) continue;
+        const resolved = resolveLabelWithSibling(el, target);
+        if (!resolved || !isElementVisible(resolved)) continue;
+        return resolved;
+      }
+    }
+    return null;
+  }
+
+  function countDetailMarkers(text) {
+    if (!text) return 0;
+    let hits = 0;
+    for (const k of KNOWN_DETAIL_LABELS) {
+      if (text.includes(k)) hits++;
+      if (hits >= 8) return hits;
+    }
+    return hits;
+  }
+
+  function hasForeignPageChrome(el) {
+    return Boolean(el && el.querySelector && el.querySelector(".el-pagination, .ant-pagination, .el-table__header-wrapper, .el-form"));
+  }
+
+  function collectUnwrappedDetailRows(parentEl, anchorEl) {
+    const children = Array.from(parentEl.children);
+    const startIdx = children.findIndex((c) => c === anchorEl || c.contains(anchorEl));
+    if (startIdx < 0) return null;
+    const refChild = children[startIdx];
+    const refTag = refChild.tagName;
+    const refCls = String(refChild.className || "").trim();
+
+    const isDetailSibling = (c) => {
+      if (!c || c.id === "dfm-platform-root") return false;
+      if (c.classList && (c.classList.contains("dfmp-berp-shell") || c.classList.contains("el-pagination") || c.classList.contains("ant-pagination"))) return false;
+      if (hasForeignPageChrome(c)) return false;
+      const txt = c.textContent || "";
+      if (countDetailMarkers(txt) >= 1) return true;
+      if (refCls && c.tagName === refTag && String(c.className || "").trim() === refCls) return true;
+      return false;
+    };
+
+    const rows = [refChild];
+    for (let i = startIdx - 1; i >= 0; i--) {
+      if (isDetailSibling(children[i])) rows.unshift(children[i]);
+      else break;
+    }
+    for (let i = startIdx + 1; i < children.length; i++) {
+      if (isDetailSibling(children[i])) rows.push(children[i]);
+      else break;
+    }
+    const combinedText = rows.map((r) => r.textContent || "").join(" ");
+    return (rows.length >= 3 && countDetailMarkers(combinedText) >= 5) ? rows : null;
+  }
+
+  function findOrderDetailContainer() {
+    // 1) Fast path: standard HTML <table>
+    const tables = document.querySelectorAll("table");
+    for (const tbl of tables) {
+      if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+      if (tbl.rows.length < 5) continue;
+      if (countDetailMarkers(tbl.textContent || "") >= 5 && isElementVisible(tbl)) {
+        return { container: tbl, origNodes: [tbl], anchorEl: null };
+      }
+    }
+
+    // 2) Universal path: Element UI <el-row>/<el-col>, <el-descriptions>, single-row <table>s, or flex/grid <div> layouts!
+    const anchorEl = findAnchorLabelEl();
+    if (!anchorEl) return null;
+
+    let cur = anchorEl.parentElement;
+    let best = null;
+    for (let depth = 0; cur && cur !== document.body && cur !== document.documentElement && depth < 12; depth++, cur = cur.parentElement) {
+      if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) return null;
+      const hits = countDetailMarkers(cur.textContent || "");
+      if (hits >= 5) {
+        const hasChrome = hasForeignPageChrome(cur);
+        if (hasChrome) {
+          if (best) break;
+          // Rows are direct siblings of pagination/table without an extra wrapper!
+          const siblingRows = collectUnwrappedDetailRows(cur, anchorEl);
+          if (siblingRows) {
+            return { container: siblingRows[0], origNodes: siblingRows, anchorEl };
+          }
+          break;
+        }
+        best = cur;
+        if (hits >= 8) break;
+      }
+    }
+    return best ? { container: best, origNodes: [best], anchorEl } : null;
+  }
+
+  function looksLikeGrayLabelBg(el) {
+    try {
+      const bg = getComputedStyle(el).backgroundColor || "";
+      const m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return false;
+      const r = +m[1], g = +m[2], b = +m[3];
+      // Native ERP label cells are light cool-gray (#d8dfe8 ~ #eef2f7), NOT pure white (255,255,255) or transparent
+      return (r < 248 || g < 248 || b < 248) && r > 175 && g > 175 && b > 175;
+    } catch {
+      return false;
+    }
+  }
+
+  function parseOrderDetailNodes(origNodes, anchorEl) {
+    const fields = new Map();
     const orderedKeys = [];
-    for (const tr of Array.from(tbl.rows)) {
-      const cells = Array.from(tr.cells);
-      if (cells.length < 2) continue;
-      for (let i = 0; i < cells.length - 1; i += 2) {
-        const keyCell = cells[i];
-        const valCell = cells[i + 1];
-        const k = normLabel(keyCell.textContent);
-        if (!k || k.length > 20) continue;
-        const payload = extractCellPayload(valCell);
-        if (!fields.has(k)) orderedKeys.push(k);
+    const nodesList = Array.isArray(origNodes) ? origNodes : [origNodes];
+
+    if (nodesList.length === 1 && nodesList[0].tagName === "TABLE") {
+      const tbl = nodesList[0];
+      for (const tr of Array.from(tbl.rows)) {
+        const cells = Array.from(tr.cells);
+        if (cells.length < 2) continue;
+        for (let i = 0; i < cells.length - 1; i += 2) {
+          const k = normLabel(cells[i].textContent);
+          if (!k || k.length > 20) continue;
+          const payload = extractCellPayload(cells[i + 1]);
+          if (!fields.has(k)) orderedKeys.push(k);
+          fields.set(k, { label: k, ...payload });
+        }
+      }
+      return { fields, orderedKeys };
+    }
+
+    // Universal DOM pair extraction for <div> / .el-row / .el-col / CSS grid / flex / multi-table layouts
+    const anchorClass = anchorEl ? String(anchorEl.className || "").trim() : "";
+    for (const root of nodesList) {
+      const candidates = root.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
+      for (const el of candidates) {
+        if (el.children.length > 4) continue;
+        const k = normLabel(el.textContent);
+        if (!k || k.length > 18 || fields.has(k)) continue;
+
+        const labelEl = resolveLabelWithSibling(el, k);
+        if (!labelEl) continue;
+        const valEl = labelEl.nextElementSibling;
+        if (!valEl) continue;
+
+        const isKnown = KNOWN_DETAIL_LABELS.has(k);
+        const sameClass = Boolean(anchorClass && String(labelEl.className || "").trim() === anchorClass);
+        if (!isKnown && !(sameClass && looksLikeGrayLabelBg(labelEl))) continue;
+        // Avoid capturing a value cell whose own text accidentally equals a label name
+        if (labelEl.previousElementSibling && KNOWN_DETAIL_LABELS.has(normLabel(labelEl.previousElementSibling.textContent))) continue;
+
+        const payload = extractCellPayload(valEl);
+        orderedKeys.push(k);
         fields.set(k, { label: k, ...payload });
       }
     }
@@ -450,7 +596,7 @@
     id: "erp-date-guard",
     name: "更好的ERP",
     shortName: "更好的ERP",
-    version: "2.0.0",
+    version: "2.1.0",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
@@ -503,7 +649,9 @@
       let sideRenderedListRef = null;
 
       // Order detail redesign state
-      let currentOrderTable = null;
+      let currentOrderContainer = null;
+      let currentOrderOrigNodes = [];
+      let currentOrderAnchor = null;
       let orderShellEl = null;
       let orderSig = "";
       let secondaryExpanded = false; // Default collapsed!
@@ -511,7 +659,7 @@
       let linkEditorOpen = false;
       let liveActionRegistry = [];
 
-      /* ===== Self-Contained CSS (Zero Emoji, Clean Native ERP Aesthetic + Side Panel Theme Sync) ===== */
+      /* ===== Self-Contained Native ERP Flat Table CSS (Matches JLC ERP Visual Language 1:1!) ===== */
       let inlineStyleEl = document.getElementById("dfmp-berp-inline-style");
       if (!inlineStyleEl) {
         inlineStyleEl = document.createElement("style");
@@ -528,75 +676,50 @@
           .dfmp-dg-left-rail .dfmp-dg-el-group{margin-top:0;padding-top:0;border-top:none;}
           .dfmp-dg-btn.is-danger:hover{border-color:#f87171;color:#dc2626;background:rgba(239,68,68,0.12);}
 
-          /* Order Detail 3-Layer Redesign */
+          /* Order Detail 3-Layer Native ERP Flat Table Style (Minimal Visual Delta!) */
           .dfmp-berp-orig-hidden{display:none !important;}
-          .dfmp-berp-shell{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#1e293b;}
-          .dfmp-berp-section{background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,0.04);overflow:hidden;}
-          .dfmp-berp-sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;}
-          .dfmp-berp-sec-title{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#0f172a;}
-          .dfmp-berp-sec-title svg{color:#2563eb;flex:0 0 auto;}
-          .dfmp-berp-sec-sub{font-size:11.5px;color:#64748b;font-weight:500;}
-          .dfmp-berp-sec-right{display:inline-flex;align-items:center;gap:6px;}
+          .dfmp-berp-shell{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px;font-family:inherit;font-size:13px;color:#303133;}
+          .dfmp-berp-box{background:#ffffff;border:1px solid #d7dee7;border-radius:2px;overflow:hidden;}
+          .dfmp-berp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 12px 5px 9px;background:#eef2f7;border-left:3px solid #409eff;border-bottom:1px solid #d7dee7;font-size:13px;font-weight:700;color:#303133;}
+          .dfmp-berp-bar-l{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}
+          .dfmp-berp-bar-sub{font-size:12px;font-weight:400;color:#606266;}
+          .dfmp-berp-bar-r{display:inline-flex;align-items:center;gap:10px;padding-right:42px;}
+          .dfmp-berp-order-code{font-family:Consolas,Menlo,monospace;font-size:13.5px;font-weight:700;color:#303133;cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+          .dfmp-berp-order-code:hover{color:#409eff;}
+          .dfmp-berp-tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border-radius:2px;font-size:11.5px;font-weight:500;border:1px solid #d7dee7;background:#ffffff;color:#606266;}
+          .dfmp-berp-tag.is-warn{background:#fdf6ec;border-color:#f5dab1;color:#e6a23c;font-weight:600;}
+          .dfmp-berp-text-btn{border:none;background:transparent;padding:0;margin:0;color:#409eff;font-size:12.5px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px;text-decoration:none;}
+          .dfmp-berp-text-btn:hover{color:#66b1ff;text-decoration:underline;}
 
-          /* Hero strip inside Action Zone */
-          .dfmp-berp-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 50px 10px 14px;background:linear-gradient(90deg,#f8fafc 0%,#eff6ff 100%);border-bottom:1px solid #e2e8f0;}
-          .dfmp-berp-hero-left{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
-          .dfmp-berp-order-id{display:inline-flex;align-items:center;gap:5px;font-family:Consolas,Menlo,monospace;font-size:16px;font-weight:800;color:#0f172a;cursor:pointer;padding:2px 6px;border-radius:6px;transition:background 0.14s;}
-          .dfmp-berp-order-id:hover{background:rgba(37,99,235,0.10);color:#1d4ed8;}
-          .dfmp-berp-badge{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font-size:11.5px;font-weight:600;border:1px solid transparent;white-space:nowrap;}
-          .dfmp-berp-badge.is-blue{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
-          .dfmp-berp-badge.is-warn{background:#fffbeb;color:#b45309;border-color:#fde68a;}
-          .dfmp-berp-badge.is-ok{background:#ecfdf5;color:#047857;border-color:#a7f3d0;}
-          .dfmp-berp-badge.is-gray{background:#f1f5f9;color:#475569;border-color:#cbd5e1;}
-          .dfmp-berp-mini-btn{height:24px;padding:0 9px;border-radius:6px;border:1px solid #cbd5e1;background:#ffffff;color:#334155;font-size:11.5px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:all 0.14s;}
-          .dfmp-berp-mini-btn:hover{border-color:#3b82f6;color:#2563eb;background:#eff6ff;}
-          .dfmp-berp-mini-btn.active{background:#2563eb;border-color:#2563eb;color:#ffffff;}
+          /* Native ERP 4-column flat bordered table */
+          .dfmp-berp-tbl{width:100%;border-collapse:collapse;table-layout:fixed;background:#ffffff;font-size:13px;color:#303133;}
+          .dfmp-berp-tbl td{border-bottom:1px solid #e4e8ef;border-right:1px solid #e4e8ef;padding:6px 10px;line-height:1.5;vertical-align:middle;word-break:break-word;}
+          .dfmp-berp-tbl tr:last-child td{border-bottom:none;}
+          .dfmp-berp-tbl td:last-child{border-right:none;}
+          .dfmp-berp-tbl td.k{width:138px;background:#e4e9f0;color:#303133;text-align:center;font-weight:500;}
+          .dfmp-berp-tbl td.v{background:#ffffff;color:#303133;}
+          .dfmp-berp-tbl td.v.is-warn-cell{background:#fdf6ec;color:#606266;}
+          .dfmp-berp-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;}
+          .dfmp-berp-link{border:none;background:transparent;padding:0;color:#409eff;font-size:13px;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:3px;text-decoration:none;white-space:nowrap;}
+          .dfmp-berp-link:hover{color:#66b1ff;text-decoration:underline;}
+          .dfmp-berp-inline-btn{height:22px;padding:0 8px;border-radius:3px;border:1px solid #409eff;background:#409eff;color:#ffffff;font-size:11.5px;font-family:inherit;cursor:pointer;margin-left:6px;}
+          .dfmp-berp-inline-btn:hover{background:#66b1ff;border-color:#66b1ff;}
 
-          /* Layer 1 Action & Quick Links rows */
-          .dfmp-berp-zone-body{padding:11px 14px;display:flex;flex-direction:column;gap:10px;}
-          .dfmp-berp-act-row{display:flex;align-items:flex-start;gap:10px;}
-          .dfmp-berp-row-tag{flex:0 0 74px;font-size:11.5px;font-weight:700;color:#64748b;line-height:28px;text-align:right;}
-          .dfmp-berp-pill-wrap{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
-          .dfmp-berp-act-btn{height:28px;padding:0 11px;border-radius:6px;border:1px solid #dbe3ef;background:#f8fafc;color:#1e293b;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all 0.14s;text-decoration:none;}
-          .dfmp-berp-act-btn:hover{border-color:#3b82f6;background:#eff6ff;color:#1d4ed8;}
-          .dfmp-berp-act-btn.is-link{background:#f0f9ff;border-color:#bae6fd;color:#0369a1;}
-          .dfmp-berp-act-btn.is-link:hover{background:#e0f2fe;border-color:#0284c7;color:#075985;}
-          .dfmp-berp-act-btn.is-primary{background:#2563eb;border-color:#2563eb;color:#ffffff;}
-          .dfmp-berp-act-btn.is-primary:hover{background:#1d4ed8;border-color:#1d4ed8;color:#ffffff;}
+          /* Collapsible Secondary Data Zone */
+          .dfmp-berp-bar.is-toggle{cursor:pointer;user-select:none;border-bottom:none;}
+          .dfmp-berp-bar.is-toggle:hover{background:#dce3ec;}
+          .dfmp-berp-box.is-open .dfmp-berp-bar.is-toggle{border-bottom:1px solid #d7dee7;}
+          .dfmp-berp-chev{display:inline-flex;align-items:center;transition:transform 0.16s ease;color:#606266;}
+          .dfmp-berp-box.is-open .dfmp-berp-chev{transform:rotate(180deg);}
+          .dfmp-berp-sec-body{display:none;}
+          .dfmp-berp-box.is-open .dfmp-berp-sec-body{display:block;}
 
-          /* Inline quick-link URL editor */
-          .dfmp-berp-link-cfg{margin-top:4px;padding:10px 12px;border-radius:8px;background:#f8fafc;border:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:7px;}
-          .dfmp-berp-link-cfg-row{display:flex;align-items:center;gap:6px;font-size:12px;}
-          .dfmp-berp-link-cfg-row input{height:26px;padding:0 8px;border-radius:5px;border:1px solid #cbd5e1;font-size:11.5px;font-family:Consolas,monospace;color:#0f172a;background:#fff;}
-          .dfmp-berp-link-cfg-row input.lbl-in{width:96px;font-family:inherit;font-weight:600;}
+          /* Inline quick-link config row */
+          .dfmp-berp-link-cfg{padding:8px 12px;background:#f7f9fc;border-top:1px solid #e4e8ef;display:flex;flex-direction:column;gap:6px;font-size:12px;}
+          .dfmp-berp-link-cfg-row{display:flex;align-items:center;gap:6px;}
+          .dfmp-berp-link-cfg-row input{height:26px;padding:0 8px;border-radius:3px;border:1px solid #dcdfe6;font-size:12px;font-family:Consolas,monospace;color:#303133;background:#fff;}
+          .dfmp-berp-link-cfg-row input.lbl-in{width:96px;font-family:inherit;}
           .dfmp-berp-link-cfg-row input.url-in{flex:1;}
-
-          /* Layer 2 Order Detail Notices & Structured Spec Grid */
-          .dfmp-berp-notices{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
-          .dfmp-berp-notice{display:flex;align-items:flex-start;gap:8px;padding:8px 11px;border-radius:7px;font-size:12.5px;line-height:1.5;border:1px solid #e2e8f0;background:#f8fafc;}
-          .dfmp-berp-notice.is-important{background:#fffbeb;border-color:#fde68a;border-left:3.5px solid #f59e0b;color:#78350f;}
-          .dfmp-berp-notice.is-note{background:#f0f9ff;border-color:#bae6fd;border-left:3.5px solid #0284c7;color:#0c4a6e;}
-          .dfmp-berp-notice-k{flex:0 0 auto;font-weight:700;display:inline-flex;align-items:center;gap:4px;}
-          .dfmp-berp-notice-v{flex:1;white-space:pre-line;word-break:break-word;}
-
-          .dfmp-berp-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
-          @media (max-width: 1180px){.dfmp-berp-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
-          @media (max-width: 820px){.dfmp-berp-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-          .dfmp-berp-kv{display:flex;flex-direction:column;gap:3px;padding:8px 10px;border-radius:7px;background:#f8fafc;border:1px solid #e8eef5;min-width:0;}
-          .dfmp-berp-kv.is-wide{grid-column:span 2;}
-          .dfmp-berp-kv-k{font-size:11px;color:#64748b;font-weight:600;}
-          .dfmp-berp-kv-v{font-size:12.5px;color:#0f172a;font-weight:600;line-height:1.45;word-break:break-word;display:flex;flex-wrap:wrap;align-items:center;gap:5px;}
-          .dfmp-berp-kv-v.is-empty{color:#94a3b8;font-weight:400;}
-          .dfmp-berp-inline-act{height:21px;padding:0 7px;border-radius:4px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;}
-          .dfmp-berp-inline-act:hover{background:#2563eb;border-color:#2563eb;color:#ffffff;}
-
-          /* Layer 3 Collapsible Secondary Section */
-          .dfmp-berp-sec-toggle{cursor:pointer;user-select:none;transition:background 0.14s;}
-          .dfmp-berp-sec-toggle:hover{background:#f1f5f9;}
-          .dfmp-berp-chev{display:inline-flex;align-items:center;transition:transform 0.18s ease;color:#64748b;}
-          .dfmp-berp-section.is-open .dfmp-berp-chev{transform:rotate(180deg);}
-          .dfmp-berp-collapse-body{display:none;padding:11px 14px;}
-          .dfmp-berp-section.is-open .dfmp-berp-collapse-body{display:block;}
         `;
         (document.head || document.documentElement).appendChild(inlineStyleEl);
       }
@@ -616,13 +739,13 @@
       });
 
       function updateDockState() {
-        const activeCount = tracked.size + (currentOrderTable && orderRedesignOn ? 1 : 0);
+        const activeCount = tracked.size + (currentOrderContainer && orderRedesignOn ? 1 : 0);
         ui.setButtonActive(autoGuard || orderRedesignOn || sidePanelOpen);
         ui.setButtonBadge(activeCount > 0 ? activeCount : 0);
       }
 
       /* =========================================================================
-       * PART A: Order Detail 3-Layer Redesign (功能区 / 订单详情区 / 次要数据区)
+       * PART A: Order Detail 3-Layer Native Flat Table Redesign
        * ========================================================================= */
       function resolveTemplateUrl(tpl, vars) {
         return String(tpl || "")
@@ -632,27 +755,74 @@
       }
 
       function unmountOrderRedesign() {
-        if (currentOrderTable) {
-          currentOrderTable.classList.remove("dfmp-berp-orig-hidden");
+        for (const n of currentOrderOrigNodes) {
+          if (n && n.classList) n.classList.remove("dfmp-berp-orig-hidden");
         }
         if (orderShellEl && orderShellEl.parentElement) {
           orderShellEl.remove();
         }
         orderShellEl = null;
-        currentOrderTable = null;
+        currentOrderContainer = null;
+        currentOrderOrigNodes = [];
+        currentOrderAnchor = null;
         orderSig = "";
         liveActionRegistry = [];
       }
 
-      function renderOrderDetailShell(tbl, forceRebuild) {
-        if (!orderRedesignOn || !tbl || !document.contains(tbl)) {
+      function buildNativePairsRowsHtml(items) {
+        const rows = [];
+        for (let i = 0; i < items.length; i++) {
+          const a = items[i];
+          if (a.fullRow) {
+            rows.push(`
+              <tr>
+                <td class="k">${esc(a.label)}</td>
+                <td class="v ${a.warn ? "is-warn-cell" : ""}" colspan="3" style="white-space:pre-line;">${esc(a.text || "")}${(a.inlineActs || []).map((ia) => `<button type="button" class="dfmp-berp-inline-btn" data-proxy-act="${ia.aid}">${esc(ia.text)}</button>`).join("")}</td>
+              </tr>
+            `);
+            continue;
+          }
+          const b = (i + 1 < items.length && !items[i + 1].fullRow) ? items[++i] : null;
+          const renderVal = (item) => {
+            if (!item) return "";
+            const txtHtml = esc(item.text || "").replace(/\n/g, "<br/>");
+            const btnsHtml = (item.inlineActs || []).map((ia) => {
+              const cls = ia.isPrimaryBtn ? "dfmp-berp-inline-btn" : "dfmp-berp-link";
+              const sp = ia.isPrimaryBtn ? "" : ' style="margin-left:8px;"';
+              return `<button type="button" class="${cls}"${sp} data-proxy-act="${ia.aid}">${esc(ia.text)}</button>`;
+            }).join("");
+            return `${txtHtml}${btnsHtml}`;
+          };
+          if (b) {
+            rows.push(`
+              <tr>
+                <td class="k">${esc(a.label)}</td>
+                <td class="v ${a.warn ? "is-warn-cell" : ""}">${renderVal(a)}</td>
+                <td class="k">${esc(b.label)}</td>
+                <td class="v ${b.warn ? "is-warn-cell" : ""}">${renderVal(b)}</td>
+              </tr>
+            `);
+          } else {
+            rows.push(`
+              <tr>
+                <td class="k">${esc(a.label)}</td>
+                <td class="v ${a.warn ? "is-warn-cell" : ""}" colspan="3">${renderVal(a)}</td>
+              </tr>
+            `);
+          }
+        }
+        return rows.join("");
+      }
+
+      function renderOrderDetailShell(container, origNodes, anchorEl, forceRebuild) {
+        const nodesList = Array.isArray(origNodes) && origNodes.length ? origNodes : (container ? [container] : []);
+        if (!orderRedesignOn || !container || !document.contains(container) || !nodesList.length) {
           if (orderShellEl) unmountOrderRedesign();
           return;
         }
-        const parsed = parseOrderDetailTable(tbl);
-        if (parsed.orderedKeys.length < 6) return;
+        const parsed = parseOrderDetailNodes(nodesList, anchorEl);
+        if (parsed.orderedKeys.length < 5) return;
 
-        // Lightweight signature to avoid unnecessary re-renders
         const sigParts = [
           showingOrigTable ? "orig" : "layered",
           secondaryExpanded ? "open" : "closed",
@@ -663,43 +833,43 @@
           sigParts.push(`${k}=${f.fullText}`);
         }
         const nextSig = sigParts.join("|");
-        if (!forceRebuild && currentOrderTable === tbl && orderShellEl && document.contains(orderShellEl) && nextSig === orderSig) {
+        if (!forceRebuild && currentOrderContainer === container && orderShellEl && document.contains(orderShellEl) && nextSig === orderSig) {
           return;
         }
 
-        if (currentOrderTable && currentOrderTable !== tbl) {
-          currentOrderTable.classList.remove("dfmp-berp-orig-hidden");
+        const newlyDetected = !currentOrderContainer || currentOrderContainer !== container;
+        if (newlyDetected && currentOrderOrigNodes.length) {
+          for (const n of currentOrderOrigNodes) {
+            if (n && n.classList) n.classList.remove("dfmp-berp-orig-hidden");
+          }
         }
-        currentOrderTable = tbl;
+        currentOrderContainer = container;
+        currentOrderOrigNodes = nodesList;
+        currentOrderAnchor = anchorEl;
         orderSig = nextSig;
 
         if (!orderShellEl || !document.contains(orderShellEl)) {
           orderShellEl = document.createElement("div");
           orderShellEl.className = "dfmp-berp-shell";
-          tbl.parentElement.insertBefore(orderShellEl, tbl);
+          nodesList[0].parentElement.insertBefore(orderShellEl, nodesList[0]);
         }
 
-        tbl.classList.toggle("dfmp-berp-orig-hidden", !showingOrigTable);
+        for (const n of nodesList) {
+          if (n && n.classList) n.classList.toggle("dfmp-berp-orig-hidden", !showingOrigTable);
+        }
 
-        // Extract core identifiers for hero bar & quick-link substitution
         const fSmt = parsed.fields.get("SMT订单编号");
         const fPcb = parsed.fields.get("PCB订单编号");
         const fCust = parsed.fields.get("客户编号");
-        const fConfirm = parsed.fields.get("生产确认状态");
-        const fFixture = parsed.fields.get("是否开治具");
-        const fRepeat = parsed.fields.get("是否为返单");
         const fCustom = parsed.fields.get("个性化需求");
 
         const smtRaw = fSmt ? fSmt.text : "";
         const smtCodeMatch = smtRaw.match(/[A-Za-z]{2,}\d{6,}/);
         const smtOrder = smtCodeMatch ? smtCodeMatch[0] : smtRaw.split(/[（(]/)[0].trim();
-        const smtTypeMatch = smtRaw.match(/[（(]([^)）]+)[)）]/);
-        const smtType = smtTypeMatch ? smtTypeMatch[1] : "";
         const pcbOrder = fPcb ? fPcb.text.trim() : "";
         const customerCode = fCust ? fCust.text.trim() : "";
         const tplVars = { smtOrder, pcbOrder, customerCode };
 
-        // Register clickable proxies safely
         liveActionRegistry = [];
         const regAct = (el) => {
           const idx = liveActionRegistry.length;
@@ -707,10 +877,10 @@
           return idx;
         };
 
-        // Collect all Layer-1 native actions (from SMT订单编号, BOM清单, DFM结果, 坐标文件, 病历单, QC, 拼版, 工程文件, etc.)
+        // Layer 1 native actions (all links/buttons extracted from original detail)
         const nativeActions = [];
         const actionSourceKeys = [
-          "SMT订单编号", "DFM结果", "BOM清单", "坐标文件",
+          "SMT订单编号", "BOM清单", "DFM结果", "坐标文件",
           "PCB拼版方式", "板子尺寸", "PCB工程文件", "SMT病历单",
           "QC记录", "个性化服务详情", "交期变更原因"
         ];
@@ -718,16 +888,13 @@
           const f = parsed.fields.get(k);
           if (!f || !f.actions.length) continue;
           for (const a of f.actions) {
-            const aid = regAct(a.el);
             nativeActions.push({
-              aid,
-              label: buildActionChipLabel(k, a.text),
-              isPrimary: k === "DFM结果" || (k === "BOM清单" && /对比/.test(a.text))
+              aid: regAct(a.el),
+              label: buildActionChipLabel(k, a.text)
             });
           }
         }
 
-        // Detect live PCB / 钢网 tabs already present on the page (so clicking jumps natively without even opening a new tab!)
         const pageTabs = detectPageNavTargets();
         const quickLinkItems = customLinks.map((lnk) => {
           const tabRe = lnk.matchTab instanceof RegExp
@@ -739,57 +906,60 @@
           return { ...lnk, liveTabIdx, liveTabLabel: liveTab ? liveTab.label : "", resolvedUrl };
         });
 
-        // Build Layer 2 (订单详情区): Notices + Core Spec Grid
-        const notices = [];
-        for (const nk of ["个性化需求", "订单备注"]) {
-          const f = parsed.fields.get(nk);
-          if (f && f.text) {
-            const isNeed = nk === "个性化需求" && /需要|是|检查|报告|注意/i.test(f.text);
-            notices.push({ label: nk, text: f.text, important: isNeed });
-          }
-        }
+        // Layer 2 (订单详情区): Native 4-column table rows (matching original ERP visual style!)
+        const primaryRowsOrder = [
+          "SMT订单编号", "SMT主要焊料",
+          "订单备注", "工艺路径",
+          "个性化需求",
+          "贴片数量", "生产确认状态",
+          "贴片层(SMT)", "装配位置",
+          "插件层(THT)", "手焊层",
+          "板材类型", "板子层数",
+          "板子厚度", "焊盘喷镀",
+          "板子尺寸", "坐标拼版方式",
+          "元器件总数", "元器件焊点",
+          "交期修改", "是否开治具",
+          "客户编号", "PCB订单编号"
+        ];
+        const primaryItems = [];
+        const secondaryItems = [];
+        const consumed = new Set([...ACTION_ONLY_LABELS]);
 
-        const primaryCards = [];
-        const secondaryCards = [];
-        const consumed = new Set(["SMT订单编号", ...ACTION_ONLY_LABELS, ...NOTICE_LABELS]);
-
-        for (const pk of PRIMARY_DETAIL_ORDER) {
+        for (const pk of primaryRowsOrder) {
           const f = parsed.fields.get(pk);
           if (!f) continue;
           consumed.add(pk);
-          const isWide = pk === "元器件焊点" || pk === "元器件总数" || pk === "SMT主要焊料" || pk === "板子尺寸";
-          primaryCards.push({ ...f, isWide });
+          const isCustomNeed = pk === "个性化需求" && /需要/.test(f.text) && !/不需要/.test(f.text);
+          primaryItems.push({
+            label: f.label,
+            text: f.text,
+            fullRow: pk === "个性化需求",
+            warn: isCustomNeed
+          });
         }
 
         for (const sk of SECONDARY_DETAIL_ORDER) {
           const f = parsed.fields.get(sk);
           if (!f) continue;
           consumed.add(sk);
-          const inlineActs = f.actions.map((a) => ({ text: a.text, aid: regAct(a.el) }));
-          const isWide = sk === "贴片流水线进板尺寸" || sk === "订单联系电话" || sk === "技术联系电话";
-          secondaryCards.push({ ...f, inlineActs, isWide });
+          const inlineActs = f.actions.map((a) => ({ text: a.text, aid: regAct(a.el), isPrimaryBtn: a.isPrimaryBtn }));
+          secondaryItems.push({ label: f.label, text: f.text, inlineActs });
         }
 
-        // Any extra/unknown fields ERP adds in the future go safely into Secondary so NOTHING is ever dropped!
         for (const k of parsed.orderedKeys) {
           if (consumed.has(k)) continue;
           const f = parsed.fields.get(k);
-          const inlineActs = f.actions.map((a) => ({ text: a.text, aid: regAct(a.el) }));
-          secondaryCards.push({ ...f, inlineActs, isWide: (f.text || "").length > 26 });
+          const inlineActs = f.actions.map((a) => ({ text: a.text, aid: regAct(a.el), isPrimaryBtn: a.isPrimaryBtn }));
+          secondaryItems.push({ label: f.label, text: f.text, inlineActs });
         }
 
-        // Status badges in Hero Strip
-        const confirmTxt = fConfirm ? fConfirm.text : "";
-        const confirmIsUnconfirmed = /未确认|待确认/.test(confirmTxt);
-        const needCustom = fCustom && /需要/.test(fCustom.text);
-        const needFixture = fFixture && /是/.test(fFixture.text);
-        const isRepeat = fRepeat && /是/.test(fRepeat.text);
+        const needCustom = fCustom && /需要/.test(fCustom.text) && !/不需要/.test(fCustom.text);
 
         const linkEditorHtml = linkEditorOpen
           ? `<div class="dfmp-berp-link-cfg">
-              <div style="font-size:11.5px;color:#475569;display:flex;justify-content:space-between;align-items:center;">
-                <span>自定义快捷超链接模板（可用变量：<code>{smtOrder}</code> <code>{pcbOrder}</code> <code>{customerCode}</code>；若当前页已有对应标签页将自动优先页内跳转）</span>
-                <button type="button" class="dfmp-berp-mini-btn" id="dfmp-berp-reset-links">恢复默认</button>
+              <div style="color:#606266;display:flex;justify-content:space-between;align-items:center;">
+                <span>自定义快捷超链接（可用变量：<code>{smtOrder}</code> <code>{pcbOrder}</code> <code>{customerCode}</code>）</span>
+                <button type="button" class="dfmp-berp-text-btn" id="dfmp-berp-reset-links">恢复默认</button>
               </div>
               ${customLinks.map((lnk, i) => `
                 <div class="dfmp-berp-link-cfg-row">
@@ -797,113 +967,94 @@
                   <input type="text" class="url-in" data-lidx="${i}" data-lprop="url" value="${esc(lnk.url)}" placeholder="https://..." />
                 </div>
               `).join("")}
-              <div style="display:flex;justify-content:flex-end;gap:6px;">
-                <button type="button" class="dfmp-berp-mini-btn" id="dfmp-berp-cancel-links">取消</button>
-                <button type="button" class="dfmp-berp-mini-btn active" id="dfmp-berp-save-links">保存链接</button>
+              <div style="display:flex;justify-content:flex-end;gap:10px;">
+                <button type="button" class="dfmp-berp-text-btn" style="color:#606266;" id="dfmp-berp-cancel-links">取消</button>
+                <button type="button" class="dfmp-berp-inline-btn" id="dfmp-berp-save-links">保存链接</button>
               </div>
             </div>`
           : "";
 
         orderShellEl.innerHTML = `
-          <!-- LAYER 1: 功能区 -->
-          <section class="dfmp-berp-section">
-            <div class="dfmp-berp-hero">
-              <div class="dfmp-berp-hero-left">
-                <span class="dfmp-berp-order-id" id="dfmp-berp-copy-order" title="点击复制订单号">${esc(smtOrder || "订单详情")}${B_ICONS.copy}</span>
-                ${smtType ? `<span class="dfmp-berp-badge is-blue">${esc(smtType)}</span>` : ""}
-                ${confirmTxt ? `<span class="dfmp-berp-badge ${confirmIsUnconfirmed ? "is-warn" : "is-ok"}">${esc(confirmTxt)}</span>` : ""}
-                ${needCustom ? `<span class="dfmp-berp-badge is-warn">有个性化需求</span>` : ""}
-                ${needFixture ? `<span class="dfmp-berp-badge is-blue">需开治具</span>` : ""}
-                ${isRepeat ? `<span class="dfmp-berp-badge is-ok">返单</span>` : ""}
-                ${pcbOrder ? `<span class="dfmp-berp-badge is-gray">PCB: ${esc(pcbOrder)}</span>` : ""}
-              </div>
-              <div class="dfmp-berp-sec-right">
-                <button type="button" class="dfmp-berp-mini-btn ${linkEditorOpen ? "active" : ""}" id="dfmp-berp-cfg-links" title="自定义 PCB / 钢网等快捷跳转链接">${B_ICONS.settings}<span>配置超链接</span></button>
-                <button type="button" class="dfmp-berp-mini-btn ${showingOrigTable ? "active" : ""}" id="dfmp-berp-toggle-orig" title="切换显示或隐藏 ERP 原始长表格">${B_ICONS.table}<span>${showingOrigTable ? "隐藏原表" : "显示原表"}</span></button>
-              </div>
-            </div>
-            <div class="dfmp-berp-zone-body">
-              <div class="dfmp-berp-act-row">
-                <span class="dfmp-berp-row-tag">快捷直达</span>
-                <div class="dfmp-berp-pill-wrap">
-                  ${quickLinkItems.map((ql) => {
-                    const ico = B_ICONS[ql.icon] || B_ICONS.link;
-                    if (ql.liveTabIdx >= 0) {
-                      return `<button type="button" class="dfmp-berp-act-btn is-link" data-proxy-act="${ql.liveTabIdx}" title="直达当前页「${esc(ql.liveTabLabel)}」">${ico}<span>${esc(ql.label)}</span></button>`;
-                    }
-                    return `<a class="dfmp-berp-act-btn is-link" href="${esc(ql.resolvedUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(ql.resolvedUrl)}">${ico}<span>${esc(ql.label)}</span>${B_ICONS.link}</a>`;
-                  }).join("")}
-                </div>
-              </div>
-              ${nativeActions.length ? `
-              <div class="dfmp-berp-act-row">
-                <span class="dfmp-berp-row-tag">功能操作</span>
-                <div class="dfmp-berp-pill-wrap">
-                  ${nativeActions.map((a) => `
-                    <button type="button" class="dfmp-berp-act-btn ${a.isPrimary ? "is-primary" : ""}" data-proxy-act="${a.aid}">${esc(a.label)}</button>
-                  `).join("")}
-                </div>
-              </div>` : ""}
-              ${linkEditorHtml}
-            </div>
-          </section>
-
-          <!-- LAYER 2: 订单详情区 -->
-          <section class="dfmp-berp-section">
-            <div class="dfmp-berp-sec-head">
-              <span class="dfmp-berp-sec-title">${B_ICONS.doc}<span>订单详情区</span><span class="dfmp-berp-sec-sub">核心工艺、板件规格与生产参数</span></span>
-            </div>
-            <div class="dfmp-berp-zone-body">
-              ${notices.length ? `
-                <div class="dfmp-berp-notices">
-                  ${notices.map((n) => `
-                    <div class="dfmp-berp-notice ${n.important ? "is-important" : "is-note"}">
-                      <span class="dfmp-berp-notice-k">${n.important ? B_ICONS.alert : B_ICONS.doc}${esc(n.label)}：</span>
-                      <span class="dfmp-berp-notice-v">${esc(n.text)}</span>
-                    </div>
-                  `).join("")}
-                </div>` : ""}
-              <div class="dfmp-berp-grid">
-                ${primaryCards.map((c) => `
-                  <div class="dfmp-berp-kv ${c.isWide ? "is-wide" : ""}">
-                    <span class="dfmp-berp-kv-k">${esc(c.label)}</span>
-                    <span class="dfmp-berp-kv-v ${c.text ? "" : "is-empty"}">${esc(c.text || "—")}</span>
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          </section>
-
-          <!-- LAYER 3: 次要数据区（默认折叠） -->
-          <section class="dfmp-berp-section ${secondaryExpanded ? "is-open" : ""}" id="dfmp-berp-secondary">
-            <div class="dfmp-berp-sec-head dfmp-berp-sec-toggle" id="dfmp-berp-toggle-sec">
-              <span class="dfmp-berp-sec-title">
-                ${B_ICONS.layers}
-                <span>次要数据区</span>
-                <span class="dfmp-berp-sec-sub">联系人、流水线进板、返单与 X-ray 等（共 ${secondaryCards.length} 项 · 默认折叠）</span>
+          <!-- 区块 1: 功能区（原生表格风） -->
+          <div class="dfmp-berp-box">
+            <div class="dfmp-berp-bar">
+              <span class="dfmp-berp-bar-l">
+                <span>功能区</span>
+                ${smtOrder ? `<span class="dfmp-berp-order-code" id="dfmp-berp-copy-order" title="点击复制订单号">${esc(smtOrder)}${B_ICONS.copy}</span>` : ""}
+                ${needCustom ? `<span class="dfmp-berp-tag is-warn">有个性化需求</span>` : ""}
               </span>
-              <span class="dfmp-berp-sec-right">
-                <span style="font-size:11.5px;color:#64748b;">${secondaryExpanded ? "收起" : "展开"}</span>
+              <span class="dfmp-berp-bar-r">
+                <button type="button" class="dfmp-berp-text-btn" id="dfmp-berp-cfg-links">${B_ICONS.settings}<span>配置超链接</span></button>
+                <button type="button" class="dfmp-berp-text-btn" id="dfmp-berp-toggle-orig">${B_ICONS.table}<span>${showingOrigTable ? "隐藏原表" : "显示原表"}</span></button>
+              </span>
+            </div>
+            <table class="dfmp-berp-tbl">
+              <tbody>
+                <tr>
+                  <td class="k">快捷跳转</td>
+                  <td class="v" colspan="3">
+                    <div class="dfmp-berp-links">
+                      ${quickLinkItems.map((ql) => {
+                        const ico = B_ICONS[ql.icon] || B_ICONS.link;
+                        if (ql.liveTabIdx >= 0) {
+                          return `<button type="button" class="dfmp-berp-link" data-proxy-act="${ql.liveTabIdx}" title="直达当前页「${esc(ql.liveTabLabel)}」">${ico}<span>${esc(ql.label)}</span></button>`;
+                        }
+                        return `<a class="dfmp-berp-link" href="${esc(ql.resolvedUrl)}" target="_blank" rel="noopener noreferrer" title="${esc(ql.resolvedUrl)}">${ico}<span>${esc(ql.label)}</span>${B_ICONS.link}</a>`;
+                      }).join("")}
+                    </div>
+                  </td>
+                </tr>
+                ${nativeActions.length ? `
+                <tr>
+                  <td class="k">本单功能</td>
+                  <td class="v" colspan="3">
+                    <div class="dfmp-berp-links">
+                      ${nativeActions.map((a) => `<button type="button" class="dfmp-berp-link" data-proxy-act="${a.aid}">${esc(a.label)}</button>`).join("")}
+                    </div>
+                  </td>
+                </tr>` : ""}
+              </tbody>
+            </table>
+            ${linkEditorHtml}
+          </div>
+
+          <!-- 区块 2: 订单详情区（与原 ERP 完全一致的四列平铺表格） -->
+          <div class="dfmp-berp-box">
+            <div class="dfmp-berp-bar">
+              <span class="dfmp-berp-bar-l">
+                <span>订单详情区</span>
+                <span class="dfmp-berp-bar-sub">核心工艺、板件规格与生产信息</span>
+              </span>
+            </div>
+            <table class="dfmp-berp-tbl">
+              <tbody>
+                ${buildNativePairsRowsHtml(primaryItems)}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 区块 3: 次要数据区（默认折叠） -->
+          <div class="dfmp-berp-box ${secondaryExpanded ? "is-open" : ""}" id="dfmp-berp-secondary">
+            <div class="dfmp-berp-bar is-toggle" id="dfmp-berp-toggle-sec">
+              <span class="dfmp-berp-bar-l">
+                <span>次要数据区</span>
+                <span class="dfmp-berp-bar-sub">联系人、联系电话、流水线进板、返单与 X-ray 等（共 ${secondaryItems.length} 项）</span>
+              </span>
+              <span class="dfmp-berp-bar-r">
+                <span style="font-size:12px;font-weight:400;color:#409eff;">${secondaryExpanded ? "收起" : "展开"}</span>
                 <span class="dfmp-berp-chev">${B_ICONS.chevDown}</span>
               </span>
             </div>
-            <div class="dfmp-berp-collapse-body">
-              <div class="dfmp-berp-grid">
-                ${secondaryCards.map((c) => `
-                  <div class="dfmp-berp-kv ${c.isWide ? "is-wide" : ""}">
-                    <span class="dfmp-berp-kv-k">${esc(c.label)}</span>
-                    <span class="dfmp-berp-kv-v ${c.text || (c.inlineActs && c.inlineActs.length) ? "" : "is-empty"}">
-                      <span>${esc(c.text || "—")}</span>
-                      ${(c.inlineActs || []).map((ia) => `<button type="button" class="dfmp-berp-inline-act" data-proxy-act="${ia.aid}">${esc(ia.text)}</button>`).join("")}
-                    </span>
-                  </div>
-                `).join("")}
-              </div>
+            <div class="dfmp-berp-sec-body">
+              <table class="dfmp-berp-tbl">
+                <tbody>
+                  ${buildNativePairsRowsHtml(secondaryItems)}
+                </tbody>
+              </table>
             </div>
-          </section>
+          </div>
         `;
 
-        // Wire events on layered shell (100% live proxy onto original Vue elements!)
         const copyOrderBtn = orderShellEl.querySelector("#dfmp-berp-copy-order");
         if (copyOrderBtn && smtOrder) {
           copyOrderBtn.onclick = async () => {
@@ -915,21 +1066,21 @@
         if (toggleOrigBtn) {
           toggleOrigBtn.onclick = () => {
             showingOrigTable = !showingOrigTable;
-            renderOrderDetailShell(tbl, true);
+            renderOrderDetailShell(container, nodesList, anchorEl, true);
           };
         }
         const toggleSecHead = orderShellEl.querySelector("#dfmp-berp-toggle-sec");
         if (toggleSecHead) {
           toggleSecHead.onclick = () => {
             secondaryExpanded = !secondaryExpanded;
-            renderOrderDetailShell(tbl, true);
+            renderOrderDetailShell(container, nodesList, anchorEl, true);
           };
         }
         const cfgLinksBtn = orderShellEl.querySelector("#dfmp-berp-cfg-links");
         if (cfgLinksBtn) {
           cfgLinksBtn.onclick = () => {
             linkEditorOpen = !linkEditorOpen;
-            renderOrderDetailShell(tbl, true);
+            renderOrderDetailShell(container, nodesList, anchorEl, true);
           };
         }
         const saveLinksBtn = orderShellEl.querySelector("#dfmp-berp-save-links");
@@ -944,7 +1095,7 @@
             customLinks = next.filter((x) => x.label && x.url);
             storage.set("quickLinks", customLinks);
             linkEditorOpen = false;
-            renderOrderDetailShell(tbl, true);
+            renderOrderDetailShell(container, nodesList, anchorEl, true);
             ui.toast("已保存快捷超链接配置", 1800);
           };
         }
@@ -952,7 +1103,7 @@
         if (cancelLinksBtn) {
           cancelLinksBtn.onclick = () => {
             linkEditorOpen = false;
-            renderOrderDetailShell(tbl, true);
+            renderOrderDetailShell(container, nodesList, anchorEl, true);
           };
         }
         const resetLinksBtn = orderShellEl.querySelector("#dfmp-berp-reset-links");
@@ -960,7 +1111,7 @@
           resetLinksBtn.onclick = () => {
             customLinks = DEFAULT_QUICK_LINKS.map((x) => ({ ...x }));
             storage.set("quickLinks", customLinks);
-            renderOrderDetailShell(tbl, true);
+            renderOrderDetailShell(container, nodesList, anchorEl, true);
             ui.toast("已恢复默认超链接模板", 1800);
           };
         }
@@ -972,15 +1123,15 @@
             const origEl = liveActionRegistry[aid];
             if (origEl && document.contains(origEl)) {
               origEl.click();
-              // Re-sync after brief delay (e.g. clicking "查看" reveals masked phone number in original table!)
               setTimeout(() => {
-                if (currentOrderTable) renderOrderDetailShell(currentOrderTable, false);
+                if (currentOrderContainer) renderOrderDetailShell(currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
               }, 260);
             }
           });
         });
 
         updateDockState();
+        if (newlyDetected && sidePanelOpen) renderSidePanelContent();
       }
 
       function scanOrderDetailPage() {
@@ -988,10 +1139,15 @@
           if (orderShellEl) unmountOrderRedesign();
           return;
         }
-        const tbl = findOrderDetailTable();
-        if (tbl) {
-          renderOrderDetailShell(tbl, false);
-        } else if (currentOrderTable && !document.contains(currentOrderTable)) {
+        // Keep watching existing container even while hidden (so Vue switching to another order updates cleanly!)
+        if (currentOrderContainer && document.contains(currentOrderContainer)) {
+          renderOrderDetailShell(currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
+          return;
+        }
+        const hit = findOrderDetailContainer();
+        if (hit && hit.container) {
+          renderOrderDetailShell(hit.container, hit.origNodes, hit.anchorEl, false);
+        } else if (currentOrderContainer && !document.contains(currentOrderContainer)) {
           unmountOrderRedesign();
           updateDockState();
         }
@@ -1508,7 +1664,7 @@
                 <span>启用三层视图（功能区 / 详情区 / 次要折叠）</span>
                 <input type="checkbox" id="dfmp-dgp-order-ui" ${orderRedesignOn ? "checked" : ""} />
               </label>
-              <div class="dfmp-dg-sub">${currentOrderTable ? "当前页已识别订单详情表，已自动分层展示。" : "打开 SMT 订单详情页后将自动分层重构。"}</div>
+              <div class="dfmp-dg-sub">${currentOrderContainer ? "当前页已识别订单详情表，已自动分层展示。" : "打开 SMT 订单详情页后将自动分层重构。"}</div>
             </div>
             <div class="dfmp-dg-card">
               <div class="dfmp-dg-card-title">搜索日期防呆与快捷翻窗</div>
@@ -1581,7 +1737,7 @@
         if (bRescan) bRescan.onclick = () => {
           discoverDateRanges(true);
           scanOrderDetailPage();
-          ui.toast(`已扫描：日期框 ${tracked.size} 个${currentOrderTable ? " · 已识别订单详情表" : ""}`, 1800);
+          ui.toast(`已扫描：日期框 ${tracked.size} 个${currentOrderContainer ? " · 已识别订单详情表" : ""}`, 1800);
         };
         sideBodyRef.querySelectorAll("[data-pact]").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -1605,7 +1761,7 @@
         renderSidePanelContent();
         ui.openSidePanel({
           title: "更好的ERP",
-          badge: currentOrderTable ? "订单分层中" : `${tracked.size} 个日期框`,
+          badge: currentOrderContainer ? "订单分层中" : `${tracked.size} 个日期框`,
           contentEl: sideBodyRef,
           width: 356,
           onClose() {
@@ -1653,6 +1809,7 @@
       }
 
       pollTimer = setInterval(() => {
+        if (orderRedesignOn) scanOrderDetailPage();
         if (tracked.size > 0) {
           if (autoGuard) {
             for (const w of tracked.values()) checkAndGuardWidget(w);

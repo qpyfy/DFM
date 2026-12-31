@@ -5,151 +5,188 @@
   <title>更好的ERP · 订单详情页三层重构本地仿真沙箱</title>
   <link rel="stylesheet" href="../src/core/platform-ui.css" />
   <style>
-    body { margin: 0; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; background: #f1f5f9; color: #334155; }
-    .erp-head { height: 44px; background: #1e3a8a; color: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 13.5px; font-weight: 700; }
-    .erp-wrap { max-width: 1280px; margin: 16px auto; padding: 0 18px; }
-    .erp-log { margin-bottom: 10px; padding: 7px 12px; border-radius: 6px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; font-size: 12px; font-family: Consolas, monospace; display: none; }
-    table.orig-order-tbl { width: 100%; border-collapse: collapse; background: #fff; font-size: 12.5px; }
-    table.orig-order-tbl td { border: 1px solid #dbe2ea; padding: 7px 10px; }
-    table.orig-order-tbl td.k { width: 140px; background: #e8edf5; text-align: center; font-weight: 600; color: #334155; }
-    table.orig-order-tbl a { color: #3b82f6; text-decoration: none; margin-right: 10px; cursor: pointer; }
-    table.orig-order-tbl .el-button { height: 22px; padding: 0 8px; border-radius: 4px; border: 1px solid #3b82f6; background: #3b82f6; color: #fff; font-size: 11px; cursor: pointer; margin-left: 6px; }
+    body { margin: 0; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; background: #f5f7fa; color: #303133; }
+    .erp-head { height: 42px; background: #fff; border-bottom: 1px solid #e4e7ed; color: #303133; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; font-size: 13px; font-weight: 700; }
+    .erp-wrap { max-width: 1280px; margin: 12px auto; padding: 0 18px; }
+    .erp-log { margin-bottom: 8px; padding: 6px 12px; border-radius: 2px; background: #f0f9eb; border: 1px solid #e1f3d8; color: #67c23a; font-size: 12px; font-family: Consolas, monospace; display: none; }
+    .el-pagination { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 0 10px; font-size: 13px; color: #606266; }
+    .el-pagination .cur { color: #409eff; font-weight: 700; }
+    table.orig-order-tbl { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
+    table.orig-order-tbl td { border: 1px solid #dbe2ea; padding: 6px 10px; }
+    table.orig-order-tbl td.k { width: 140px; background: #e4e9f0; text-align: center; font-weight: 500; color: #303133; }
+    table.orig-order-tbl a, .el-row a { color: #409eff; text-decoration: none; margin-right: 12px; cursor: pointer; }
+    .el-button { height: 22px; padding: 0 8px; border-radius: 3px; border: 1px solid #409eff; background: #409eff; color: #fff; font-size: 11.5px; cursor: pointer; margin-left: 6px; }
+    /* Unwrapped Element UI div-grid layout matching submitToFactory screenshot */
+    .el-row.detail-row { display: flex; border: 1px solid #d7dee7; border-top: none; background: #fff; font-size: 13px; }
+    .el-row.detail-row:first-of-type { border-top: 1px solid #d7dee7; }
+    .el-col.k-col { width: 138px; flex: 0 0 138px; background: #e4e9f0; display: flex; align-items: center; justify-content: center; padding: 6px 8px; border-right: 1px solid #d7dee7; text-align: center; }
+    .el-col.v-col { flex: 1; padding: 6px 10px; border-right: 1px solid #d7dee7; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+    .el-col.v-col:last-child { border-right: none; }
   </style>
 </head>
 <body>
   <div class="erp-head">
-    <span>嘉立创集团 ERP · SMT 订单详情页（1:1 本地仿真沙箱）</span>
-    <span style="font-size:12px;opacity:0.85;">零网络请求 · Live Vue 点击代理测试</span>
+    <span>嘉立创集团 ERP · 提交工厂订单详情（1:1 本地仿真沙箱）</span>
+    <span id="mode-badge" style="font-size:12px;font-weight:400;color:#606266;">零网络请求 · Live Vue 点击代理测试</span>
   </div>
-  <div class="erp-wrap">
+  <div class="erp-wrap" id="page-root">
     <div class="erp-log" id="proxy-log"></div>
-
-    <!-- Exact 20-row table matching user's screenshot -->
-    <table class="orig-order-tbl" id="orig-detail-table">
-      <tbody>
-        <tr>
-          <td class="k">SMT订单编号</td>
-          <td>SMT2609233772(标准型) <a href="javascript:void(0)" data-mock="查看审核信息">查看审核信息</a></td>
-          <td class="k">SMT主要焊料</td>
-          <td>顶层：锡银铜 SnAg:3% Cu:0.5%</td>
-        </tr>
-        <tr>
-          <td class="k">BOM清单</td>
-          <td><a href="javascript:void(0)" data-mock="查看对比结果">查看对比结果</a><a href="javascript:void(0)" data-mock="下载BOM文件">下载BOM文件</a><a href="javascript:void(0)" data-mock="下载BOM对比结果">下载BOM对比结果</a></td>
-          <td class="k">DFM结果</td>
-          <td><a href="javascript:void(0)" data-mock="DFM查看">查看</a></td>
-        </tr>
-        <tr>
-          <td class="k">订单备注</td>
-          <td>嘉立创封装标准</td>
-          <td class="k">工艺路径</td>
-          <td>单款</td>
-        </tr>
-        <tr>
-          <td class="k">个性化需求</td>
-          <td colspan="3">是否个性化需求：需要<br/>个性化要求简述：检查报告--内部-可批量返单报告；</td>
-        </tr>
-        <tr>
-          <td class="k">个性化服务详情</td>
-          <td><a href="javascript:void(0)" data-mock="个性化查看详情">查看详情</a><a href="javascript:void(0)" data-mock="个性化点击跳转">点击跳转</a></td>
-          <td class="k">是否开治具</td>
-          <td>否</td>
-        </tr>
-        <tr>
-          <td class="k">板材类型</td>
-          <td>FR_4板材</td>
-          <td class="k">板子层数</td>
-          <td>2</td>
-        </tr>
-        <tr>
-          <td class="k">元器件焊点</td>
-          <td>机贴焊点：6720 插件焊点：0 炉前焊接：0</td>
-          <td class="k">板子尺寸</td>
-          <td>12.39 CM/SET * 12 CM/SET <a href="javascript:void(0)" data-mock="查看拼版方式">查看拼版方式</a></td>
-        </tr>
-        <tr>
-          <td class="k">板子厚度</td>
-          <td>1.6</td>
-          <td class="k">焊盘喷镀</td>
-          <td>OSP</td>
-        </tr>
-        <tr>
-          <td class="k">是否为返单</td>
-          <td>否</td>
-          <td class="k">装配位置</td>
-          <td>顶层</td>
-        </tr>
-        <tr>
-          <td class="k">手焊层</td>
-          <td></td>
-          <td class="k">元器件总数</td>
-          <td>应贴：2280 实贴：2280</td>
-        </tr>
-        <tr>
-          <td class="k">交期修改</td>
-          <td>PCB交期：2026-10-05 21:35:05</td>
-          <td class="k">交期变更原因</td>
-          <td><a href="javascript:void(0)" data-mock="交期变更查看详情">查看详情</a></td>
-        </tr>
-        <tr>
-          <td class="k">坐标文件</td>
-          <td><a href="javascript:void(0)" data-mock="查看坐标文件">查看坐标文件</a><a href="javascript:void(0)" data-mock="下载JSON合并文件">下载JSON合并文件</a></td>
-          <td class="k">SMT病历单</td>
-          <td><a href="javascript:void(0)" data-mock="病历编辑">编辑</a><a href="javascript:void(0)" data-mock="病历查看">查看</a></td>
-        </tr>
-        <tr>
-          <td class="k">QC记录</td>
-          <td><a href="javascript:void(0)" data-mock="QC查看">查看</a></td>
-          <td class="k">贴片流水线进板尺寸</td>
-          <td>进板长度：0mm 进板宽度：0mm 进板角度：0<br/>PCB中心点XY：</td>
-        </tr>
-        <tr>
-          <td class="k">客户编号</td>
-          <td>13879284A</td>
-          <td class="k">贴片数量</td>
-          <td>30</td>
-        </tr>
-        <tr>
-          <td class="k">PCB订单编号</td>
-          <td>Y5</td>
-          <td class="k">贴片层(SMT)</td>
-          <td>顶层</td>
-        </tr>
-        <tr>
-          <td class="k">插件层(THT)</td>
-          <td></td>
-          <td class="k">生产确认状态</td>
-          <td>需要确认生产稿 未确认</td>
-        </tr>
-        <tr>
-          <td class="k">PCB拼版方式</td>
-          <td><a href="javascript:void(0)" data-mock="PCB拼版查看">查看</a></td>
-          <td class="k">PCB工程文件</td>
-          <td><a href="javascript:void(0)" data-mock="PCB工程下载">下载</a></td>
-        </tr>
-        <tr>
-          <td class="k">坐标拼版方式</td>
-          <td>单片（实际拼版方式：拼版）</td>
-          <td class="k">是否有X-ray</td>
-          <td>否 暂无附件</td>
-        </tr>
-        <tr>
-          <td class="k">订单联系人</td>
-          <td><a href="javascript:void(0)" data-mock="订单联系人">长*</a></td>
-          <td class="k">订单联系电话</td>
-          <td id="td-order-phone"><span id="phone-num-span">152****9829</span><button type="button" class="el-button" id="btn-reveal-phone">查看</button><button type="button" class="el-button" data-mock="新版拨打电话">新版拨打电话</button></td>
-        </tr>
-        <tr>
-          <td class="k">技术联系人</td>
-          <td><a href="javascript:void(0)" data-mock="技术联系人">长*</a></td>
-          <td class="k">技术联系电话</td>
-          <td>152****9829<button type="button" class="el-button" data-mock="技术电话查看">查看</button><button type="button" class="el-button" data-mock="技术新版拨打">新版拨打电话</button></td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="el-pagination" id="mock-pagination">
+      <span>&lt;</span><span class="cur">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>...</span><span>2525</span><span>&gt;</span>
+      <span>共 50492 条</span>
+    </div>
+    <div id="mount-host"></div>
   </div>
 
   <script>
+    const params = new URLSearchParams(location.search);
+    const layout = params.get("layout") || "div";
+    document.getElementById("mode-badge").textContent = "布局模式：" + (layout === "div" ? "Element UI 非 table (div/el-row 直挂分页下)" : "标准 HTML table");
+
+    const mountHost = document.getElementById("mount-host");
+    const pageRoot = document.getElementById("page-root");
+
+    if (layout === "div") {
+      // Unwrapped <div class="el-row detail-row"> direct siblings of .el-pagination (hardest real-world case!)
+      const divHtml = `
+        <div class="el-row detail-row" data-orig-row="1">
+          <div class="el-col k-col"><span>SMT订单编号</span></div>
+          <div class="el-col v-col">SMT2612315961(经济型) <a href="javascript:void(0)" data-mock="查看审核信息">查看审核信息</a></div>
+          <div class="el-col k-col"><span>SMT主要焊料</span></div>
+          <div class="el-col v-col">底层：锡银铜 SnAg:3% Cu:0.5%</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="2">
+          <div class="el-col k-col">BOM清单</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="查看对比结果">查看对比结果</a><a href="javascript:void(0)" data-mock="下载BOM文件">下载BOM文件</a><a href="javascript:void(0)" data-mock="下载BOM对比结果">下载BOM对比结果</a></div>
+          <div class="el-col k-col">DFM结果</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="DFM查看">查看</a></div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="3">
+          <div class="el-col k-col">订单备注</div>
+          <div class="el-col v-col">嘉立创封装标准</div>
+          <div class="el-col k-col">工艺路径</div>
+          <div class="el-col v-col">拼大板</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="4">
+          <div class="el-col k-col">个性化需求</div>
+          <div class="el-col v-col">是否个性化需求： 不需要<br/>个性化要求简述：</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="5">
+          <div class="el-col k-col">个性化服务详情</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="个性化查看详情">查看详情</a><a href="javascript:void(0)" data-mock="个性化点击跳转">点击跳转</a></div>
+          <div class="el-col k-col">是否开治具</div>
+          <div class="el-col v-col">否</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="6">
+          <div class="el-col k-col">板材类型</div>
+          <div class="el-col v-col">FR_4板材</div>
+          <div class="el-col k-col">板子层数</div>
+          <div class="el-col v-col">4</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="7">
+          <div class="el-col k-col">元器件焊点</div>
+          <div class="el-col v-col">机贴焊点：10020 插件焊点：0 炉前焊接：0</div>
+          <div class="el-col k-col">板子尺寸</div>
+          <div class="el-col v-col">32 CM/SET * 20 CM/SET <a href="javascript:void(0)" data-mock="查看拼版方式">查看拼版方式</a></div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="8">
+          <div class="el-col k-col">板子厚度</div>
+          <div class="el-col v-col">1.6</div>
+          <div class="el-col k-col">焊盘喷镀</div>
+          <div class="el-col v-col">有铅喷锡</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="9">
+          <div class="el-col k-col">是否为返单</div>
+          <div class="el-col v-col">否</div>
+          <div class="el-col k-col">装配位置</div>
+          <div class="el-col v-col">底层</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="10">
+          <div class="el-col k-col">手焊层</div>
+          <div class="el-col v-col"></div>
+          <div class="el-col k-col">元器件总数</div>
+          <div class="el-col v-col">应贴：4205 实贴：4205</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="11">
+          <div class="el-col k-col">交期修改</div>
+          <div class="el-col v-col">PCB交期：2027-01-02 20:00:00</div>
+          <div class="el-col k-col">交期变更原因</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="交期变更查看详情">查看详情</a></div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="12">
+          <div class="el-col k-col">坐标文件</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="查看坐标文件">查看坐标文件</a><a href="javascript:void(0)" data-mock="下载JSON合并文件">下载JSON合并文件</a><a href="javascript:void(0)" data-mock="下载小板AOI程序">下载小板AOI程序</a></div>
+          <div class="el-col k-col">SMT病历单</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="病历编辑">编辑</a><a href="javascript:void(0)" data-mock="病历查看">查看</a></div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="13">
+          <div class="el-col k-col">QC记录</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="QC查看">查看</a></div>
+          <div class="el-col k-col">贴片流水线进板尺寸</div>
+          <div class="el-col v-col">进板长度：0mm 进板宽度：0mm 进板角度：0<br/>PCB中心点XY：</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="14">
+          <div class="el-col k-col">客户编号</div>
+          <div class="el-col v-col">1655152A</div>
+          <div class="el-col k-col">贴片数量</div>
+          <div class="el-col v-col">5</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="15">
+          <div class="el-col k-col">PCB订单编号</div>
+          <div class="el-col v-col">Y247</div>
+          <div class="el-col k-col">贴片层(SMT)</div>
+          <div class="el-col v-col">底层</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="16">
+          <div class="el-col k-col">插件层(THT)</div>
+          <div class="el-col v-col"></div>
+          <div class="el-col k-col">生产确认状态</div>
+          <div class="el-col v-col">不需要确认生产稿</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="17">
+          <div class="el-col k-col">PCB拼版方式</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="PCB拼版查看">查看</a></div>
+          <div class="el-col k-col">PCB工程文件</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="PCB工程下载">下载</a></div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="18">
+          <div class="el-col k-col">坐标拼版方式</div>
+          <div class="el-col v-col">单片（实际拼版方式：拼版）</div>
+          <div class="el-col k-col">是否有X-ray</div>
+          <div class="el-col v-col">否 暂无附件</div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="19">
+          <div class="el-col k-col">订单联系人</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="订单联系人">谭**</a></div>
+          <div class="el-col k-col">订单联系电话</div>
+          <div class="el-col v-col"><span id="phone-num-span">199****7066</span><button type="button" class="el-button" id="btn-reveal-phone">查看</button><button type="button" class="el-button" data-mock="新版拨打电话">新版拨打电话</button></div>
+        </div>
+        <div class="el-row detail-row" data-orig-row="20">
+          <div class="el-col k-col">技术联系人</div>
+          <div class="el-col v-col"><a href="javascript:void(0)" data-mock="技术联系人">冯**</a></div>
+          <div class="el-col k-col">技术联系电话</div>
+          <div class="el-col v-col">186****0084<button type="button" class="el-button" data-mock="技术电话查看">查看</button><button type="button" class="el-button" data-mock="技术新版拨打">新版拨打电话</button></div>
+        </div>
+      `;
+      mountHost.remove();
+      pageRoot.insertAdjacentHTML("beforeend", divHtml);
+    } else {
+      mountHost.innerHTML = `
+        <table class="orig-order-tbl" id="orig-detail-table">
+          <tbody>
+            <tr><td class="k">SMT订单编号</td><td>SMT2609233772(标准型) <a href="javascript:void(0)" data-mock="查看审核信息">查看审核信息</a></td><td class="k">SMT主要焊料</td><td>顶层：锡银铜 SnAg:3% Cu:0.5%</td></tr>
+            <tr><td class="k">BOM清单</td><td><a href="javascript:void(0)" data-mock="查看对比结果">查看对比结果</a><a href="javascript:void(0)" data-mock="下载BOM文件">下载BOM文件</a></td><td class="k">DFM结果</td><td><a href="javascript:void(0)" data-mock="DFM查看">查看</a></td></tr>
+            <tr><td class="k">订单备注</td><td>嘉立创封装标准</td><td class="k">工艺路径</td><td>单款</td></tr>
+            <tr><td class="k">个性化需求</td><td colspan="3">是否个性化需求：需要<br/>个性化要求简述：检查报告--内部-可批量返单报告；</td></tr>
+            <tr><td class="k">板材类型</td><td>FR_4板材</td><td class="k">板子层数</td><td>2</td></tr>
+            <tr><td class="k">贴片数量</td><td>30</td><td class="k">客户编号</td><td>13879284A</td></tr>
+            <tr><td class="k">PCB订单编号</td><td>Y5</td><td class="k">贴片层(SMT)</td><td>顶层</td></tr>
+            <tr><td class="k">订单联系人</td><td><a href="javascript:void(0)" data-mock="订单联系人">长*</a></td><td class="k">订单联系电话</td><td><span id="phone-num-span">152****9829</span><button type="button" class="el-button" id="btn-reveal-phone">查看</button></td></tr>
+          </tbody>
+        </table>
+      `;
+    }
+
     window.__MOCK_CLICKS__ = [];
     document.querySelectorAll("[data-mock]").forEach((el) => {
       el.addEventListener("click", () => {
@@ -160,10 +197,13 @@
         log.textContent = "已成功触发原表 Vue 点击事件：" + window.__MOCK_CLICKS__.join(" -> ");
       });
     });
-    document.getElementById("btn-reveal-phone").addEventListener("click", () => {
-      document.getElementById("phone-num-span").textContent = "15288889829";
-      window.__MOCK_CLICKS__.push("查看明文电话");
-    });
+    const revBtn = document.getElementById("btn-reveal-phone");
+    if (revBtn) {
+      revBtn.addEventListener("click", () => {
+        document.getElementById("phone-num-span").textContent = "19988887066";
+        window.__MOCK_CLICKS__.push("查看明文电话");
+      });
+    }
   </script>
   <script src="../src/core/platform-core.js"></script>
   <script src="../src/modules/erp-date-guard/index.js"></script>
