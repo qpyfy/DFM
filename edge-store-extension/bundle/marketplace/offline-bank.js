@@ -1,7 +1,7 @@
 /* SMT DFM Platform — Static Bundled Modules (Microsoft Edge Add-ons MV3 Compliant) */
 (function (g) {
   "use strict";
-  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}, {"id": "erp-date-guard", "name": "ERP 日期防呆快查", "shortName": "日期快查", "version": "1.0.0", "category": "ERP 效率", "tags": ["ERP效率", "日期防呆", "3个月限制", "快捷翻窗", "确认时间", "交期"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.6", "defaultInstalled": false, "description": "解决 ERP 确认时间/交期最多只能查 3 个月反复报错卡顿：修改单边日期超 3 个月自动顺推/拉齐另一边，悬停或聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」一键翻窗条并可自动查询。", "highlights": ["日期防呆自动联动：改开始时间超 3 个月自动顺推结束时间，改结束时间自动拉齐开始时间，点查询前自动兜底对齐不报错", "一键滑动翻窗：悬停/聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」快捷条，支持翻窗后自动点击查询", "自动区分「交期（允许未来日期）」与「确认/创建时间（不超今天）」，零侵入 ERP 原表单排版并全量同步浅/深主题"], "usage": ["安装启用后在 ERP 工程列表页（如提交工厂）自动生效，修改确认时间或交期超 3 个月时自动对齐", "鼠标移到或点击任意日期范围框，使用浮现的「◀ 上3月 / 下3月 ▶ / 近3月」一键翻窗查询", "点击右侧悬浮条日历图标可打开设置面板，随时调节自动对齐、自动搜索及跨度上限（89天/90天/3自然月）"], "changelog": "v1.0.0：首发上架！已先在本地仿真沙箱实测通过，支持 Element UI / Element Plus / Ant Design 日期范围防呆自动对齐与一键 3 个月滑动翻窗。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "DATE GUARD", "pattern": "bevel"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard"}], "sourceMode": "microsoft-edge-store-static"};
+  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}, {"id": "erp-date-guard", "name": "ERP 日期防呆快查", "shortName": "日期快查", "version": "1.0.1", "category": "ERP 效率", "tags": ["ERP效率", "日期防呆", "3个月限制", "快捷翻窗", "确认时间", "交期"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.6", "defaultInstalled": false, "description": "解决 ERP 确认时间/交期最多只能查 3 个月反复报错卡顿：修改单边日期超 3 个月自动顺推/拉齐另一边，悬停或聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」一键翻窗条并可自动查询。", "highlights": ["日期防呆自动联动：改开始时间超 3 个月自动顺推结束时间，改结束时间自动拉齐开始时间，点查询前自动兜底对齐不报错", "一键滑动翻窗：悬停/聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」快捷条，支持翻窗后自动点击查询", "自动区分「交期（允许未来日期）」与「确认/创建时间（不超今天）」，零侵入 ERP 原表单排版并全量同步浅/深主题"], "usage": ["安装启用后在 ERP 工程列表页（如提交工厂）自动生效，修改确认时间或交期超 3 个月时自动对齐", "鼠标移到或点击任意日期范围框，使用浮现的「◀ 上3月 / 下3月 ▶ / 近3月」一键翻窗查询", "点击右侧悬浮条日历图标可打开设置面板，随时调节自动对齐、自动搜索及跨度上限（89天/90天/3自然月）"], "changelog": "v1.0.1：修复打开侧边设置面板时 MutationObserver 误监听自身 DOM 导致的循环重绘闪烁问题，改为就地局部更新，点击完全丝滑稳定。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "DATE GUARD", "pattern": "bevel"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard"}], "sourceMode": "microsoft-edge-store-static"};
   g.__DFM_OFFLINE_PLUGIN_BANK__ = {"measure": "__DFMP_STATIC__:measure", "hide-tht": "__DFMP_STATIC__:hide-tht", "bom-lcsc": "__DFMP_STATIC__:bom-lcsc", "erp-date-guard": "__DFMP_STATIC__:erp-date-guard"};
   const factories = Object.create(null);
   factories["measure"] = function (window) {
@@ -3128,7 +3128,7 @@
     id: "erp-date-guard",
     name: "ERP 日期防呆快查",
     shortName: "日期快查",
-    version: "1.0.0",
+    version: "1.0.1",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
@@ -3173,6 +3173,7 @@
       let pollTimer = 0;
       let sidePanelOpen = false;
       let sideBodyRef = null;
+      let sideRenderedListRef = null;
 
       /* ===== Floating Quick-Shift Bar (Rendered inside #dfm-platform-root, zero ERP DOM mutation!) ===== */
       const floatBar = document.createElement("div");
@@ -3281,7 +3282,7 @@
         }
 
         if (o.toastText) ui.toast(o.toastText, 2400);
-        if (sidePanelOpen) renderSidePanelContent();
+        if (sidePanelOpen) updateSidePanelRangesInPlace();
 
         if (o.triggerSearch && autoSearch) {
           setTimeout(() => {
@@ -3451,7 +3452,10 @@
       barAutoSearchChk.addEventListener("change", () => {
         autoSearch = !!barAutoSearchChk.checked;
         storage.set("autoSearch", autoSearch);
-        if (sidePanelOpen) renderSidePanelContent();
+        if (sidePanelOpen && sideBodyRef) {
+          const cAuto = sideBodyRef.querySelector("#dfmp-dgp-autosearch");
+          if (cAuto) cAuto.checked = autoSearch;
+        }
       });
 
       /* ===== DOM Discovery ===== */
@@ -3496,12 +3500,14 @@
         tracked.set(el, w);
       }
 
-      function discoverDateRanges() {
+      function discoverDateRanges(forceRenderPanel) {
+        let changed = false;
         // Prune detached widgets
         for (const [el, w] of Array.from(tracked.entries())) {
           if (!document.contains(el) || !document.contains(w.startInp) || !document.contains(w.endInp)) {
             for (const [t, ev, fn, cap] of w._handlers) t.removeEventListener(ev, fn, cap);
             tracked.delete(el);
+            changed = true;
             if (activeWidget === w) {
               activeWidget = null;
               floatBar.classList.remove("open");
@@ -3525,7 +3531,10 @@
           if (inputs.length >= 2) {
             claimedInputs.add(inputs[0]);
             claimedInputs.add(inputs[1]);
-            registerWidget(host, inputs[0], inputs[1], "single-range");
+            if (!tracked.has(host)) {
+              registerWidget(host, inputs[0], inputs[1], "single-range");
+              changed = true;
+            }
           }
         }
 
@@ -3540,12 +3549,18 @@
             const box = fi.querySelector(".el-form-item__content, .ant-form-item-control") || fi;
             claimedInputs.add(inputs[0]);
             claimedInputs.add(inputs[1]);
-            registerWidget(box, inputs[0], inputs[1], "dual-input");
+            if (!tracked.has(box)) {
+              registerWidget(box, inputs[0], inputs[1], "dual-input");
+              changed = true;
+            }
           }
         }
 
-        updateDockState();
-        if (sidePanelOpen) renderSidePanelContent();
+        if (changed) updateDockState();
+        if (sidePanelOpen) {
+          if (changed || forceRenderPanel) renderSidePanelContent();
+          else updateSidePanelRangesInPlace();
+        }
       }
 
       function scheduleDiscover() {
@@ -3569,10 +3584,23 @@
         }
       }
 
-      /* ===== Side Panel UI (Mutual-Exclusion Slot, Theme-Synced) ===== */
+      /* ===== Side Panel UI (Mutual-Exclusion Slot, Theme-Synced, Zero-Flicker In-Place Updates) ===== */
+      function updateSidePanelRangesInPlace() {
+        if (!sideBodyRef || !Array.isArray(sideRenderedListRef)) return;
+        for (let idx = 0; idx < sideRenderedListRef.length; idx++) {
+          const w = sideRenderedListRef[idx];
+          const span = sideBodyRef.querySelector(`.dfmp-dg-field-item[data-widx="${idx}"] .dfmp-dg-field-range`);
+          if (!span || !w) continue;
+          const { sVal, eVal } = readWidgetDates(w);
+          const nextTxt = (sVal || eVal) ? `${sVal || "?"} ~ ${eVal || "?"}` : "未填日期";
+          if (span.textContent !== nextTxt) span.textContent = nextTxt;
+        }
+      }
+
       function renderSidePanelContent() {
         if (!sideBodyRef) return;
         const list = Array.from(tracked.values());
+        sideRenderedListRef = list;
         const fieldsHtml = list.length
           ? list.map((w, idx) => {
               const { sVal, eVal } = readWidgetDates(w);
@@ -3656,7 +3684,7 @@
           storage.set("spanMode", spanMode);
         };
         if (bRescan) bRescan.onclick = () => {
-          discoverDateRanges();
+          discoverDateRanges(true);
           ui.toast(`已扫描：识别到 ${tracked.size} 个日期范围框`, 1800);
         };
         sideBodyRef.querySelectorAll("[data-pact]").forEach((btn) => {
@@ -3700,17 +3728,29 @@
       window.addEventListener("resize", onScrollOrResize);
       window.addEventListener("hashchange", scheduleDiscover);
 
-      const mo = new MutationObserver(scheduleDiscover);
+      // Ignore mutations inside our own platform UI root so opening/clicking the side panel NEVER triggers a re-render loop!
+      const mo = new MutationObserver((records) => {
+        for (let i = 0; i < records.length; i++) {
+          const t = records[i].target;
+          if (t && t.closest && t.closest("#dfm-platform-root")) continue;
+          if (t && t.id === "dfm-platform-root") continue;
+          scheduleDiscover();
+          return;
+        }
+      });
       if (document.body) {
         mo.observe(document.body, { childList: true, subtree: true });
       }
 
       // Lightweight 240ms watcher on discovered widgets so Vue/AntD calendar popover clicks trigger auto-guard immediately!
       pollTimer = setInterval(() => {
-        if (!autoGuard || tracked.size === 0) return;
-        for (const w of tracked.values()) {
-          checkAndGuardWidget(w);
+        if (tracked.size === 0) return;
+        if (autoGuard) {
+          for (const w of tracked.values()) {
+            checkAndGuardWidget(w);
+          }
         }
+        if (sidePanelOpen) updateSidePanelRangesInPlace();
       }, 240);
 
       discoverDateRanges();

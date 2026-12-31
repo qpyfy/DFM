@@ -125,7 +125,7 @@
       "id": "erp-date-guard",
       "name": "ERP 日期防呆快查",
       "shortName": "日期快查",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ERP 效率",
       "tags": ["ERP效率", "日期防呆", "3个月限制", "快捷翻窗", "确认时间", "交期"],
       "shortcut": "",
@@ -144,7 +144,7 @@
         "鼠标移到或点击任意日期范围框，使用浮现的「◀ 上3月 / 下3月 ▶ / 近3月」一键翻窗查询",
         "点击右侧悬浮条日历图标可打开设置面板，随时调节自动对齐、自动搜索及跨度上限（89天/90天/3自然月）"
       ],
-      "changelog": "v1.0.0：首发上架！已先在本地仿真沙箱实测通过，支持 Element UI / Element Plus / Ant Design 日期范围防呆自动对齐与一键 3 个月滑动翻窗。",
+      "changelog": "v1.0.1：修复打开侧边设置面板时 MutationObserver 误监听自身 DOM 导致的循环重绘闪烁问题，改为就地局部更新，点击完全丝滑稳定。",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>",
       "pedestal": {
         "preset": "gallery-white",

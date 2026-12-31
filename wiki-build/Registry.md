@@ -6,7 +6,7 @@
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-measure" title="2D 智能测量标尺 (v1.2.0) — 在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/measure.svg" width="274" alt="2D 智能测量标尺" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht" title="仅隐藏插件 (v1.0.0) — 一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="274" alt="仅隐藏插件" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc" title="BOM C编号快查 (v1.0.0) — 自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="274" alt="BOM C编号快查" /></a>
-  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard" title="ERP 日期防呆快查 (v1.0.0) — 解决 ERP 确认时间/交期最多只能查 3 个月反复报错卡顿：修改单边日期超 3 个月自动顺推/拉齐另一边，悬停或聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」一键翻窗条并可自动查询。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/erp-date-guard.svg" width="274" alt="ERP 日期防呆快查" /></a>
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard" title="ERP 日期防呆快查 (v1.0.1) — 解决 ERP 确认时间/交期最多只能查 3 个月反复报错卡顿：修改单边日期超 3 个月自动顺推/拉齐另一边，悬停或聚焦日期框浮现「◀ 上3月 / 近7天 / 近1月 / 近3月 / 下3月 ▶」一键翻窗条并可自动查询。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/erp-date-guard.svg" width="274" alt="ERP 日期防呆快查" /></a>
 </p>
 
 ---
@@ -18,7 +18,7 @@
 | `measure` | [2D 智能测量标尺](Plugin-measure) | `1.2.0` | 测量工具 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
 | `hide-tht` | [仅隐藏插件](Plugin-hide-tht) | `1.0.0` | 视图过滤 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js) |
 | `bom-lcsc` | [BOM C编号快查](Plugin-bom-lcsc) | `1.0.0` | BOM 效率 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js) |
-| `erp-date-guard` | [ERP 日期防呆快查](Plugin-erp-date-guard) | `1.0.0` | ERP 效率 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js) |
+| `erp-date-guard` | [ERP 日期防呆快查](Plugin-erp-date-guard) | `1.0.1` | ERP 效率 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js) |
 
 ---
 
@@ -171,7 +171,7 @@
       "id": "erp-date-guard",
       "name": "ERP 日期防呆快查",
       "shortName": "日期快查",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "category": "ERP 效率",
       "tags": [
         "ERP效率",
@@ -197,7 +197,7 @@
         "鼠标移到或点击任意日期范围框，使用浮现的「◀ 上3月 / 下3月 ▶ / 近3月」一键翻窗查询",
         "点击右侧悬浮条日历图标可打开设置面板，随时调节自动对齐、自动搜索及跨度上限（89天/90天/3自然月）"
       ],
-      "changelog": "v1.0.0：首发上架！已先在本地仿真沙箱实测通过，支持 Element UI / Element Plus / Ant Design 日期范围防呆自动对齐与一键 3 个月滑动翻窗。",
+      "changelog": "v1.0.1：修复打开侧边设置面板时 MutationObserver 误监听自身 DOM 导致的循环重绘闪烁问题，改为就地局部更新，点击完全丝滑稳定。",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2.5\"></rect><line x1=\"16\" y1=\"2.5\" x2=\"16\" y2=\"6.5\"></line><line x1=\"8\" y1=\"2.5\" x2=\"8\" y2=\"6.5\"></line><line x1=\"3\" y1=\"10\" x2=\"21\" y2=\"10\"></line><polyline points=\"9 15.2 11.2 17.4 15.5 13.1\"></polyline></svg>",
       "pedestal": {
         "preset": "gallery-white",

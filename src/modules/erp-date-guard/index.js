@@ -235,7 +235,7 @@
     id: "erp-date-guard",
     name: "ERP 日期防呆快查",
     shortName: "日期快查",
-    version: "1.0.0",
+    version: "1.0.1",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
@@ -280,6 +280,7 @@
       let pollTimer = 0;
       let sidePanelOpen = false;
       let sideBodyRef = null;
+      let sideRenderedListRef = null;
 
       /* ===== Floating Quick-Shift Bar (Rendered inside #dfm-platform-root, zero ERP DOM mutation!) ===== */
       const floatBar = document.createElement("div");
@@ -388,7 +389,7 @@
         }
 
         if (o.toastText) ui.toast(o.toastText, 2400);
-        if (sidePanelOpen) renderSidePanelContent();
+        if (sidePanelOpen) updateSidePanelRangesInPlace();
 
         if (o.triggerSearch && autoSearch) {
           setTimeout(() => {
@@ -558,7 +559,10 @@
       barAutoSearchChk.addEventListener("change", () => {
         autoSearch = !!barAutoSearchChk.checked;
         storage.set("autoSearch", autoSearch);
-        if (sidePanelOpen) renderSidePanelContent();
+        if (sidePanelOpen && sideBodyRef) {
+          const cAuto = sideBodyRef.querySelector("#dfmp-dgp-autosearch");
+          if (cAuto) cAuto.checked = autoSearch;
+        }
       });
 
       /* ===== DOM Discovery ===== */
@@ -603,12 +607,14 @@
         tracked.set(el, w);
       }
 
-      function discoverDateRanges() {
+      function discoverDateRanges(forceRenderPanel) {
+        let changed = false;
         // Prune detached widgets
         for (const [el, w] of Array.from(tracked.entries())) {
           if (!document.contains(el) || !document.contains(w.startInp) || !document.contains(w.endInp)) {
             for (const [t, ev, fn, cap] of w._handlers) t.removeEventListener(ev, fn, cap);
             tracked.delete(el);
+            changed = true;
             if (activeWidget === w) {
               activeWidget = null;
               floatBar.classList.remove("open");
@@ -632,7 +638,10 @@
           if (inputs.length >= 2) {
             claimedInputs.add(inputs[0]);
             claimedInputs.add(inputs[1]);
-            registerWidget(host, inputs[0], inputs[1], "single-range");
+            if (!tracked.has(host)) {
+              registerWidget(host, inputs[0], inputs[1], "single-range");
+              changed = true;
+            }
           }
         }
 
@@ -647,12 +656,18 @@
             const box = fi.querySelector(".el-form-item__content, .ant-form-item-control") || fi;
             claimedInputs.add(inputs[0]);
             claimedInputs.add(inputs[1]);
-            registerWidget(box, inputs[0], inputs[1], "dual-input");
+            if (!tracked.has(box)) {
+              registerWidget(box, inputs[0], inputs[1], "dual-input");
+              changed = true;
+            }
           }
         }
 
-        updateDockState();
-        if (sidePanelOpen) renderSidePanelContent();
+        if (changed) updateDockState();
+        if (sidePanelOpen) {
+          if (changed || forceRenderPanel) renderSidePanelContent();
+          else updateSidePanelRangesInPlace();
+        }
       }
 
       function scheduleDiscover() {
@@ -676,10 +691,23 @@
         }
       }
 
-      /* ===== Side Panel UI (Mutual-Exclusion Slot, Theme-Synced) ===== */
+      /* ===== Side Panel UI (Mutual-Exclusion Slot, Theme-Synced, Zero-Flicker In-Place Updates) ===== */
+      function updateSidePanelRangesInPlace() {
+        if (!sideBodyRef || !Array.isArray(sideRenderedListRef)) return;
+        for (let idx = 0; idx < sideRenderedListRef.length; idx++) {
+          const w = sideRenderedListRef[idx];
+          const span = sideBodyRef.querySelector(`.dfmp-dg-field-item[data-widx="${idx}"] .dfmp-dg-field-range`);
+          if (!span || !w) continue;
+          const { sVal, eVal } = readWidgetDates(w);
+          const nextTxt = (sVal || eVal) ? `${sVal || "?"} ~ ${eVal || "?"}` : "未填日期";
+          if (span.textContent !== nextTxt) span.textContent = nextTxt;
+        }
+      }
+
       function renderSidePanelContent() {
         if (!sideBodyRef) return;
         const list = Array.from(tracked.values());
+        sideRenderedListRef = list;
         const fieldsHtml = list.length
           ? list.map((w, idx) => {
               const { sVal, eVal } = readWidgetDates(w);
@@ -763,7 +791,7 @@
           storage.set("spanMode", spanMode);
         };
         if (bRescan) bRescan.onclick = () => {
-          discoverDateRanges();
+          discoverDateRanges(true);
           ui.toast(`已扫描：识别到 ${tracked.size} 个日期范围框`, 1800);
         };
         sideBodyRef.querySelectorAll("[data-pact]").forEach((btn) => {
@@ -807,17 +835,29 @@
       window.addEventListener("resize", onScrollOrResize);
       window.addEventListener("hashchange", scheduleDiscover);
 
-      const mo = new MutationObserver(scheduleDiscover);
+      // Ignore mutations inside our own platform UI root so opening/clicking the side panel NEVER triggers a re-render loop!
+      const mo = new MutationObserver((records) => {
+        for (let i = 0; i < records.length; i++) {
+          const t = records[i].target;
+          if (t && t.closest && t.closest("#dfm-platform-root")) continue;
+          if (t && t.id === "dfm-platform-root") continue;
+          scheduleDiscover();
+          return;
+        }
+      });
       if (document.body) {
         mo.observe(document.body, { childList: true, subtree: true });
       }
 
       // Lightweight 240ms watcher on discovered widgets so Vue/AntD calendar popover clicks trigger auto-guard immediately!
       pollTimer = setInterval(() => {
-        if (!autoGuard || tracked.size === 0) return;
-        for (const w of tracked.values()) {
-          checkAndGuardWidget(w);
+        if (tracked.size === 0) return;
+        if (autoGuard) {
+          for (const w of tracked.values()) {
+            checkAndGuardWidget(w);
+          }
         }
+        if (sidePanelOpen) updateSidePanelRangesInPlace();
       }, 240);
 
       discoverDateRanges();
