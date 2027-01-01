@@ -31,6 +31,25 @@
   </div>
   <div class="erp-wrap" id="page-root">
     <div class="erp-log" id="proxy-log"></div>
+    <!-- Real-world submitToFactory decoy chrome ABOVE pagination: search form + order list table BOTH contain "SMT订单编号"! -->
+    <div class="el-form" style="display:flex;gap:12px;margin-bottom:8px;padding:8px 12px;background:#fff;border:1px solid #e4e7ed;">
+      <div class="el-form-item" style="display:flex;align-items:center;gap:6px;">
+        <label class="el-form-item__label">SMT订单编号</label>
+        <div class="el-form-item__content"><input type="text" placeholder="请输入订单编号" style="height:26px;border:1px solid #dcdfe6;padding:0 6px;" /></div>
+      </div>
+      <div class="el-form-item" style="display:flex;align-items:center;gap:6px;">
+        <label class="el-form-item__label">确认时间</label>
+        <div class="el-form-item__content"><input type="text" value="2026-12-01" style="width:92px;height:26px;border:1px solid #dcdfe6;" /> - <input type="text" value="2027-01-01" style="width:92px;height:26px;border:1px solid #dcdfe6;" /></div>
+      </div>
+    </div>
+    <div class="el-table" style="margin-bottom:8px;background:#fff;border:1px solid #e4e7ed;">
+      <div class="el-table__header-wrapper">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead><tr><th style="padding:6px;background:#f5f7fa;border:1px solid #ebeef5;"><div class="cell">SMT订单编号</div></th><th style="padding:6px;background:#f5f7fa;border:1px solid #ebeef5;"><div class="cell">客户编号</div></th><th style="padding:6px;background:#f5f7fa;border:1px solid #ebeef5;"><div class="cell">贴片数量</div></th></tr></thead>
+          <tbody><tr><td style="padding:6px;border:1px solid #ebeef5;">SMT2701010343</td><td style="padding:6px;border:1px solid #ebeef5;">10562281A</td><td style="padding:6px;border:1px solid #ebeef5;">5</td></tr></tbody>
+        </table>
+      </div>
+    </div>
     <div class="el-pagination" id="mock-pagination">
       <span>&lt;</span><span class="cur">1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>...</span><span>2525</span><span>&gt;</span>
       <span>共 50492 条</span>

@@ -1,5 +1,5 @@
 /**
- * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.1.0 · SDK v1)
+ * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.2.0 · SDK v1)
  * 1. Date-Range Auto-Guard & Native Left-Sidebar Quick Shifter:
  *    - Auto-aligns date-range search fields (确认时间 / 交期) whenever span > 3 months
  *    - Embeds shortcuts natively into the LEFT sidebar of Element UI's date-picker popup on click (zero hover clutter)
@@ -384,7 +384,7 @@
 
   function resolveLabelWithSibling(el, expectedLabel) {
     let cur = el;
-    for (let up = 0; cur && up < 4; up++, cur = cur.parentElement) {
+    for (let up = 0; cur && up < 5; up++, cur = cur.parentElement) {
       if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) return null;
       if (normLabel(cur.textContent) !== expectedLabel) break;
       if (cur.nextElementSibling) return cur;
@@ -392,20 +392,51 @@
     return null;
   }
 
-  function findAnchorLabelEl() {
-    const anchors = ["SMT订单编号", "SMT主要焊料", "BOM清单"];
-    const nodes = document.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
+  function isFormOrListHeaderEl(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest("thead, .el-table__header-wrapper, .el-form-item__label, .ant-form-item-label")) return true;
+    const tag = el.tagName;
+    if (tag === "LABEL" && el.closest(".el-form, .ant-form")) return true;
+    return false;
+  }
+
+  function getSearchDocuments() {
+    const docs = [document];
+    try {
+      const iframes = document.querySelectorAll("iframe");
+      for (const fr of iframes) {
+        try {
+          const d = fr.contentDocument;
+          if (d && d.body && !docs.includes(d)) docs.push(d);
+        } catch {}
+      }
+    } catch {}
+    return docs;
+  }
+
+  function findAllAnchorCandidates(doc) {
+    // Prioritize labels that ONLY appear inside the Order Detail grid (never in search forms or order-list headers!)
+    const anchors = [
+      "SMT主要焊料", "贴片流水线进板尺寸", "个性化服务详情", "SMT病历单",
+      "坐标拼版方式", "元器件焊点", "BOM清单", "SMT订单编号"
+    ];
+    const nodes = doc.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
+    const out = [];
+    const seen = new Set();
     for (const target of anchors) {
       for (const el of nodes) {
         if (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+        if (isFormOrListHeaderEl(el)) continue;
         if (el.children.length > 4) continue;
         if (normLabel(el.textContent) !== target) continue;
         const resolved = resolveLabelWithSibling(el, target);
-        if (!resolved || !isElementVisible(resolved)) continue;
-        return resolved;
+        if (!resolved || seen.has(resolved) || isFormOrListHeaderEl(resolved)) continue;
+        if (!isElementVisible(resolved)) continue;
+        seen.add(resolved);
+        out.push(resolved);
       }
     }
-    return null;
+    return out;
   }
 
   function countDetailMarkers(text) {
@@ -427,6 +458,7 @@
     const startIdx = children.findIndex((c) => c === anchorEl || c.contains(anchorEl));
     if (startIdx < 0) return null;
     const refChild = children[startIdx];
+    if (hasForeignPageChrome(refChild)) return null;
     const refTag = refChild.tagName;
     const refCls = String(refChild.className || "").trim();
 
@@ -454,41 +486,78 @@
   }
 
   function findOrderDetailContainer() {
-    // 1) Fast path: standard HTML <table>
-    const tables = document.querySelectorAll("table");
-    for (const tbl of tables) {
-      if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
-      if (tbl.rows.length < 5) continue;
-      if (countDetailMarkers(tbl.textContent || "") >= 5 && isElementVisible(tbl)) {
-        return { container: tbl, origNodes: [tbl], anchorEl: null };
-      }
-    }
-
-    // 2) Universal path: Element UI <el-row>/<el-col>, <el-descriptions>, single-row <table>s, or flex/grid <div> layouts!
-    const anchorEl = findAnchorLabelEl();
-    if (!anchorEl) return null;
-
-    let cur = anchorEl.parentElement;
-    let best = null;
-    for (let depth = 0; cur && cur !== document.body && cur !== document.documentElement && depth < 12; depth++, cur = cur.parentElement) {
-      if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) return null;
-      const hits = countDetailMarkers(cur.textContent || "");
-      if (hits >= 5) {
-        const hasChrome = hasForeignPageChrome(cur);
-        if (hasChrome) {
-          if (best) break;
-          // Rows are direct siblings of pagination/table without an extra wrapper!
-          const siblingRows = collectUnwrappedDetailRows(cur, anchorEl);
-          if (siblingRows) {
-            return { container: siblingRows[0], origNodes: siblingRows, anchorEl };
+    for (const doc of getSearchDocuments()) {
+      // 1) Fast path: standard HTML <table> (verify it actually parses >= 5 fields!)
+      const tables = doc.querySelectorAll("table");
+      for (const tbl of tables) {
+        if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+        if (tbl.closest && tbl.closest(".el-table__header-wrapper")) continue;
+        if (tbl.rows.length < 4) continue;
+        if (countDetailMarkers(tbl.textContent || "") >= 5 && isElementVisible(tbl)) {
+          const testParsed = parseOrderDetailNodes([tbl], null);
+          if (testParsed.orderedKeys.length >= 5) {
+            return { doc, container: tbl, origNodes: [tbl], anchorEl: null };
           }
-          break;
         }
-        best = cur;
-        if (hits >= 8) break;
+      }
+
+      // 2) Universal path: iterate ALL detail-only anchor candidates (never hijacked by search form or list table!)
+      const anchors = findAllAnchorCandidates(doc);
+      const triedContainers = new Set();
+      for (const anchorEl of anchors) {
+        let cur = anchorEl.parentElement;
+        let best = null;
+        let unwrapped = null;
+        for (let depth = 0; cur && cur !== doc.body && cur !== doc.documentElement && depth < 14; depth++, cur = cur.parentElement) {
+          if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) { best = null; break; }
+          const hits = countDetailMarkers(cur.textContent || "");
+          if (hits >= 5) {
+            const hasChrome = hasForeignPageChrome(cur);
+            if (hasChrome) {
+              if (best) break;
+              unwrapped = collectUnwrappedDetailRows(cur, anchorEl);
+              break;
+            }
+            best = cur;
+            if (hits >= 8) break;
+          }
+        }
+        const candNodes = unwrapped || (best ? [best] : null);
+        if (!candNodes || !candNodes.length) continue;
+        const keyNode = candNodes[0];
+        if (triedContainers.has(keyNode)) continue;
+        triedContainers.add(keyNode);
+        const testParsed = parseOrderDetailNodes(candNodes, anchorEl);
+        if (testParsed.orderedKeys.length >= 5) {
+          return { doc, container: keyNode, origNodes: candNodes, anchorEl };
+        }
       }
     }
-    return best ? { container: best, origNodes: [best], anchorEl } : null;
+    return null;
+  }
+
+  function diagnoseOrderDom() {
+    const docs = getSearchDocuments();
+    for (let di = 0; di < docs.length; di++) {
+      const d = docs[di];
+      const tag = di === 0 ? "主文档" : `同源iframe#${di}`;
+      const walker = d.createTreeWalker(d.body || d.documentElement, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const t = (node.nodeValue || "").trim();
+        if (t === "SMT主要焊料" || t === "BOM清单" || t === "贴片流水线进板尺寸") {
+          const el = node.parentElement;
+          if (!el || (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell"))) continue;
+          const p1 = el.parentElement;
+          const p2 = p1 && p1.parentElement;
+          const desc = (e) => e ? `<${e.tagName.toLowerCase()}${e.className ? "." + String(e.className).trim().split(/\s+/).slice(0, 2).join(".") : ""}>` : "";
+          const sib = el.nextElementSibling ? desc(el.nextElementSibling) : "无兄弟";
+          return `${tag}找到「${t}」: ${desc(el)}(右邻:${sib}) <- ${desc(p1)} <- ${desc(p2)}`;
+        }
+      }
+    }
+    const ifrCount = document.querySelectorAll("iframe").length;
+    return `当前文档及同源iframe未见详情文本（页内iframe数:${ifrCount}）`;
   }
 
   function looksLikeGrayLabelBg(el) {
@@ -522,10 +591,16 @@
           fields.set(k, { label: k, ...payload });
         }
       }
-      return { fields, orderedKeys };
+      // If standard 2-cell pairing succeeded (>= 5 known/clean keys), return directly;
+      // otherwise fall through to universal DOM pair extraction (e.g. cell-wrapped <el-descriptions> tables)!
+      if (orderedKeys.length >= 5) {
+        return { fields, orderedKeys };
+      }
+      fields.clear();
+      orderedKeys.length = 0;
     }
 
-    // Universal DOM pair extraction for <div> / .el-row / .el-col / CSS grid / flex / multi-table layouts
+    // Universal DOM pair extraction for <div> / .el-row / .el-col / CSS grid / flex / multi-table / cell-wrapped layouts
     const anchorClass = anchorEl ? String(anchorEl.className || "").trim() : "";
     for (const root of nodesList) {
       const candidates = root.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
@@ -596,7 +671,7 @@
     id: "erp-date-guard",
     name: "更好的ERP",
     shortName: "更好的ERP",
-    version: "2.1.0",
+    version: "2.2.0",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
@@ -649,22 +724,20 @@
       let sideRenderedListRef = null;
 
       // Order detail redesign state
+      let currentOrderDoc = document;
       let currentOrderContainer = null;
       let currentOrderOrigNodes = [];
       let currentOrderAnchor = null;
       let orderShellEl = null;
       let orderSig = "";
+      let lastOrderDiag = "";
       let secondaryExpanded = false; // Default collapsed!
       let showingOrigTable = false;
       let linkEditorOpen = false;
       let liveActionRegistry = [];
 
       /* ===== Self-Contained Native ERP Flat Table CSS (Matches JLC ERP Visual Language 1:1!) ===== */
-      let inlineStyleEl = document.getElementById("dfmp-berp-inline-style");
-      if (!inlineStyleEl) {
-        inlineStyleEl = document.createElement("style");
-        inlineStyleEl.id = "dfmp-berp-inline-style";
-        inlineStyleEl.textContent = `
+      const INLINE_CSS_TEXT = `
           /* Left-sidebar native calendar shortcuts */
           .dfmp-dg-el-group{margin-top:6px;padding-top:6px;border-top:1px solid #e4e7ed;display:flex;flex-direction:column;}
           .dfmp-dg-el-btn{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;line-height:26px;font-size:13px;color:#606266;padding:0 8px 0 12px;text-align:left;outline:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
@@ -721,8 +794,17 @@
           .dfmp-berp-link-cfg-row input.lbl-in{width:96px;font-family:inherit;}
           .dfmp-berp-link-cfg-row input.url-in{flex:1;}
         `;
-        (document.head || document.documentElement).appendChild(inlineStyleEl);
+      function ensureStyleInDoc(targetDoc) {
+        if (!targetDoc) return;
+        let st = targetDoc.getElementById("dfmp-berp-inline-style");
+        if (!st) {
+          st = targetDoc.createElement("style");
+          st.id = "dfmp-berp-inline-style";
+          st.textContent = INLINE_CSS_TEXT;
+          (targetDoc.head || targetDoc.documentElement).appendChild(st);
+        }
       }
+      ensureStyleInDoc(document);
 
       /* ===== Fallback Flush Left Rail (for calendar popups without built-in sidebar) ===== */
       const leftRail = document.createElement("div");
@@ -814,12 +896,14 @@
         return rows.join("");
       }
 
-      function renderOrderDetailShell(container, origNodes, anchorEl, forceRebuild) {
+      function renderOrderDetailShell(targetDoc, container, origNodes, anchorEl, forceRebuild) {
+        const doc = targetDoc || document;
         const nodesList = Array.isArray(origNodes) && origNodes.length ? origNodes : (container ? [container] : []);
-        if (!orderRedesignOn || !container || !document.contains(container) || !nodesList.length) {
+        if (!orderRedesignOn || !container || !doc.contains(container) || !nodesList.length) {
           if (orderShellEl) unmountOrderRedesign();
           return;
         }
+        ensureStyleInDoc(doc);
         const parsed = parseOrderDetailNodes(nodesList, anchorEl);
         if (parsed.orderedKeys.length < 5) return;
 
@@ -833,7 +917,7 @@
           sigParts.push(`${k}=${f.fullText}`);
         }
         const nextSig = sigParts.join("|");
-        if (!forceRebuild && currentOrderContainer === container && orderShellEl && document.contains(orderShellEl) && nextSig === orderSig) {
+        if (!forceRebuild && currentOrderContainer === container && orderShellEl && doc.contains(orderShellEl) && nextSig === orderSig) {
           return;
         }
 
@@ -843,13 +927,15 @@
             if (n && n.classList) n.classList.remove("dfmp-berp-orig-hidden");
           }
         }
+        currentOrderDoc = doc;
         currentOrderContainer = container;
         currentOrderOrigNodes = nodesList;
         currentOrderAnchor = anchorEl;
         orderSig = nextSig;
+        lastOrderDiag = "";
 
-        if (!orderShellEl || !document.contains(orderShellEl)) {
-          orderShellEl = document.createElement("div");
+        if (!orderShellEl || !doc.contains(orderShellEl)) {
+          orderShellEl = doc.createElement("div");
           orderShellEl.className = "dfmp-berp-shell";
           nodesList[0].parentElement.insertBefore(orderShellEl, nodesList[0]);
         }
@@ -1066,21 +1152,21 @@
         if (toggleOrigBtn) {
           toggleOrigBtn.onclick = () => {
             showingOrigTable = !showingOrigTable;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const toggleSecHead = orderShellEl.querySelector("#dfmp-berp-toggle-sec");
         if (toggleSecHead) {
           toggleSecHead.onclick = () => {
             secondaryExpanded = !secondaryExpanded;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const cfgLinksBtn = orderShellEl.querySelector("#dfmp-berp-cfg-links");
         if (cfgLinksBtn) {
           cfgLinksBtn.onclick = () => {
             linkEditorOpen = !linkEditorOpen;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const saveLinksBtn = orderShellEl.querySelector("#dfmp-berp-save-links");
@@ -1095,7 +1181,7 @@
             customLinks = next.filter((x) => x.label && x.url);
             storage.set("quickLinks", customLinks);
             linkEditorOpen = false;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
             ui.toast("已保存快捷超链接配置", 1800);
           };
         }
@@ -1103,7 +1189,7 @@
         if (cancelLinksBtn) {
           cancelLinksBtn.onclick = () => {
             linkEditorOpen = false;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const resetLinksBtn = orderShellEl.querySelector("#dfmp-berp-reset-links");
@@ -1111,7 +1197,7 @@
           resetLinksBtn.onclick = () => {
             customLinks = DEFAULT_QUICK_LINKS.map((x) => ({ ...x }));
             storage.set("quickLinks", customLinks);
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
             ui.toast("已恢复默认超链接模板", 1800);
           };
         }
@@ -1121,10 +1207,10 @@
             e.stopPropagation();
             const aid = Number(btn.getAttribute("data-proxy-act"));
             const origEl = liveActionRegistry[aid];
-            if (origEl && document.contains(origEl)) {
+            if (origEl && doc.contains(origEl)) {
               origEl.click();
               setTimeout(() => {
-                if (currentOrderContainer) renderOrderDetailShell(currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
+                if (currentOrderContainer) renderOrderDetailShell(currentOrderDoc, currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
               }, 260);
             }
           });
@@ -1140,14 +1226,14 @@
           return;
         }
         // Keep watching existing container even while hidden (so Vue switching to another order updates cleanly!)
-        if (currentOrderContainer && document.contains(currentOrderContainer)) {
-          renderOrderDetailShell(currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
+        if (currentOrderContainer && currentOrderDoc && currentOrderDoc.contains(currentOrderContainer)) {
+          renderOrderDetailShell(currentOrderDoc, currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
           return;
         }
         const hit = findOrderDetailContainer();
         if (hit && hit.container) {
-          renderOrderDetailShell(hit.container, hit.origNodes, hit.anchorEl, false);
-        } else if (currentOrderContainer && !document.contains(currentOrderContainer)) {
+          renderOrderDetailShell(hit.doc, hit.container, hit.origNodes, hit.anchorEl, false);
+        } else if (currentOrderContainer && (!currentOrderDoc || !currentOrderDoc.contains(currentOrderContainer))) {
           unmountOrderRedesign();
           updateDockState();
         }
@@ -1659,12 +1745,15 @@
         sideBodyRef.innerHTML = `
           <div class="dfmp-dg-panel">
             <div class="dfmp-dg-card">
-              <div class="dfmp-dg-card-title">订单详情页分层优化</div>
+              <div class="dfmp-dg-card-title">
+                <span>订单详情页分层优化</span>
+                <span style="font-size:11px;font-weight:500;color:#909399;">v2.2.0</span>
+              </div>
               <label class="dfmp-dg-row" style="cursor:pointer;">
                 <span>启用三层视图（功能区 / 详情区 / 次要折叠）</span>
                 <input type="checkbox" id="dfmp-dgp-order-ui" ${orderRedesignOn ? "checked" : ""} />
               </label>
-              <div class="dfmp-dg-sub">${currentOrderContainer ? "当前页已识别订单详情表，已自动分层展示。" : "打开 SMT 订单详情页后将自动分层重构。"}</div>
+              <div class="dfmp-dg-sub">${currentOrderContainer ? "当前页已识别订单详情表，已自动分层展示。" : (lastOrderDiag ? esc(lastOrderDiag) : "打开 SMT 订单详情页后将自动分层重构（点下方「重新扫描」可查看诊断）。")}</div>
             </div>
             <div class="dfmp-dg-card">
               <div class="dfmp-dg-card-title">搜索日期防呆与快捷翻窗</div>
@@ -1737,7 +1826,11 @@
         if (bRescan) bRescan.onclick = () => {
           discoverDateRanges(true);
           scanOrderDetailPage();
-          ui.toast(`已扫描：日期框 ${tracked.size} 个${currentOrderContainer ? " · 已识别订单详情表" : ""}`, 1800);
+          if (!currentOrderContainer) {
+            lastOrderDiag = diagnoseOrderDom();
+            renderSidePanelContent();
+          }
+          ui.toast(`已扫描(v2.2.0)：日期框 ${tracked.size} 个${currentOrderContainer ? " · 已识别订单详情表" : " · 未命中详情区"}`, 2200);
         };
         sideBodyRef.querySelectorAll("[data-pact]").forEach((btn) => {
           btn.addEventListener("click", () => {

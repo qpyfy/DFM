@@ -125,12 +125,12 @@
       "id": "erp-date-guard",
       "name": "更好的ERP",
       "shortName": "更好的ERP",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "category": "ERP 效率",
       "tags": ["更好的ERP", "订单详情分层", "PCB钢网直达", "日期防呆", "左侧快捷栏"],
       "shortcut": "",
       "author": "SMT DFM Team",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-01",
       "minCoreVersion": "2.2.6",
       "defaultInstalled": false,
       "description": "全方位优化嘉立创 ERP 操作体验：① 订单详情页按原 ERP 平铺表格风格无痕分层为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。",
@@ -144,7 +144,7 @@
         "在功能区直接点 PCB / 钢网等快捷超链接直达对应位置（点「配置超链接」可自定义链接模板）",
         "在工程列表页点击日期框修改时间时，直接在日历左侧栏使用上/下 3 个月或「清除起止时间」"
       ],
-      "changelog": "v2.1.0：升级为通用 DOM 识别引擎（修复提交工厂内嵌非 <table> div 网格详情未触发的问题），并将三层视图重构为与原 ERP 一致的平铺灰底四列表格风格。",
+      "changelog": "v2.2.0：彻底修复提交工厂页顶部搜索框与列表表头「SMT订单编号」抢占锚点导致的未命中问题；升级为详情专属锚点多候选遍历、单元格嵌套表回退、同源 iframe 穿透，并在面板增加版本号与一键本地 DOM 诊断（零网络请求）。",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2.5\"></rect><line x1=\"3\" y1=\"9.5\" x2=\"21\" y2=\"9.5\"></line><line x1=\"9\" y1=\"9.5\" x2=\"9\" y2=\"20\"></line><polyline points=\"12.5 14.5 14.3 16.3 17.8 12.8\"></polyline></svg>",
       "pedestal": {
         "preset": "gallery-white",

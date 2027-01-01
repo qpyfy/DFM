@@ -6,7 +6,7 @@
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-measure" title="2D 智能测量标尺 (v1.2.0) — 在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/measure.svg" width="274" alt="2D 智能测量标尺" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht" title="仅隐藏插件 (v1.0.0) — 一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/hide-tht.svg" width="274" alt="仅隐藏插件" /></a>
   <a href="https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc" title="BOM C编号快查 (v1.0.0) — 自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/bom-lcsc.svg" width="274" alt="BOM C编号快查" /></a>
-  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard" title="更好的ERP (v2.1.0) — 全方位优化嘉立创 ERP 操作体验：① 订单详情页按原 ERP 平铺表格风格无痕分层为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/erp-date-guard.svg" width="274" alt="更好的ERP" /></a>
+  <a href="https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard" title="更好的ERP (v2.2.0) — 全方位优化嘉立创 ERP 操作体验：① 订单详情页按原 ERP 平铺表格风格无痕分层为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。"><img src="https://raw.githubusercontent.com/qpyfy/DFM/main/docs/wiki-trophies/erp-date-guard.svg" width="274" alt="更好的ERP" /></a>
 </p>
 
 ---
@@ -18,7 +18,7 @@
 | `measure` | [2D 智能测量标尺](Plugin-measure) | `1.2.0` | 测量工具 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/measure/index.js) |
 | `hide-tht` | [仅隐藏插件](Plugin-hide-tht) | `1.0.0` | 视图过滤 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/hide-tht/index.js) |
 | `bom-lcsc` | [BOM C编号快查](Plugin-bom-lcsc) | `1.0.0` | BOM 效率 | `gallery-white` | 2026-12-24 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/bom-lcsc/index.js) |
-| `erp-date-guard` | [更好的ERP](Plugin-erp-date-guard) | `2.1.0` | ERP 效率 | `gallery-white` | 2026-12-31 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js) |
+| `erp-date-guard` | [更好的ERP](Plugin-erp-date-guard) | `2.2.0` | ERP 效率 | `gallery-white` | 2027-01-01 | [index.js](https://raw.githubusercontent.com/qpyfy/DFM/main/src/modules/erp-date-guard/index.js) |
 
 ---
 
@@ -171,7 +171,7 @@
       "id": "erp-date-guard",
       "name": "更好的ERP",
       "shortName": "更好的ERP",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "category": "ERP 效率",
       "tags": [
         "更好的ERP",
@@ -182,7 +182,7 @@
       ],
       "shortcut": "",
       "author": "SMT DFM Team",
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-01",
       "minCoreVersion": "2.2.6",
       "defaultInstalled": false,
       "description": "全方位优化嘉立创 ERP 操作体验：① 订单详情页按原 ERP 平铺表格风格无痕分层为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。",
@@ -196,7 +196,7 @@
         "在功能区直接点 PCB / 钢网等快捷超链接直达对应位置（点「配置超链接」可自定义链接模板）",
         "在工程列表页点击日期框修改时间时，直接在日历左侧栏使用上/下 3 个月或「清除起止时间」"
       ],
-      "changelog": "v2.1.0：升级为通用 DOM 识别引擎（修复提交工厂内嵌非 <table> div 网格详情未触发的问题），并将三层视图重构为与原 ERP 一致的平铺灰底四列表格风格。",
+      "changelog": "v2.2.0：彻底修复提交工厂页顶部搜索框与列表表头「SMT订单编号」抢占锚点导致的未命中问题；升级为详情专属锚点多候选遍历、单元格嵌套表回退、同源 iframe 穿透，并在面板增加版本号与一键本地 DOM 诊断（零网络请求）。",
       "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2.5\"></rect><line x1=\"3\" y1=\"9.5\" x2=\"21\" y2=\"9.5\"></line><line x1=\"9\" y1=\"9.5\" x2=\"9\" y2=\"20\"></line><polyline points=\"12.5 14.5 14.3 16.3 17.8 12.8\"></polyline></svg>",
       "pedestal": {
         "preset": "gallery-white",

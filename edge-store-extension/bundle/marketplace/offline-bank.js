@@ -1,7 +1,7 @@
 /* SMT DFM Platform — Static Bundled Modules (Microsoft Edge Add-ons MV3 Compliant) */
 (function (g) {
   "use strict";
-  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}, {"id": "erp-date-guard", "name": "更好的ERP", "shortName": "更好的ERP", "version": "2.1.0", "category": "ERP 效率", "tags": ["更好的ERP", "订单详情分层", "PCB钢网直达", "日期防呆", "左侧快捷栏"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.6", "defaultInstalled": false, "description": "全方位优化嘉立创 ERP 操作体验：① 订单详情页按原 ERP 平铺表格风格无痕分层为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。", "highlights": ["1:1 原生 ERP 表格风格三层重构：顶部「功能区」聚合全部查看/下载操作与 PCB/钢网快捷跳转；中部「订单详情区」保持原表灰底白格风格呈现核心工艺参数；底部「次要数据区」默认折叠", "通用 DOM 识别引擎：同时兼容 <table>、Element UI <el-row>/<el-col>、el-descriptions 与 Flex/Grid 布局，零侵入代理原页 Vue 点击且零额外网络请求", "搜索日期防呆快查：改单边日期超 3 个月自动对齐，点击打开日历时在左侧原生栏提供上/下 3 个月、近 7 天/1 月/3 月及清除起止时间"], "usage": ["打开 ERP 订单详情页（含提交工厂内嵌详情）自动呈现原生风格三层表格，点右上角「显示原表」可随时切回", "在功能区直接点 PCB / 钢网等快捷超链接直达对应位置（点「配置超链接」可自定义链接模板）", "在工程列表页点击日期框修改时间时，直接在日历左侧栏使用上/下 3 个月或「清除起止时间」"], "changelog": "v2.1.0：升级为通用 DOM 识别引擎（修复提交工厂内嵌非 <table> div 网格详情未触发的问题），并将三层视图重构为与原 ERP 一致的平铺灰底四列表格风格。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2.5\"></rect><line x1=\"3\" y1=\"9.5\" x2=\"21\" y2=\"9.5\"></line><line x1=\"9\" y1=\"9.5\" x2=\"9\" y2=\"20\"></line><polyline points=\"12.5 14.5 14.3 16.3 17.8 12.8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "BETTER ERP", "pattern": "bevel"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard"}], "sourceMode": "microsoft-edge-store-static"};
+  g.__DFM_OFFLINE_REGISTRY__ = {"registryVersion": "2.0.0", "updatedAt": "2026-12-31", "name": "SMT DFM ERP 奖杯展示墙插件市场", "wikiUrl": "https://github.com/qpyfy/DFM/wiki", "repoUrl": "https://github.com/qpyfy/DFM", "sdkVersion": "1.0.0", "plugins": [{"id": "measure", "name": "2D 智能测量标尺", "shortName": "测量", "version": "1.2.0", "category": "测量工具", "tags": ["2D", "智能测圆", "同心圆环", "焊盘边缘吸附", "吸附范围可调", "mm/mil"], "shortcut": "R", "author": "SMT DFM Team", "updatedAt": "2026-12-31", "minCoreVersion": "2.2.5", "defaultInstalled": true, "description": "在 ERP 2D/Gerber 视图叠加高精度智能测量：支持多色多次测距、智能测圆（圆内吸圆+滚轮扩环 / 圆边自动 3 点测圆 / 非圆自动切测距）、同心圆自动算圆环宽、焊盘全边缘连续吸附与下拉可调吸附范围/圆心范围，标注智能避让且右键逐级撤回。", "highlights": ["智能测圆合二为一：点圆内自动吸圆并支持滚轮外扩圆环，点圆边自动进入 3 点测圆，点非圆板面自动切换测距起点", "测量两个及以上同心圆时自动计算并绘制圆环单边宽 / 最小环宽 / 偏心距，且全部标注智能避让不重叠", "统一「吸附」下拉菜单：自由开关正交/圆边/焊盘吸附（支持铜盘全边缘连续吸附，无遮挡高亮框），并可实时调节吸附范围（默认 8px）与圆心范围（默认 14px）"], "usage": ["点击右侧悬浮条标尺图标或按快捷键 R 启动（3D 下自动同步切 2D），按 D 在测距与测圆间快速切换", "测圆模式下：点圆内吸圆（滚轮外扩同心环）、点圆边 3 点定圆、点非圆板面自动切测距；测两同心圆自动算圆环", "点击「吸附」下拉菜单可独立开关吸附项并调节吸附范围 / 圆心范围，右键可逐级撤回取点与标注"], "changelog": "v1.2.0：新增智能测圆（吸圆+3点合一、非圆自动切测距）、同心圆自动圆环宽、铜盘优先全边缘连续吸附（无高亮框）、下拉可调吸附范围（8px）/圆心范围（14px）、标签智能避让与右键逐级撤回，精简移除画布标尺与复制按钮。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.4 2.4 0 0 1 0-3.4l2.6-2.6a2.4 2.4 0 0 1 3.4 0Z\"></path><path d=\"m14.5 12.5 2-2\"></path><path d=\"m11.5 9.5 2-2\"></path><path d=\"m8.5 6.5 2-2\"></path><path d=\"m17.5 15.5 2-2\"></path></svg>", "pedestal": {"preset": "gallery-white", "depth": 52, "thickness": 38, "plaqueText": "CAD RULER", "pattern": "grid"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-measure"}, {"id": "hide-tht", "name": "仅隐藏插件", "shortName": "藏插件", "version": "1.0.0", "category": "视图过滤", "tags": ["仅隐藏插件", "THT", "SMT专注", "快捷键 H"], "shortcut": "H", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "一键仅隐藏所有 THT 波峰焊 / 插装 / 插件器件，完整保留 SMT 贴片器件可见，方便快速专注核查贴片元件极性与布局。", "highlights": ["精准识别 THT 波峰焊 / 插装 / 手焊插件，隐藏时绝不影响 SMT 贴片显示", "支持快捷键 H 一键切换，悬浮条角标实时展示当前隐藏插件数量", "停用或卸载插件时自动恢复全部被隐藏的插件器件"], "usage": ["点击右侧悬浮条图标或按快捷键 H，一键仅隐藏全部插件器件", "再次点击或按 H，立即恢复全部插件显示"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 3D/2D 视图一键仅隐藏 THT 插件。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"6\" y=\"4\" width=\"12\" height=\"9\" rx=\"2\"></rect><line x1=\"9\" y1=\"13\" x2=\"9\" y2=\"20\"></line><line x1=\"15\" y1=\"13\" x2=\"15\" y2=\"20\"></line><line x1=\"3\" y1=\"3\" x2=\"21\" y2=\"21\"></line></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "THT FILTER", "pattern": "stripes"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-hide-tht"}, {"id": "bom-lcsc", "name": "BOM C编号快查", "shortName": "C编号", "version": "1.0.0", "category": "BOM 效率", "tags": ["BOM", "C编号", "单击复制", "双击跳立创商城"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2026-12-24", "minCoreVersion": "2.0.0", "defaultInstalled": false, "description": "自动识别 BOM 表中的立创商城 C 编号：单击静默复制到剪贴板，双击直接新标签跳转立创商城对应器件详情页。", "highlights": ["BOM 表格内任意 C 编号单击即复制，带绿色高亮反馈与顶部提示，不误跳网页", "双击 C 编号直达立创商城对应器件页（so.szlcsc.com）", "零 DOM 侵入，100% 兼容 ERP 虚拟滚动表格，不破坏原表渲染"], "usage": ["安装后自动生效，点击右侧悬浮条图标可随时开启或暂停增强", "在 BOM 表中单击任意 C 编号复制，双击即可打开立创商城器件页面"], "changelog": "v1.0.0：首发上架！已先在本地 UI 实测通过，支持 ERP 虚拟滚动 BOM 表单击复制与双击跳立创商城。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"14\" height=\"14\" rx=\"2\"></rect><path d=\"M10.5 9.5a2.5 2.5 0 1 0 0 5\"></path><path d=\"M15 9l6-6\"></path><polyline points=\"16 3 21 3 21 8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 46, "thickness": 38, "plaqueText": "LCSC BOM", "pattern": "circuit"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-bom-lcsc"}, {"id": "erp-date-guard", "name": "更好的ERP", "shortName": "更好的ERP", "version": "2.2.0", "category": "ERP 效率", "tags": ["更好的ERP", "订单详情分层", "PCB钢网直达", "日期防呆", "左侧快捷栏"], "shortcut": "", "author": "SMT DFM Team", "updatedAt": "2027-01-01", "minCoreVersion": "2.2.6", "defaultInstalled": false, "description": "全方位优化嘉立创 ERP 操作体验：① 订单详情页按原 ERP 平铺表格风格无痕分层为「功能区（含 PCB/钢网超链接）+ 订单详情区 + 次要数据区（默认折叠）」；② 搜索页日期防呆自动对齐 3 个月并原生融入日历左侧翻窗与一键清除起止时间。", "highlights": ["1:1 原生 ERP 表格风格三层重构：顶部「功能区」聚合全部查看/下载操作与 PCB/钢网快捷跳转；中部「订单详情区」保持原表灰底白格风格呈现核心工艺参数；底部「次要数据区」默认折叠", "通用 DOM 识别引擎：同时兼容 <table>、Element UI <el-row>/<el-col>、el-descriptions 与 Flex/Grid 布局，零侵入代理原页 Vue 点击且零额外网络请求", "搜索日期防呆快查：改单边日期超 3 个月自动对齐，点击打开日历时在左侧原生栏提供上/下 3 个月、近 7 天/1 月/3 月及清除起止时间"], "usage": ["打开 ERP 订单详情页（含提交工厂内嵌详情）自动呈现原生风格三层表格，点右上角「显示原表」可随时切回", "在功能区直接点 PCB / 钢网等快捷超链接直达对应位置（点「配置超链接」可自定义链接模板）", "在工程列表页点击日期框修改时间时，直接在日历左侧栏使用上/下 3 个月或「清除起止时间」"], "changelog": "v2.2.0：彻底修复提交工厂页顶部搜索框与列表表头「SMT订单编号」抢占锚点导致的未命中问题；升级为详情专属锚点多候选遍历、单元格嵌套表回退、同源 iframe 穿透，并在面板增加版本号与一键本地 DOM 诊断（零网络请求）。", "icon": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2.5\"></rect><line x1=\"3\" y1=\"9.5\" x2=\"21\" y2=\"9.5\"></line><line x1=\"9\" y1=\"9.5\" x2=\"9\" y2=\"20\"></line><polyline points=\"12.5 14.5 14.3 16.3 17.8 12.8\"></polyline></svg>", "pedestal": {"preset": "gallery-white", "depth": 48, "thickness": 38, "plaqueText": "BETTER ERP", "pattern": "bevel"}, "entryUrl": "", "mirrorUrls": [], "wikiDocUrl": "https://github.com/qpyfy/DFM/wiki/Plugin-erp-date-guard"}], "sourceMode": "microsoft-edge-store-static"};
   g.__DFM_OFFLINE_PLUGIN_BANK__ = {"measure": "__DFMP_STATIC__:measure", "hide-tht": "__DFMP_STATIC__:hide-tht", "bom-lcsc": "__DFMP_STATIC__:bom-lcsc", "erp-date-guard": "__DFMP_STATIC__:erp-date-guard"};
   const factories = Object.create(null);
   factories["measure"] = function (window) {
@@ -2892,7 +2892,7 @@
   };
   factories["erp-date-guard"] = function (window) {
 /**
- * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.1.0 · SDK v1)
+ * SMT DFM Platform Module: 更好的ERP (Better ERP · v2.2.0 · SDK v1)
  * 1. Date-Range Auto-Guard & Native Left-Sidebar Quick Shifter:
  *    - Auto-aligns date-range search fields (确认时间 / 交期) whenever span > 3 months
  *    - Embeds shortcuts natively into the LEFT sidebar of Element UI's date-picker popup on click (zero hover clutter)
@@ -3277,7 +3277,7 @@
 
   function resolveLabelWithSibling(el, expectedLabel) {
     let cur = el;
-    for (let up = 0; cur && up < 4; up++, cur = cur.parentElement) {
+    for (let up = 0; cur && up < 5; up++, cur = cur.parentElement) {
       if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) return null;
       if (normLabel(cur.textContent) !== expectedLabel) break;
       if (cur.nextElementSibling) return cur;
@@ -3285,20 +3285,51 @@
     return null;
   }
 
-  function findAnchorLabelEl() {
-    const anchors = ["SMT订单编号", "SMT主要焊料", "BOM清单"];
-    const nodes = document.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
+  function isFormOrListHeaderEl(el) {
+    if (!el || !el.closest) return false;
+    if (el.closest("thead, .el-table__header-wrapper, .el-form-item__label, .ant-form-item-label")) return true;
+    const tag = el.tagName;
+    if (tag === "LABEL" && el.closest(".el-form, .ant-form")) return true;
+    return false;
+  }
+
+  function getSearchDocuments() {
+    const docs = [document];
+    try {
+      const iframes = document.querySelectorAll("iframe");
+      for (const fr of iframes) {
+        try {
+          const d = fr.contentDocument;
+          if (d && d.body && !docs.includes(d)) docs.push(d);
+        } catch {}
+      }
+    } catch {}
+    return docs;
+  }
+
+  function findAllAnchorCandidates(doc) {
+    // Prioritize labels that ONLY appear inside the Order Detail grid (never in search forms or order-list headers!)
+    const anchors = [
+      "SMT主要焊料", "贴片流水线进板尺寸", "个性化服务详情", "SMT病历单",
+      "坐标拼版方式", "元器件焊点", "BOM清单", "SMT订单编号"
+    ];
+    const nodes = doc.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
+    const out = [];
+    const seen = new Set();
     for (const target of anchors) {
       for (const el of nodes) {
         if (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+        if (isFormOrListHeaderEl(el)) continue;
         if (el.children.length > 4) continue;
         if (normLabel(el.textContent) !== target) continue;
         const resolved = resolveLabelWithSibling(el, target);
-        if (!resolved || !isElementVisible(resolved)) continue;
-        return resolved;
+        if (!resolved || seen.has(resolved) || isFormOrListHeaderEl(resolved)) continue;
+        if (!isElementVisible(resolved)) continue;
+        seen.add(resolved);
+        out.push(resolved);
       }
     }
-    return null;
+    return out;
   }
 
   function countDetailMarkers(text) {
@@ -3320,6 +3351,7 @@
     const startIdx = children.findIndex((c) => c === anchorEl || c.contains(anchorEl));
     if (startIdx < 0) return null;
     const refChild = children[startIdx];
+    if (hasForeignPageChrome(refChild)) return null;
     const refTag = refChild.tagName;
     const refCls = String(refChild.className || "").trim();
 
@@ -3347,41 +3379,78 @@
   }
 
   function findOrderDetailContainer() {
-    // 1) Fast path: standard HTML <table>
-    const tables = document.querySelectorAll("table");
-    for (const tbl of tables) {
-      if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
-      if (tbl.rows.length < 5) continue;
-      if (countDetailMarkers(tbl.textContent || "") >= 5 && isElementVisible(tbl)) {
-        return { container: tbl, origNodes: [tbl], anchorEl: null };
-      }
-    }
-
-    // 2) Universal path: Element UI <el-row>/<el-col>, <el-descriptions>, single-row <table>s, or flex/grid <div> layouts!
-    const anchorEl = findAnchorLabelEl();
-    if (!anchorEl) return null;
-
-    let cur = anchorEl.parentElement;
-    let best = null;
-    for (let depth = 0; cur && cur !== document.body && cur !== document.documentElement && depth < 12; depth++, cur = cur.parentElement) {
-      if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) return null;
-      const hits = countDetailMarkers(cur.textContent || "");
-      if (hits >= 5) {
-        const hasChrome = hasForeignPageChrome(cur);
-        if (hasChrome) {
-          if (best) break;
-          // Rows are direct siblings of pagination/table without an extra wrapper!
-          const siblingRows = collectUnwrappedDetailRows(cur, anchorEl);
-          if (siblingRows) {
-            return { container: siblingRows[0], origNodes: siblingRows, anchorEl };
+    for (const doc of getSearchDocuments()) {
+      // 1) Fast path: standard HTML <table> (verify it actually parses >= 5 fields!)
+      const tables = doc.querySelectorAll("table");
+      for (const tbl of tables) {
+        if (tbl.closest && tbl.closest("#dfm-platform-root, .dfmp-berp-shell")) continue;
+        if (tbl.closest && tbl.closest(".el-table__header-wrapper")) continue;
+        if (tbl.rows.length < 4) continue;
+        if (countDetailMarkers(tbl.textContent || "") >= 5 && isElementVisible(tbl)) {
+          const testParsed = parseOrderDetailNodes([tbl], null);
+          if (testParsed.orderedKeys.length >= 5) {
+            return { doc, container: tbl, origNodes: [tbl], anchorEl: null };
           }
-          break;
         }
-        best = cur;
-        if (hits >= 8) break;
+      }
+
+      // 2) Universal path: iterate ALL detail-only anchor candidates (never hijacked by search form or list table!)
+      const anchors = findAllAnchorCandidates(doc);
+      const triedContainers = new Set();
+      for (const anchorEl of anchors) {
+        let cur = anchorEl.parentElement;
+        let best = null;
+        let unwrapped = null;
+        for (let depth = 0; cur && cur !== doc.body && cur !== doc.documentElement && depth < 14; depth++, cur = cur.parentElement) {
+          if (cur.closest && cur.closest("#dfm-platform-root, .dfmp-berp-shell")) { best = null; break; }
+          const hits = countDetailMarkers(cur.textContent || "");
+          if (hits >= 5) {
+            const hasChrome = hasForeignPageChrome(cur);
+            if (hasChrome) {
+              if (best) break;
+              unwrapped = collectUnwrappedDetailRows(cur, anchorEl);
+              break;
+            }
+            best = cur;
+            if (hits >= 8) break;
+          }
+        }
+        const candNodes = unwrapped || (best ? [best] : null);
+        if (!candNodes || !candNodes.length) continue;
+        const keyNode = candNodes[0];
+        if (triedContainers.has(keyNode)) continue;
+        triedContainers.add(keyNode);
+        const testParsed = parseOrderDetailNodes(candNodes, anchorEl);
+        if (testParsed.orderedKeys.length >= 5) {
+          return { doc, container: keyNode, origNodes: candNodes, anchorEl };
+        }
       }
     }
-    return best ? { container: best, origNodes: [best], anchorEl } : null;
+    return null;
+  }
+
+  function diagnoseOrderDom() {
+    const docs = getSearchDocuments();
+    for (let di = 0; di < docs.length; di++) {
+      const d = docs[di];
+      const tag = di === 0 ? "主文档" : `同源iframe#${di}`;
+      const walker = d.createTreeWalker(d.body || d.documentElement, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const t = (node.nodeValue || "").trim();
+        if (t === "SMT主要焊料" || t === "BOM清单" || t === "贴片流水线进板尺寸") {
+          const el = node.parentElement;
+          if (!el || (el.closest && el.closest("#dfm-platform-root, .dfmp-berp-shell"))) continue;
+          const p1 = el.parentElement;
+          const p2 = p1 && p1.parentElement;
+          const desc = (e) => e ? `<${e.tagName.toLowerCase()}${e.className ? "." + String(e.className).trim().split(/\s+/).slice(0, 2).join(".") : ""}>` : "";
+          const sib = el.nextElementSibling ? desc(el.nextElementSibling) : "无兄弟";
+          return `${tag}找到「${t}」: ${desc(el)}(右邻:${sib}) <- ${desc(p1)} <- ${desc(p2)}`;
+        }
+      }
+    }
+    const ifrCount = document.querySelectorAll("iframe").length;
+    return `当前文档及同源iframe未见详情文本（页内iframe数:${ifrCount}）`;
   }
 
   function looksLikeGrayLabelBg(el) {
@@ -3415,10 +3484,16 @@
           fields.set(k, { label: k, ...payload });
         }
       }
-      return { fields, orderedKeys };
+      // If standard 2-cell pairing succeeded (>= 5 known/clean keys), return directly;
+      // otherwise fall through to universal DOM pair extraction (e.g. cell-wrapped <el-descriptions> tables)!
+      if (orderedKeys.length >= 5) {
+        return { fields, orderedKeys };
+      }
+      fields.clear();
+      orderedKeys.length = 0;
     }
 
-    // Universal DOM pair extraction for <div> / .el-row / .el-col / CSS grid / flex / multi-table layouts
+    // Universal DOM pair extraction for <div> / .el-row / .el-col / CSS grid / flex / multi-table / cell-wrapped layouts
     const anchorClass = anchorEl ? String(anchorEl.className || "").trim() : "";
     for (const root of nodesList) {
       const candidates = root.querySelectorAll("td, th, div, span, label, dt, p, li, b, strong");
@@ -3489,7 +3564,7 @@
     id: "erp-date-guard",
     name: "更好的ERP",
     shortName: "更好的ERP",
-    version: "2.1.0",
+    version: "2.2.0",
     category: "ERP 效率",
     author: "SMT DFM Team",
     shortcut: "",
@@ -3542,22 +3617,20 @@
       let sideRenderedListRef = null;
 
       // Order detail redesign state
+      let currentOrderDoc = document;
       let currentOrderContainer = null;
       let currentOrderOrigNodes = [];
       let currentOrderAnchor = null;
       let orderShellEl = null;
       let orderSig = "";
+      let lastOrderDiag = "";
       let secondaryExpanded = false; // Default collapsed!
       let showingOrigTable = false;
       let linkEditorOpen = false;
       let liveActionRegistry = [];
 
       /* ===== Self-Contained Native ERP Flat Table CSS (Matches JLC ERP Visual Language 1:1!) ===== */
-      let inlineStyleEl = document.getElementById("dfmp-berp-inline-style");
-      if (!inlineStyleEl) {
-        inlineStyleEl = document.createElement("style");
-        inlineStyleEl.id = "dfmp-berp-inline-style";
-        inlineStyleEl.textContent = `
+      const INLINE_CSS_TEXT = `
           /* Left-sidebar native calendar shortcuts */
           .dfmp-dg-el-group{margin-top:6px;padding-top:6px;border-top:1px solid #e4e7ed;display:flex;flex-direction:column;}
           .dfmp-dg-el-btn{display:flex;align-items:center;gap:5px;width:100%;border:0;background:transparent;line-height:26px;font-size:13px;color:#606266;padding:0 8px 0 12px;text-align:left;outline:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
@@ -3614,8 +3687,17 @@
           .dfmp-berp-link-cfg-row input.lbl-in{width:96px;font-family:inherit;}
           .dfmp-berp-link-cfg-row input.url-in{flex:1;}
         `;
-        (document.head || document.documentElement).appendChild(inlineStyleEl);
+      function ensureStyleInDoc(targetDoc) {
+        if (!targetDoc) return;
+        let st = targetDoc.getElementById("dfmp-berp-inline-style");
+        if (!st) {
+          st = targetDoc.createElement("style");
+          st.id = "dfmp-berp-inline-style";
+          st.textContent = INLINE_CSS_TEXT;
+          (targetDoc.head || targetDoc.documentElement).appendChild(st);
+        }
       }
+      ensureStyleInDoc(document);
 
       /* ===== Fallback Flush Left Rail (for calendar popups without built-in sidebar) ===== */
       const leftRail = document.createElement("div");
@@ -3707,12 +3789,14 @@
         return rows.join("");
       }
 
-      function renderOrderDetailShell(container, origNodes, anchorEl, forceRebuild) {
+      function renderOrderDetailShell(targetDoc, container, origNodes, anchorEl, forceRebuild) {
+        const doc = targetDoc || document;
         const nodesList = Array.isArray(origNodes) && origNodes.length ? origNodes : (container ? [container] : []);
-        if (!orderRedesignOn || !container || !document.contains(container) || !nodesList.length) {
+        if (!orderRedesignOn || !container || !doc.contains(container) || !nodesList.length) {
           if (orderShellEl) unmountOrderRedesign();
           return;
         }
+        ensureStyleInDoc(doc);
         const parsed = parseOrderDetailNodes(nodesList, anchorEl);
         if (parsed.orderedKeys.length < 5) return;
 
@@ -3726,7 +3810,7 @@
           sigParts.push(`${k}=${f.fullText}`);
         }
         const nextSig = sigParts.join("|");
-        if (!forceRebuild && currentOrderContainer === container && orderShellEl && document.contains(orderShellEl) && nextSig === orderSig) {
+        if (!forceRebuild && currentOrderContainer === container && orderShellEl && doc.contains(orderShellEl) && nextSig === orderSig) {
           return;
         }
 
@@ -3736,13 +3820,15 @@
             if (n && n.classList) n.classList.remove("dfmp-berp-orig-hidden");
           }
         }
+        currentOrderDoc = doc;
         currentOrderContainer = container;
         currentOrderOrigNodes = nodesList;
         currentOrderAnchor = anchorEl;
         orderSig = nextSig;
+        lastOrderDiag = "";
 
-        if (!orderShellEl || !document.contains(orderShellEl)) {
-          orderShellEl = document.createElement("div");
+        if (!orderShellEl || !doc.contains(orderShellEl)) {
+          orderShellEl = doc.createElement("div");
           orderShellEl.className = "dfmp-berp-shell";
           nodesList[0].parentElement.insertBefore(orderShellEl, nodesList[0]);
         }
@@ -3959,21 +4045,21 @@
         if (toggleOrigBtn) {
           toggleOrigBtn.onclick = () => {
             showingOrigTable = !showingOrigTable;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const toggleSecHead = orderShellEl.querySelector("#dfmp-berp-toggle-sec");
         if (toggleSecHead) {
           toggleSecHead.onclick = () => {
             secondaryExpanded = !secondaryExpanded;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const cfgLinksBtn = orderShellEl.querySelector("#dfmp-berp-cfg-links");
         if (cfgLinksBtn) {
           cfgLinksBtn.onclick = () => {
             linkEditorOpen = !linkEditorOpen;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const saveLinksBtn = orderShellEl.querySelector("#dfmp-berp-save-links");
@@ -3988,7 +4074,7 @@
             customLinks = next.filter((x) => x.label && x.url);
             storage.set("quickLinks", customLinks);
             linkEditorOpen = false;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
             ui.toast("已保存快捷超链接配置", 1800);
           };
         }
@@ -3996,7 +4082,7 @@
         if (cancelLinksBtn) {
           cancelLinksBtn.onclick = () => {
             linkEditorOpen = false;
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
           };
         }
         const resetLinksBtn = orderShellEl.querySelector("#dfmp-berp-reset-links");
@@ -4004,7 +4090,7 @@
           resetLinksBtn.onclick = () => {
             customLinks = DEFAULT_QUICK_LINKS.map((x) => ({ ...x }));
             storage.set("quickLinks", customLinks);
-            renderOrderDetailShell(container, nodesList, anchorEl, true);
+            renderOrderDetailShell(doc, container, nodesList, anchorEl, true);
             ui.toast("已恢复默认超链接模板", 1800);
           };
         }
@@ -4014,10 +4100,10 @@
             e.stopPropagation();
             const aid = Number(btn.getAttribute("data-proxy-act"));
             const origEl = liveActionRegistry[aid];
-            if (origEl && document.contains(origEl)) {
+            if (origEl && doc.contains(origEl)) {
               origEl.click();
               setTimeout(() => {
-                if (currentOrderContainer) renderOrderDetailShell(currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
+                if (currentOrderContainer) renderOrderDetailShell(currentOrderDoc, currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
               }, 260);
             }
           });
@@ -4033,14 +4119,14 @@
           return;
         }
         // Keep watching existing container even while hidden (so Vue switching to another order updates cleanly!)
-        if (currentOrderContainer && document.contains(currentOrderContainer)) {
-          renderOrderDetailShell(currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
+        if (currentOrderContainer && currentOrderDoc && currentOrderDoc.contains(currentOrderContainer)) {
+          renderOrderDetailShell(currentOrderDoc, currentOrderContainer, currentOrderOrigNodes, currentOrderAnchor, false);
           return;
         }
         const hit = findOrderDetailContainer();
         if (hit && hit.container) {
-          renderOrderDetailShell(hit.container, hit.origNodes, hit.anchorEl, false);
-        } else if (currentOrderContainer && !document.contains(currentOrderContainer)) {
+          renderOrderDetailShell(hit.doc, hit.container, hit.origNodes, hit.anchorEl, false);
+        } else if (currentOrderContainer && (!currentOrderDoc || !currentOrderDoc.contains(currentOrderContainer))) {
           unmountOrderRedesign();
           updateDockState();
         }
@@ -4552,12 +4638,15 @@
         sideBodyRef.innerHTML = `
           <div class="dfmp-dg-panel">
             <div class="dfmp-dg-card">
-              <div class="dfmp-dg-card-title">订单详情页分层优化</div>
+              <div class="dfmp-dg-card-title">
+                <span>订单详情页分层优化</span>
+                <span style="font-size:11px;font-weight:500;color:#909399;">v2.2.0</span>
+              </div>
               <label class="dfmp-dg-row" style="cursor:pointer;">
                 <span>启用三层视图（功能区 / 详情区 / 次要折叠）</span>
                 <input type="checkbox" id="dfmp-dgp-order-ui" ${orderRedesignOn ? "checked" : ""} />
               </label>
-              <div class="dfmp-dg-sub">${currentOrderContainer ? "当前页已识别订单详情表，已自动分层展示。" : "打开 SMT 订单详情页后将自动分层重构。"}</div>
+              <div class="dfmp-dg-sub">${currentOrderContainer ? "当前页已识别订单详情表，已自动分层展示。" : (lastOrderDiag ? esc(lastOrderDiag) : "打开 SMT 订单详情页后将自动分层重构（点下方「重新扫描」可查看诊断）。")}</div>
             </div>
             <div class="dfmp-dg-card">
               <div class="dfmp-dg-card-title">搜索日期防呆与快捷翻窗</div>
@@ -4630,7 +4719,11 @@
         if (bRescan) bRescan.onclick = () => {
           discoverDateRanges(true);
           scanOrderDetailPage();
-          ui.toast(`已扫描：日期框 ${tracked.size} 个${currentOrderContainer ? " · 已识别订单详情表" : ""}`, 1800);
+          if (!currentOrderContainer) {
+            lastOrderDiag = diagnoseOrderDom();
+            renderSidePanelContent();
+          }
+          ui.toast(`已扫描(v2.2.0)：日期框 ${tracked.size} 个${currentOrderContainer ? " · 已识别订单详情表" : " · 未命中详情区"}`, 2200);
         };
         sideBodyRef.querySelectorAll("[data-pact]").forEach((btn) => {
           btn.addEventListener("click", () => {

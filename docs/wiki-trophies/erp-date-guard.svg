@@ -63,5 +63,5 @@
   <!-- Museum Gallery Placard Typography (clean, quiet, zero clutter) -->
   <text x="150" y="188" text-anchor="middle" fill="#8e8e93" font-size="9.5" font-weight="600" letter-spacing="1.4" font-family="Consolas,Menlo,Monaco,monospace">04 / BETTER ERP</text>
   <text x="150" y="208" text-anchor="middle" fill="#111113" font-size="14.5" font-weight="700" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif">更好的ERP</text>
-  <text x="150" y="225" text-anchor="middle" fill="#71717a" font-size="10.5" font-weight="500" font-family="Consolas,Menlo,Monaco,monospace">v2.1.0</text>
+  <text x="150" y="225" text-anchor="middle" fill="#71717a" font-size="10.5" font-weight="500" font-family="Consolas,Menlo,Monaco,monospace">v2.2.0</text>
 </svg>
